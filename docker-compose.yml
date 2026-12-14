@@ -1,0 +1,38 @@
+# Local development infrastructure for HYPECUT.
+# The backend itself runs from the IDE / mvnw for now; it will be containerized in phase 9.
+name: hypecut
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: hypecut-postgres
+    environment:
+      # ":?" makes Compose fail fast with a clear message if .env is missing a value
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is not set, copy .env.example to .env}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is not set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is not set}
+    ports:
+      # host:container. Host side is configurable because 5432 is often taken by a native PostgreSQL install.
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      # Postgres 18+ images store data under /var/lib/postgresql/<major>/docker
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    container_name: hypecut-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

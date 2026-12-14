@@ -4,12 +4,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
 class HypecutApplicationTests {
 
     @Autowired
@@ -28,5 +30,12 @@ class HypecutApplicationTests {
                 .bodyJson()
                 .extractingPath("$.status")
                 .isEqualTo("UP");
+    }
+
+    @Test
+    void healthEndpointReportsDatabaseAndRedisUp() {
+        var health = assertThat(mockMvc.get().uri("/actuator/health")).bodyJson();
+        health.extractingPath("$.components.db.status").isEqualTo("UP");
+        health.extractingPath("$.components.redis.status").isEqualTo("UP");
     }
 }
