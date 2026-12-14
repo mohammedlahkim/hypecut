@@ -1,0 +1,6 @@
+# Entry point read by Spring Boot at startup (default location, no property needed).
+# Rule: never edit a changeset that has already run somewhere. Add a new file instead.
+databaseChangeLog:
+  - include:
+      file: changes/001-create-streams-table.yaml
+      relativeToChangelogFile: true
