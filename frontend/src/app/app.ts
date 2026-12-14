@@ -1,0 +1,16 @@
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterOutlet } from '@angular/router';
+
+import { BackendHealth } from './core/health/backend-health';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet],
+  templateUrl: './app.html',
+  styleUrl: './app.scss'
+})
+export class App {
+  /** undefined while the first request is in flight. */
+  protected readonly backendStatus = toSignal(inject(BackendHealth).status());
+}

@@ -1,0 +1,12 @@
+<header class="topbar">
+  <h1>HYPECUT</h1>
+
+  @let status = backendStatus();
+  <span class="backend-status" [class.up]="status === 'UP'" [class.down]="status && status !== 'UP'">
+    Backend: {{ status ?? 'checking…' }}
+  </span>
+</header>
+
+<main>
+  <router-outlet />
+</main>

@@ -1,0 +1,31 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e5e5e5;
+
+  h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
+  }
+}
+
+.backend-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  background: #eee;
+  color: #555;
+
+  &.up {
+    background: #e3f6e8;
+    color: #1d6b34;
+  }
+
+  &.down {
+    background: #fde8e8;
+    color: #9b1c1c;
+  }
+}
