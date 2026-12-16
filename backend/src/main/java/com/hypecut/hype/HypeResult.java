@@ -1,10 +1,12 @@
 package com.hypecut.hype;
 
 import java.time.Instant;
+import java.util.UUID;
 
-/** The verdict for one 5 s window of one channel. */
+/** The verdict for one 5 s window of one stream. Also what the dashboard receives live. */
 public record HypeResult(
-        String channel,
+        UUID streamId,
+        String channel,         // readable label, e.g. "kamet0"
         Instant at,
         int score,              // 0 = usual activity, 100 = 4x usual or more
         int messages,

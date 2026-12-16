@@ -91,7 +91,7 @@ class StreamServiceTests {
 
     @Test
     void createFromUrlRejectsUnsupportedUrlWithoutTouchingTheDatabase() {
-        assertThatThrownBy(() -> service.createFromUrl(new CreateStreamFromUrlRequest("https://kick.com/x", null)))
+        assertThatThrownBy(() -> service.createFromUrl(new CreateStreamFromUrlRequest("https://dailymotion.com/x", null)))
                 .isInstanceOf(BadRequestException.class);
         verifyNoInteractions(repository);
     }

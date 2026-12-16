@@ -1,14 +1,18 @@
 package com.hypecut.hype;
 
-import com.hypecut.chat.ChatActivityAggregator.ChannelActivity;
+import com.hypecut.chat.ChatActivityAggregator.StreamActivity;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Simulates a chat window by window: usual activity, then spikes. Pure unit test, no Spring. */
 class HypeDetectorTests {
+
+    private static final UUID BIG = UUID.randomUUID();
+    private static final UUID SMALL = UUID.randomUUID();
 
     private final HypeDetector detector = new HypeDetector();
     private Instant now = Instant.parse("2026-12-16T20:00:00Z");
@@ -84,14 +88,14 @@ class HypeDetectorTests {
     }
 
     @Test
-    void channelsAreJudgedIndependently() {
+    void streamsAreJudgedIndependently() {
         usualActivity();
         for (int i = 0; i < HypeDetector.WARMUP_WINDOWS; i++) {
-            detector.evaluate(new ChannelActivity("small", 12, 10, 5), now);
+            detector.evaluate(new StreamActivity(SMALL, "small", 12, 10, 5), now);
         }
 
         // 40 messages is normal for "big" but x3 for "small"
-        HypeResult small = detector.evaluate(new ChannelActivity("small", 36, 30, 5), now);
+        HypeResult small = detector.evaluate(new StreamActivity(SMALL, "small", 36, 30, 5), now);
 
         assertThat(small.highlight()).isTrue();
     }
@@ -102,9 +106,9 @@ class HypeDetectorTests {
         }
     }
 
-    /** One 5 s window of the "big" channel; the clock moves forward 5 s each time. */
+    /** One 5 s window of the "big" stream; the clock moves forward 5 s each time. */
     private HypeResult window(int messages, int chatters) {
-        HypeResult result = detector.evaluate(new ChannelActivity("big", messages, chatters, 5), now);
+        HypeResult result = detector.evaluate(new StreamActivity(BIG, "big", messages, chatters, 5), now);
         now = now.plusSeconds(5);
         return result;
     }

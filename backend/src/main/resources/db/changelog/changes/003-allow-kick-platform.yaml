@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-allow-kick-platform
+      author: hypecut
+      comment: Kick becomes a supported platform. A CHECK constraint cannot be edited, so we drop it and add it back.
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE streams
+                DROP CONSTRAINT ck_streams_platform,
+                ADD CONSTRAINT ck_streams_platform CHECK (platform IN ('TWITCH', 'YOUTUBE', 'KICK'))
+            rollback: >
+              ALTER TABLE streams
+                DROP CONSTRAINT ck_streams_platform,
+                ADD CONSTRAINT ck_streams_platform CHECK (platform IN ('TWITCH', 'YOUTUBE'))

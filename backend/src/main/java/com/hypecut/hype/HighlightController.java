@@ -1,8 +1,11 @@
 package com.hypecut.hype;
 
+import com.hypecut.stream.StreamService;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
 import java.util.UUID;
@@ -11,14 +14,25 @@ import java.util.UUID;
 public class HighlightController {
 
     private final HighlightService service;
+    private final HypeLiveFeed liveFeed;
+    private final StreamService streamService;
 
-    public HighlightController(HighlightService service) {
+    public HighlightController(HighlightService service, HypeLiveFeed liveFeed, StreamService streamService) {
         this.service = service;
+        this.liveFeed = liveFeed;
+        this.streamService = streamService;
     }
 
     /** GET /api/streams/{streamId}/highlights → the highlights of one stream, oldest first. */
     @GetMapping("/api/streams/{streamId}/highlights")
     public List<HighlightResponse> list(@PathVariable UUID streamId) {
         return service.listForStream(streamId);
+    }
+
+    /** GET /api/streams/{streamId}/hype/live → a never-ending stream of "hype" events, one every 5 s. */
+    @GetMapping(path = "/api/streams/{streamId}/hype/live", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter live(@PathVariable UUID streamId) {
+        streamService.get(streamId); // 404 if unknown
+        return liveFeed.subscribe(streamId);
     }
 }

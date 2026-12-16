@@ -1,0 +1,113 @@
+package com.hypecut.monitoring;
+
+import com.hypecut.chat.ChatActivityAggregator;
+import com.hypecut.chat.ChatActivityAggregator.StreamActivity;
+import com.hypecut.chat.ChatMessage;
+import com.hypecut.chat.ChatSource;
+import com.hypecut.shared.error.BadRequestException;
+import com.hypecut.stream.Platform;
+import com.hypecut.stream.SourceType;
+import com.hypecut.stream.StreamResponse;
+import com.hypecut.stream.StreamService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/** Uses a fake Twitch chat: we push messages by hand instead of connecting to Twitch. */
+class ChatMonitoringServiceTests {
+
+    private static final UUID LIVE_ID = UUID.randomUUID();
+    private static final UUID VOD_ID = UUID.randomUUID();
+    private static final UUID KICK_ID = UUID.randomUUID();
+
+    private final StreamService streamService = mock(StreamService.class);
+    private final ChatActivityAggregator aggregator = new ChatActivityAggregator();
+    private final FakeTwitchChat twitch = new FakeTwitchChat();
+    private ChatMonitoringService service;
+
+    @BeforeEach
+    void setUp() {
+        when(streamService.get(LIVE_ID)).thenReturn(stream(LIVE_ID, Platform.TWITCH, SourceType.LIVE));
+        when(streamService.get(VOD_ID)).thenReturn(stream(VOD_ID, Platform.TWITCH, SourceType.VOD));
+        when(streamService.get(KICK_ID)).thenReturn(stream(KICK_ID, Platform.KICK, SourceType.LIVE));
+        service = new ChatMonitoringService(streamService, aggregator, List.of(twitch));
+    }
+
+    @Test
+    void messagesOfAMonitoredStreamAreCountedUnderItsId() {
+        service.start(LIVE_ID);
+        twitch.say("alice");
+        twitch.say("bob");
+
+        assertThat(aggregator.drain()).containsExactly(new StreamActivity(LIVE_ID, "xqc", 2, 2, 5));
+        assertThat(service.status(LIVE_ID).active()).isTrue();
+    }
+
+    @Test
+    void startingTwiceOpensOnlyOneConnection() {
+        service.start(LIVE_ID);
+        service.start(LIVE_ID);
+
+        assertThat(twitch.connections).isEqualTo(1);
+    }
+
+    @Test
+    void stopClosesTheConnection() {
+        service.start(LIVE_ID);
+
+        assertThat(service.stop(LIVE_ID).active()).isFalse();
+        assertThat(twitch.closed).isTrue();
+        assertThat(service.status(LIVE_ID).active()).isFalse();
+    }
+
+    @Test
+    void aVodHasNoLiveChat() {
+        assertThatThrownBy(() -> service.start(VOD_ID))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("LIVE");
+    }
+
+    @Test
+    void aPlatformWithoutChatSourceIsRefusedClearly() {
+        assertThatThrownBy(() -> service.start(KICK_ID))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("KICK");
+    }
+
+    private static StreamResponse stream(UUID id, Platform platform, SourceType sourceType) {
+        return new StreamResponse(id, platform, sourceType, "xqc", null, Instant.now(), Instant.now());
+    }
+
+    /** Pretends to be Twitch: remembers the listener so the test can "send" chat messages. */
+    private static final class FakeTwitchChat implements ChatSource {
+        private final List<Consumer<ChatMessage>> listeners = new ArrayList<>();
+        private int connections;
+        private boolean closed;
+
+        @Override
+        public Platform platform() {
+            return Platform.TWITCH;
+        }
+
+        @Override
+        public ChatSubscription subscribe(String channel, Consumer<ChatMessage> onMessage) {
+            connections++;
+            listeners.add(onMessage);
+            return () -> closed = true;
+        }
+
+        void say(String user) {
+            listeners.forEach(listener -> listener.accept(new ChatMessage("xqc", user, "KEKW", Instant.now())));
+        }
+    }
+}

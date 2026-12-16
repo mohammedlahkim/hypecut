@@ -56,7 +56,7 @@ class DatabaseMigrationTests {
 
     @Test
     void unknownPlatformIsRejected() {
-        assertThatThrownBy(() -> insertStream("KICK", "LIVE", "some_channel"))
+        assertThatThrownBy(() -> insertStream("DAILYMOTION", "LIVE", "some_channel"))
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .hasMessageContaining("ck_streams_platform");
     }

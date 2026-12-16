@@ -1,7 +1,5 @@
 package com.hypecut.hype;
 
-import com.hypecut.stream.Platform;
-import com.hypecut.stream.SourceType;
 import com.hypecut.stream.StreamService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,14 +19,10 @@ public class HighlightService {
         this.streamService = streamService;
     }
 
-    /**
-     * Saves a highlight detected in the chat of a Twitch channel.
-     * The live stream is registered automatically if nobody did it through the API before.
-     */
+    /** Saves a highlight detected in the chat of a monitored stream. */
     @Transactional
     public HighlightResponse record(HypeResult result) {
-        UUID streamId = streamService.registerIfAbsent(Platform.TWITCH, SourceType.LIVE, result.channel());
-        return HighlightResponse.from(repository.save(new Highlight(streamId, result)));
+        return HighlightResponse.from(repository.save(new Highlight(result.streamId(), result)));
     }
 
     /** Highlights of a stream in time order. 404 if the stream does not exist. */

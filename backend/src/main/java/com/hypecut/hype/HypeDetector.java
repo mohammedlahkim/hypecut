@@ -1,6 +1,6 @@
 package com.hypecut.hype;
 
-import com.hypecut.chat.ChatActivityAggregator.ChannelActivity;
+import com.hypecut.chat.ChatActivityAggregator.StreamActivity;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -8,6 +8,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Turns chat activity into a hype score (0-100) and decides when a moment is a highlight.
@@ -26,25 +27,25 @@ public class HypeDetector {
     static final int MIN_MESSAGES = 10;                       // ignore tiny chats (3 messages instead of 1 is not hype)
     static final Duration COOLDOWN = Duration.ofSeconds(30);  // one highlight per moment, not one per window
 
-    private final Map<String, ChannelHistory> histories = new HashMap<>();
+    private final Map<UUID, StreamHistory> histories = new HashMap<>();
 
-    /** Scores one finished window, then adds it to the channel's history. */
-    public HypeResult evaluate(ChannelActivity current, Instant at) {
-        ChannelHistory history = histories.computeIfAbsent(current.channel(), channel -> new ChannelHistory());
+    /** Scores one finished window, then adds it to the stream's history. */
+    public HypeResult evaluate(StreamActivity current, Instant at) {
+        StreamHistory history = histories.computeIfAbsent(current.streamId(), id -> new StreamHistory());
         HypeResult result = history.score(current, at);
         history.remember(current);
         return result;
     }
 
-    /** What we know about one channel: its recent windows and its last highlight. */
-    private static final class ChannelHistory {
+    /** What we know about one stream: its recent windows and its last highlight. */
+    private static final class StreamHistory {
 
-        private final Deque<ChannelActivity> recent = new ArrayDeque<>(); // oldest first, newest last
+        private final Deque<StreamActivity> recent = new ArrayDeque<>(); // oldest first, newest last
         private Instant lastHighlightAt;
 
-        HypeResult score(ChannelActivity current, Instant at) {
-            double avgMessages = recent.stream().mapToInt(ChannelActivity::messages).average().orElse(0);
-            double avgChatters = recent.stream().mapToInt(ChannelActivity::uniqueChatters).average().orElse(0);
+        HypeResult score(StreamActivity current, Instant at) {
+            double avgMessages = recent.stream().mapToInt(StreamActivity::messages).average().orElse(0);
+            double avgChatters = recent.stream().mapToInt(StreamActivity::uniqueChatters).average().orElse(0);
 
             boolean warmingUp = recent.size() < WARMUP_WINDOWS;
             int score = warmingUp ? 0 : hypeScore(current, avgMessages, avgChatters);
@@ -56,18 +57,18 @@ public class HypeDetector {
             if (highlight) {
                 lastHighlightAt = at;
             }
-            return new HypeResult(current.channel(), at, score, current.messages(), avgMessages,
+            return new HypeResult(current.streamId(), current.channel(), at, score, current.messages(), avgMessages,
                     current.uniqueChatters(), avgChatters, warmingUp, highlight);
         }
 
-        void remember(ChannelActivity current) {
+        void remember(StreamActivity current) {
             recent.addLast(current);
             if (recent.size() > HISTORY_WINDOWS) {
                 recent.removeFirst(); // forget windows older than 2 minutes
             }
         }
 
-        private static int hypeScore(ChannelActivity current, double avgMessages, double avgChatters) {
+        private static int hypeScore(StreamActivity current, double avgMessages, double avgChatters) {
             // How many times more than usual? (max(...,1) avoids dividing by zero on a silent channel)
             double messageRatio = current.messages() / Math.max(avgMessages, 1);
             double chatterRatio = current.uniqueChatters() / Math.max(avgChatters, 1);

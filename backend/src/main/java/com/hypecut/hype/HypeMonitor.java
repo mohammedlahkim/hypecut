@@ -13,7 +13,7 @@ import java.time.temporal.ChronoUnit;
 
 /**
  * Every 5 seconds: takes the chat counters of the window that just ended, scores them, logs the result,
- * and saves highlights to the database.
+ * saves highlights to the database and pushes the result to the open dashboards.
  * The chat package only counts; deciding what is "hype" belongs here.
  */
 @Component
@@ -23,17 +23,19 @@ class HypeMonitor {
 
     private final ChatActivityAggregator aggregator;
     private final HighlightService highlightService;
+    private final HypeLiveFeed liveFeed;
     private final HypeDetector detector = new HypeDetector();
 
-    HypeMonitor(ChatActivityAggregator aggregator, HighlightService highlightService) {
+    HypeMonitor(ChatActivityAggregator aggregator, HighlightService highlightService, HypeLiveFeed liveFeed) {
         this.aggregator = aggregator;
         this.highlightService = highlightService;
+        this.liveFeed = liveFeed;
     }
 
     @Scheduled(fixedRate = ChatActivityAggregator.WINDOW_SECONDS * 1000)
     void evaluateWindow() {
         Instant now = Instant.now();
-        for (ChatActivityAggregator.ChannelActivity activity : aggregator.drain()) {
+        for (ChatActivityAggregator.StreamActivity activity : aggregator.drain()) {
             HypeResult result = detector.evaluate(activity, now);
             log.info("#{} | {} msgs (usual {}) | {} chatters (usual {}) | hype {}/100{}",
                     result.channel(), result.messages(), "%.0f".formatted(result.avgMessages()),
@@ -44,6 +46,7 @@ class HypeMonitor {
                 log.info(">>> HIGHLIGHT on #{} at {} - hype {}/100 <<<", result.channel(), time, result.score());
                 save(result);
             }
+            liveFeed.publish(result); // after saving: a dashboard told "highlight!" can already fetch it
         }
     }
 

@@ -50,6 +50,13 @@ public class TwitchChatClient implements WebSocket.Listener {
         log.info("Connecting to Twitch chat #{}", channel);
     }
 
+    /** Politely closes the connection (we don't wait for Twitch's answer). */
+    public void close() {
+        if (webSocket != null) {
+            webSocket.sendClose(WebSocket.NORMAL_CLOSURE, "bye");
+        }
+    }
+
     // ---------------------------------------------------------------- 2. Receive
 
     @Override

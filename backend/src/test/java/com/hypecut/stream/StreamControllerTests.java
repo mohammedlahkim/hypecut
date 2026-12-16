@@ -64,7 +64,7 @@ class StreamControllerTests {
     @Test
     void createReturns400ForUnknownPlatform() {
         assertThat(post("""
-                {"platform":"KICK","sourceType":"LIVE","externalId":"x"}
+                {"platform":"DAILYMOTION","sourceType":"LIVE","externalId":"x"}
                 """))
                 .hasStatus(400);
     }
@@ -100,7 +100,7 @@ class StreamControllerTests {
 
         assertThat(mvc.post().uri("/api/streams/from-url").contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"url":"https://kick.com/someone"}
+                        {"url":"https://dailymotion.com/someone"}
                         """))
                 .hasStatus(400)
                 .bodyJson()
