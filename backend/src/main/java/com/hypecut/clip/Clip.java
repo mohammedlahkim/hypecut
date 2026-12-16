@@ -31,6 +31,10 @@ public class Clip {
     @Column(name = "duration_seconds", nullable = false, updatable = false)
     private double durationSeconds;
 
+    /** The highlight this clip was cut for (null for a clip made by hand). */
+    @Column(name = "highlight_id", updatable = false)
+    private UUID highlightId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ClipStatus status;
@@ -53,6 +57,11 @@ public class Clip {
     }
 
     public Clip(String sourceVideo, double startSeconds, double durationSeconds) {
+        this(sourceVideo, startSeconds, durationSeconds, null);
+    }
+
+    public Clip(String sourceVideo, double startSeconds, double durationSeconds, UUID highlightId) {
+        this.highlightId = highlightId;
         this.sourceVideo = sourceVideo;
         this.startSeconds = startSeconds;
         this.durationSeconds = durationSeconds;
@@ -77,6 +86,10 @@ public class Clip {
 
     public UUID getId() {
         return id;
+    }
+
+    public UUID getHighlightId() {
+        return highlightId;
     }
 
     public String getSourceVideo() {

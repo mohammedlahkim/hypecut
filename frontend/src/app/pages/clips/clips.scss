@@ -120,3 +120,19 @@ select {
     transform: rotate(360deg);
   }
 }
+
+.tag {
+  font-size: 0.8rem;
+  color: #ffd23f;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+
+  button {
+    margin-left: auto;
+  }
+}

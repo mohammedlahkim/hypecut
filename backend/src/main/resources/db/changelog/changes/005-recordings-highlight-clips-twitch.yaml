@@ -1,0 +1,111 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-stream-recording
+      author: hypecut
+      comment: The user's own recording of a stream, to cut highlights out of it
+      changes:
+        - addColumn:
+            tableName: streams
+            columns:
+              - column:
+                  name: recording_video
+                  type: VARCHAR(255)
+                  remarks: File name inside the videos folder
+              - column:
+                  name: recording_started_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  remarks: Real time of the first frame of the recording
+
+  - changeSet:
+      id: 005-clip-highlight-link
+      author: hypecut
+      changes:
+        - addColumn:
+            tableName: clips
+            columns:
+              - column:
+                  name: highlight_id
+                  type: UUID
+                  remarks: The highlight this clip was cut for, if any
+        - addForeignKeyConstraint:
+            constraintName: fk_clips_highlight
+            baseTableName: clips
+            baseColumnNames: highlight_id
+            referencedTableName: highlights
+            referencedColumnNames: id
+            onDelete: SET NULL
+        - createIndex:
+            tableName: clips
+            indexName: idx_clips_highlight
+            columns:
+              - column:
+                  name: highlight_id
+
+  - changeSet:
+      id: 005-highlight-twitch-clip
+      author: hypecut
+      comment: Official Twitch clip created automatically when the highlight was detected
+      changes:
+        - addColumn:
+            tableName: highlights
+            columns:
+              - column:
+                  name: twitch_clip_url
+                  type: VARCHAR(255)
+              - column:
+                  name: twitch_clip_error
+                  type: VARCHAR(500)
+
+  - changeSet:
+      id: 005-create-twitch-account
+      author: hypecut
+      comment: The one Twitch account connected with OAuth (used to create clips). At most one row.
+      changes:
+        - createTable:
+            tableName: twitch_account
+            columns:
+              - column:
+                  name: id
+                  type: SMALLINT
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_twitch_account
+              - column:
+                  name: user_id
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: login
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: access_token
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: refresh_token
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: auto_clip
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: ALTER TABLE twitch_account ADD CONSTRAINT ck_twitch_account_single CHECK (id = 1)
+            rollback: ""

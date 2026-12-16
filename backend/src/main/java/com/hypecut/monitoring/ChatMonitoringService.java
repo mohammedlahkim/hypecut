@@ -6,11 +6,13 @@ import com.hypecut.chat.ChatSource.ChatSubscription;
 import com.hypecut.shared.error.BadRequestException;
 import com.hypecut.stream.Platform;
 import com.hypecut.stream.SourceType;
+import com.hypecut.stream.StreamDeletedEvent;
 import com.hypecut.stream.StreamResponse;
 import com.hypecut.stream.StreamService;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import java.util.EnumMap;
@@ -47,7 +49,8 @@ public class ChatMonitoringService {
     /** Starts watching a stream's chat. Does nothing if it is already watched. */
     public MonitoringStatus start(UUID streamId) {
         StreamResponse stream = streamService.get(streamId); // 404 if unknown
-        if (stream.sourceType() != SourceType.LIVE) {
+        // A YouTube "watch?v=" link looks like a VOD but may be live: the YouTube source checks it for real.
+        if (stream.sourceType() != SourceType.LIVE && stream.platform() != Platform.YOUTUBE) {
             throw new BadRequestException("Only LIVE streams have a live chat to monitor (this one is a %s)"
                     .formatted(stream.sourceType()));
         }
@@ -75,6 +78,12 @@ public class ChatMonitoringService {
     public MonitoringStatus status(UUID streamId) {
         streamService.get(streamId); // 404 if unknown
         return new MonitoringStatus(active.containsKey(streamId));
+    }
+
+    /** A deleted stream must not keep its chat connection open. */
+    @EventListener
+    void onStreamDeleted(StreamDeletedEvent event) {
+        stop(event.streamId());
     }
 
     /** When the application shuts down, close every chat connection cleanly. */

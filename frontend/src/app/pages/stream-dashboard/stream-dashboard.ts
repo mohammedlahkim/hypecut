@@ -2,9 +2,12 @@ import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DecimalPipe, DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 
-import { Highlight, HypeResult, Stream } from '../../core/api/models';
+import { Clip, Highlight, HypeResult, Stream, VideoFile } from '../../core/api/models';
+import { ClipsApi } from '../../core/api/clips-api';
+import { formatTime, fromLocalInput, toLocalInput } from '../../core/time/time';
 import { StreamsApi, errorMessage } from '../../core/api/streams-api';
 import { HypeLive } from '../../core/api/hype-live';
 import { platformUrl, playerUrl } from '../../core/player-url';
@@ -15,10 +18,13 @@ const MAX_POINTS = 120;
 
 type FeedState = 'connecting' | 'connected' | 'reconnecting';
 
-/** One stream: player, start/stop monitoring, live hype chart and highlights. */
+/**
+ * One stream: player, start/stop monitoring, live hype chart, highlights,
+ * and cutting highlights out of the user's own recording of the stream.
+ */
 @Component({
   selector: 'app-stream-dashboard',
-  imports: [HypeChart, RouterLink, DecimalPipe, DatePipe],
+  imports: [HypeChart, RouterLink, FormsModule, DecimalPipe, DatePipe],
   templateUrl: './stream-dashboard.html',
   styleUrl: './stream-dashboard.scss',
 })
@@ -30,6 +36,8 @@ export class StreamDashboard implements OnInit {
   private readonly live = inject(HypeLive);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly clipsApi = inject(ClipsApi);
+  private readonly router = inject(Router);
 
   protected readonly stream = signal<Stream | null>(null);
   protected readonly monitoring = signal(false);
@@ -39,8 +47,26 @@ export class StreamDashboard implements OnInit {
   protected readonly feed = signal<FeedState>('connecting');
   protected readonly error = signal<string | null>(null);
 
+  /** Clips of this stream's highlights, by highlight id (the most recent one wins). */
+  protected readonly clips = signal<Record<string, Clip>>({});
+  protected readonly clipping = signal<string | null>(null); // highlight id being requested
+  protected readonly openClip = signal<string | null>(null); // highlight whose clip player is open
+
+  // recording form
+  protected readonly videos = signal<VideoFile[]>([]);
+  protected readonly editingRecording = signal(false);
+  protected recordingVideo = '';
+  protected recordingStart = '';
+
   protected readonly latest = computed(() => this.points().at(-1) ?? null);
-  protected readonly canMonitor = computed(() => this.stream()?.sourceType === 'LIVE');
+  /** A YouTube "watch?v=" link is stored as VOD but may be live: let the backend check. */
+  protected readonly canMonitor = computed(() => {
+    const stream = this.stream();
+    return stream?.sourceType === 'LIVE' || stream?.platform === 'YOUTUBE';
+  });
+  protected readonly formatTime = formatTime;
+
+  private clipPoll: ReturnType<typeof setTimeout> | undefined;
 
   /** The player iframe URL, marked as trusted: it is built only from our own platform templates. */
   protected readonly player = computed<SafeResourceUrl | null>(() => {
@@ -61,6 +87,8 @@ export class StreamDashboard implements OnInit {
     });
     this.api.monitoringStatus(id).subscribe((status) => this.monitoring.set(status.active));
     this.loadHighlights();
+    this.loadClips();
+    this.destroyRef.onDestroy(() => clearTimeout(this.clipPoll));
 
     // Live feed: closed automatically when the user leaves the page.
     this.live
@@ -72,6 +100,7 @@ export class StreamDashboard implements OnInit {
           this.points.update((points) => [...points, event.result].slice(-MAX_POINTS));
           if (event.result.highlight) {
             this.loadHighlights(); // the backend saved it before pushing the event
+            setTimeout(() => this.loadHighlights(), 4000); // again a bit later: the Twitch clip link arrives after
           }
         } else {
           this.feed.set(event.type);
@@ -96,6 +125,87 @@ export class StreamDashboard implements OnInit {
     });
   }
 
+  protected deleteStream(): void {
+    const stream = this.stream();
+    if (!stream || !confirm(`Delete "${stream.title ?? stream.externalId}" and its highlights? Clips stay in the Clips page.`)) {
+      return;
+    }
+    this.api.delete(stream.id).subscribe({
+      next: () => this.router.navigate(['/']),
+      error: (err: unknown) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  // ---------- recording ----------
+
+  protected editRecording(): void {
+    const stream = this.stream();
+    this.clipsApi.videos().subscribe({
+      next: (videos) => {
+        this.videos.set(videos);
+        this.recordingVideo = stream?.recordingVideo ?? videos[0]?.name ?? '';
+        this.recordingStart = stream?.recordingStartedAt ? toLocalInput(stream.recordingStartedAt) : '';
+        this.guessStart();
+        this.editingRecording.set(true);
+      },
+      error: (err: unknown) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  /** When the file name comes from OBS ("2026-12-16 19-00-00.mkv"), fill the start time from it. */
+  protected guessStart(): void {
+    const video = this.videos().find((v) => v.name === this.recordingVideo);
+    if (video?.recordedAt) {
+      this.recordingStart = toLocalInput(video.recordedAt);
+    }
+  }
+
+  protected saveRecording(): void {
+    const startedAt = fromLocalInput(this.recordingStart);
+    if (!this.recordingVideo || !startedAt) {
+      this.error.set('Choose the video and the exact time the recording started.');
+      return;
+    }
+    this.api.attachRecording(this.id(), this.recordingVideo, startedAt).subscribe({
+      next: (stream) => {
+        this.stream.set(stream);
+        this.editingRecording.set(false);
+        this.error.set(null);
+      },
+      error: (err: unknown) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  protected removeRecording(): void {
+    this.api.detachRecording(this.id()).subscribe({
+      next: (stream) => this.stream.set(stream),
+      error: (err: unknown) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  // ---------- highlight clips ----------
+
+  protected clipHighlight(highlight: Highlight): void {
+    this.clipping.set(highlight.id);
+    this.error.set(null);
+    this.clipsApi.clipHighlight(highlight.id).subscribe({
+      next: (clip) => {
+        this.clipping.set(null);
+        this.clips.update((clips) => ({ ...clips, [highlight.id]: clip }));
+        this.openClip.set(highlight.id);
+        this.scheduleClipPoll();
+      },
+      error: (err: unknown) => {
+        this.clipping.set(null);
+        this.error.set(errorMessage(err));
+      },
+    });
+  }
+
+  protected toggleClip(highlightId: string): void {
+    this.openClip.update((open) => (open === highlightId ? null : highlightId));
+  }
+
   /** "x3.2": how many times more messages than usual. */
   protected ratio(highlight: Highlight): number {
     return highlight.messages / Math.max(highlight.avgMessages, 1);
@@ -106,5 +216,31 @@ export class StreamDashboard implements OnInit {
       next: (highlights) => this.highlights.set([...highlights].reverse()), // newest first
       error: (err: unknown) => this.error.set(errorMessage(err)),
     });
+  }
+
+  private loadClips(): void {
+    this.clipsApi.listForStream(this.id()).subscribe({
+      next: (list) => {
+        const byHighlight: Record<string, Clip> = {};
+        for (const clip of [...list].reverse()) {
+          // oldest first, so the most recent clip of a highlight overwrites older ones
+          if (clip.highlightId) {
+            byHighlight[clip.highlightId] = clip;
+          }
+        }
+        this.clips.set(byHighlight);
+        this.scheduleClipPoll();
+      },
+      error: () => this.clips.set({}),
+    });
+  }
+
+  /** While a clip is being cut, ask again every second. */
+  private scheduleClipPoll(): void {
+    clearTimeout(this.clipPoll);
+    const working = Object.values(this.clips()).some((c) => c.status === 'PENDING' || c.status === 'PROCESSING');
+    if (working) {
+      this.clipPoll = setTimeout(() => this.loadClips(), 1000);
+    }
   }
 }

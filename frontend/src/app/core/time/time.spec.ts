@@ -1,4 +1,4 @@
-import { formatTime, parseTime } from './time';
+import { formatTime, fromLocalInput, parseTime, toLocalInput } from './time';
 
 describe('parseTime', () => {
   it('reads seconds, m:ss and h:mm:ss', () => {
@@ -20,5 +20,17 @@ describe('formatTime', () => {
     expect(formatTime(5)).toBe('0:05');
     expect(formatTime(95)).toBe('1:35');
     expect(formatTime(3723)).toBe('1:02:03');
+  });
+});
+
+describe('datetime-local conversion', () => {
+  it('goes back and forth without losing the time', () => {
+    const iso = '2026-12-16T18:05:30.000Z';
+    expect(fromLocalInput(toLocalInput(iso))).toBe(iso);
+  });
+
+  it('returns null for an empty or invalid value', () => {
+    expect(fromLocalInput('')).toBeNull();
+    expect(fromLocalInput('not a date')).toBeNull();
   });
 });

@@ -77,6 +77,16 @@ export class Clips {
     });
   }
 
+  protected deleteClip(clip: Clip): void {
+    if (!confirm('Delete this clip and its file?')) {
+      return;
+    }
+    this.api.delete(clip.id).subscribe({
+      next: () => this.clips.update((list) => list.filter((c) => c.id !== clip.id)),
+      error: (err: unknown) => this.error.set(errorMessage(err)),
+    });
+  }
+
   protected sizeInMb(video: VideoFile): number {
     return video.sizeBytes / 1_000_000;
   }

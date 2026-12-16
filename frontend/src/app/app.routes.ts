@@ -8,5 +8,10 @@ export const routes: Routes = [
     title: 'HYPECUT · Dashboard',
   },
   { path: 'clips', loadComponent: () => import('./pages/clips/clips').then((m) => m.Clips), title: 'HYPECUT · Clips' },
+  {
+    path: 'settings',
+    loadComponent: () => import('./pages/settings/settings').then((m) => m.Settings),
+    title: 'HYPECUT · Settings',
+  },
   { path: '**', redirectTo: '' },
 ];

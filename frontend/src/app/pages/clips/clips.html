@@ -64,9 +64,17 @@
             @if (clip.error) {
               <span class="error small">{{ clip.error }}</span>
             }
-            @if (clip.fileUrl; as url) {
-              <a class="download" [href]="url + '?download=true'">⬇ Download</a>
+            @if (clip.highlightId) {
+              <span class="tag">🔥 from a highlight</span>
             }
+            <div class="actions">
+              @if (clip.fileUrl; as url) {
+                <a class="download" [href]="url + '?download=true'">⬇ Download</a>
+              }
+              @if (clip.status === 'READY' || clip.status === 'FAILED') {
+                <button class="ghost danger" (click)="deleteClip(clip)">🗑</button>
+              }
+            </div>
           </div>
         </li>
       }

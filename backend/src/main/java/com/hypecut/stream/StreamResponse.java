@@ -11,7 +11,9 @@ public record StreamResponse(
         String externalId,
         String title,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        String recordingVideo,
+        Instant recordingStartedAt
 ) {
 
     static StreamResponse from(Stream stream) {
@@ -22,6 +24,8 @@ public record StreamResponse(
                 stream.getExternalId(),
                 stream.getTitle(),
                 stream.getCreatedAt(),
-                stream.getUpdatedAt());
+                stream.getUpdatedAt(),
+                stream.getRecordingVideo(),
+                stream.getRecordingStartedAt());
     }
 }

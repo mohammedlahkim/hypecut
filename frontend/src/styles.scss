@@ -100,3 +100,21 @@ button {
     color: #fff;
   }
 }
+
+/* Small secondary buttons (Clip, Delete, Disconnect...) */
+button.ghost {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  &.danger:hover:not(:disabled) {
+    border-color: #f87171;
+    color: #f87171;
+  }
+}

@@ -2,12 +2,14 @@ package com.hypecut.stream;
 
 import com.hypecut.shared.error.ConflictException;
 import com.hypecut.shared.error.NotFoundException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -15,10 +17,12 @@ import java.util.UUID;
 public class StreamService {
 
     private final StreamRepository repository;
+    private final ApplicationEventPublisher events;
 
     // Constructor injection: dependencies are explicit, final, and easy to replace with mocks in tests.
-    public StreamService(StreamRepository repository) {
+    public StreamService(StreamRepository repository, ApplicationEventPublisher events) {
         this.repository = repository;
+        this.events = events;
     }
 
     @Transactional
@@ -67,6 +71,36 @@ public class StreamService {
 
     public Page<StreamResponse> list(Pageable pageable) {
         return repository.findAll(pageable).map(StreamResponse::from);
+    }
+
+    /** Links the user's own recording of this stream (the video name must have been checked by the caller). */
+    @Transactional
+    public StreamResponse attachRecording(UUID id, String video, Instant startedAt) {
+        Stream stream = find(id);
+        stream.attachRecording(video, startedAt);
+        return StreamResponse.from(repository.saveAndFlush(stream));
+    }
+
+    @Transactional
+    public StreamResponse detachRecording(UUID id) {
+        Stream stream = find(id);
+        stream.detachRecording();
+        return StreamResponse.from(repository.saveAndFlush(stream));
+    }
+
+    /**
+     * Deletes a stream and its highlights (database cascade). Other features react to the
+     * {@link StreamDeletedEvent} (e.g. monitoring stops watching the chat) without this class knowing them.
+     */
+    @Transactional
+    public void delete(UUID id) {
+        Stream stream = find(id);
+        events.publishEvent(new StreamDeletedEvent(id));
+        repository.delete(stream);
+    }
+
+    private Stream find(UUID id) {
+        return repository.findById(id).orElseThrow(() -> new NotFoundException("Stream %s not found".formatted(id)));
     }
 
     private static ConflictException alreadyExists(CreateStreamRequest request) {

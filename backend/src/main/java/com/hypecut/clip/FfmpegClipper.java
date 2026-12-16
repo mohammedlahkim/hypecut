@@ -66,6 +66,20 @@ public class FfmpegClipper {
         }
     }
 
+    /** True if the FFmpeg program can be started (installed, and found via FFMPEG_PATH or the PATH). */
+    public boolean available() {
+        try {
+            Process process = new ProcessBuilder(ffmpeg, "-version").redirectErrorStream(true).start();
+            process.getInputStream().readAllBytes();
+            return process.waitFor(10, TimeUnit.SECONDS) && process.exitValue() == 0;
+        } catch (IOException e) {
+            return false;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
     private static String seconds(double value) {
         return String.format(Locale.ROOT, "%.3f", value); // always "12.500", never "12,500" on a French Windows
     }

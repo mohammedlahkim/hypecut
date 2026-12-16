@@ -1,0 +1,105 @@
+<section class="intro">
+  <h2>Settings</h2>
+  <p class="muted">
+    What HYPECUT can do on this computer. Keys are never typed here: they go in the <code>.env</code> file at the root
+    of the project (see <code>.env.example</code>), then restart the backend.
+  </p>
+</section>
+
+@if (twitch() === 'connected') {
+  <p class="success">✔ Twitch account connected.</p>
+}
+@if (error(); as message) {
+  <p class="error">{{ message }}</p>
+}
+
+@if (integrations(); as i) {
+  <ul class="cards">
+    <li class="card">
+      <header>
+        <span class="badge" data-platform="TWITCH">TWITCH</span>
+        <strong>Chat</strong>
+        <span class="state on">Ready</span>
+      </header>
+      <p class="muted">Read anonymously, like a viewer who does not write. Nothing to set up.</p>
+    </li>
+
+    <li class="card">
+      <header>
+        <span class="badge" data-platform="KICK">KICK</span>
+        <strong>Chat</strong>
+        <span class="state" [class.on]="i.kickChat">{{ i.kickChat ? 'Ready' : 'Not set up' }}</span>
+      </header>
+      <p class="muted">
+        Official Kick webhooks. Needs <code>KICK_CLIENT_ID</code> / <code>KICK_CLIENT_SECRET</code> (kick.com → Settings →
+        Developer) and a public URL to this backend (<code>ngrok http 8080</code>) set as the app's webhook URL
+        <code>https://…/api/webhooks/kick</code>.
+      </p>
+    </li>
+
+    <li class="card">
+      <header>
+        <span class="badge" data-platform="YOUTUBE">YOUTUBE</span>
+        <strong>Chat</strong>
+        <span class="state" [class.on]="i.youtubeChat">{{ i.youtubeChat ? 'Ready' : 'Not set up' }}</span>
+      </header>
+      <p class="muted">
+        YouTube Data API v3. Needs <code>YOUTUBE_API_KEY</code> (console.cloud.google.com → enable "YouTube Data API v3" →
+        Credentials → API key). The free quota covers about 5 hours of live chat a day.
+      </p>
+    </li>
+
+    <li class="card">
+      <header>
+        <span class="icon">✂</span>
+        <strong>FFmpeg clips</strong>
+        <span class="state" [class.on]="i.ffmpeg">{{ i.ffmpeg ? 'Ready' : 'FFmpeg not found' }}</span>
+      </header>
+      <p class="muted">
+        Cuts clips from videos in the <code>videos</code> folder.
+        @if (!i.ffmpeg) {
+          Install it (<code>winget install Gyan.FFmpeg</code>) or set <code>FFMPEG_PATH</code> in <code>.env</code>.
+        }
+      </p>
+    </li>
+
+    <li class="card wide">
+      <header>
+        <span class="badge" data-platform="TWITCH">TWITCH</span>
+        <strong>Automatic Twitch clips</strong>
+        <span class="state" [class.on]="i.twitchClips.connected">
+          {{ i.twitchClips.connected ? 'Connected as ' + i.twitchClips.login : i.twitchClips.configured ? 'Not connected' : 'Not set up' }}
+        </span>
+      </header>
+      <p class="muted">
+        When a highlight is detected on a live Twitch channel, HYPECUT asks Twitch to create an official clip of the last
+        seconds, with your account. The link appears next to the highlight.
+      </p>
+
+      @if (!i.twitchClips.configured) {
+        <p class="muted">
+          Set it up once: dev.twitch.tv/console → Register your application → OAuth Redirect URL
+          <code>http://localhost:8080/api/twitch/callback</code> → copy the Client ID and a new secret into
+          <code>TWITCH_CLIENT_ID</code> / <code>TWITCH_CLIENT_SECRET</code> in <code>.env</code> → restart the backend.
+        </p>
+      } @else if (!i.twitchClips.connected) {
+        <a class="button" [href]="loginUrl">Connect my Twitch account</a>
+      } @else {
+        <div class="row">
+          <label class="toggle">
+            <input
+              type="checkbox"
+              [checked]="i.twitchClips.autoClip"
+              [disabled]="busy()"
+              (change)="setAutoClip($any($event.target).checked)"
+            />
+            Create a Twitch clip for every highlight
+          </label>
+          <button class="ghost danger" (click)="disconnect()" [disabled]="busy()">Disconnect</button>
+        </div>
+      }
+    </li>
+  </ul>
+} @else if (!error()) {
+  <p class="muted">Loading…</p>
+}

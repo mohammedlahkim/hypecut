@@ -15,8 +15,16 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
+import com.hypecut.hype.HighlightService;
+import com.hypecut.hype.HypeResult;
+import com.hypecut.stream.Platform;
+import com.hypecut.stream.SourceType;
+import com.hypecut.stream.StreamService;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -110,6 +118,72 @@ class ClipApiIntegrationTests {
         assertThat(post("""
                 {"video":"my-stream.mp4","startSeconds":-5,"durationSeconds":10}
                 """)).hasStatus(400);
+    }
+
+    // ---------- highlight → clip, from the user's recording ----------
+
+    @Autowired
+    private StreamService streams;
+
+    @Autowired
+    private HighlightService highlights;
+
+    @Test
+    void cutsAHighlightOutOfTheLinkedRecording() throws Exception {
+        Instant recordingStart = Instant.parse("2026-12-16T18:00:00Z");
+        UUID streamId = streams.registerIfAbsent(Platform.KICK, SourceType.LIVE, "rec_" + UUID.randomUUID().toString().substring(0, 8));
+        UUID highlightId = highlight(streamId, recordingStart.plusSeconds(100)); // 1:40 into the recording
+
+        // no recording linked yet → clear 400
+        assertThat(mvc.post().uri("/api/highlights/{id}/clip", highlightId)).hasStatus(400);
+
+        assertThat(mvc.put().uri("/api/streams/{id}/recording", streamId).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"video":"my-stream.mp4","startedAt":"2026-12-16T18:00:00Z"}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.recordingVideo").isEqualTo("my-stream.mp4");
+
+        MvcTestResult created = mvc.post().uri("/api/highlights/{id}/clip", highlightId).exchange();
+        assertThat(created).hasStatus(202);
+        // 25 s before the detection → 5 s after: from 75 s, 30 s long
+        assertThat(created).bodyJson().extractingPath("$.startSeconds").isEqualTo(75.0);
+        assertThat(created).bodyJson().extractingPath("$.durationSeconds").isEqualTo(30.0);
+        assertThat(created).bodyJson().extractingPath("$.highlightId").isEqualTo(highlightId.toString());
+        String location = created.getResponse().getHeader("Location");
+        assertThat(waitForEndStatus(location)).isEqualTo("READY");
+
+        // asking again returns the same clip instead of cutting it twice
+        assertThat(mvc.post().uri("/api/highlights/{id}/clip", highlightId))
+                .bodyJson().extractingPath("$.id").isEqualTo(location.substring(11));
+        assertThat(mvc.get().uri("/api/clips?streamId={id}", streamId))
+                .bodyJson().extractingPath("$.length()").isEqualTo(1);
+
+        // a highlight from before the recording started cannot be cut
+        UUID tooEarly = highlight(streamId, recordingStart.minusSeconds(60));
+        assertThat(mvc.post().uri("/api/highlights/{id}/clip", tooEarly)).hasStatus(400);
+
+        // deleting the clip removes it and its file
+        assertThat(mvc.delete().uri(location)).hasStatus(204);
+        assertThat(mvc.get().uri(location)).hasStatus(404);
+    }
+
+    @Test
+    void deletingAStreamKeepsItsClipsButUnlinksThem() throws Exception {
+        UUID streamId = streams.registerIfAbsent(Platform.KICK, SourceType.LIVE, "del_" + UUID.randomUUID().toString().substring(0, 8));
+        streams.attachRecording(streamId, "my-stream.mp4", Instant.parse("2026-12-16T18:00:00Z"));
+        UUID highlightId = highlight(streamId, Instant.parse("2026-12-16T18:01:00Z"));
+        String location = mvc.post().uri("/api/highlights/{id}/clip", highlightId).exchange().getResponse().getHeader("Location");
+        assertThat(waitForEndStatus(location)).isEqualTo("READY");
+
+        assertThat(mvc.delete().uri("/api/streams/{id}", streamId)).hasStatus(204);
+
+        assertThat(mvc.get().uri("/api/streams/{id}", streamId)).hasStatus(404);
+        assertThat(mvc.get().uri(location)).hasStatusOk().bodyJson().extractingPath("$.highlightId").isNull();
+    }
+
+    private UUID highlight(UUID streamId, Instant at) {
+        return highlights.record(new HypeResult(streamId, "test", at, 80, 50, 10, 30, 8, false, true)).id();
     }
 
     private MvcTestResult post(String json) {

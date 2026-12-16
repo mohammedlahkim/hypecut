@@ -23,6 +23,19 @@ export class StreamsApi {
     return this.http.post<Stream>('/api/streams/from-url', { url });
   }
 
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/streams/${id}`);
+  }
+
+  /** "This video of the videos folder is my recording of this stream, it started at startedAt (ISO)". */
+  attachRecording(id: string, video: string, startedAt: string): Observable<Stream> {
+    return this.http.put<Stream>(`/api/streams/${id}/recording`, { video, startedAt });
+  }
+
+  detachRecording(id: string): Observable<Stream> {
+    return this.http.delete<Stream>(`/api/streams/${id}/recording`);
+  }
+
   highlights(streamId: string): Observable<Highlight[]> {
     return this.http.get<Highlight[]>(`/api/streams/${streamId}/highlights`);
   }

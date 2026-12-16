@@ -13,3 +13,6 @@ databaseChangeLog:
   - include:
       file: changes/004-create-clips-table.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/005-recordings-highlight-clips-twitch.yaml
+      relativeToChangelogFile: true

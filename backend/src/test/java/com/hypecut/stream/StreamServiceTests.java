@@ -36,7 +36,7 @@ class StreamServiceTests {
 
     @BeforeEach
     void setUp() {
-        service = new StreamService(repository); // plain constructor call: that's what constructor injection buys us
+        service = new StreamService(repository, event -> { }); // plain constructor call: that's what constructor injection buys us
     }
 
     @Test

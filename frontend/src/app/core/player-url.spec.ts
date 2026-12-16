@@ -2,7 +2,7 @@ import { Stream } from './api/models';
 import { platformUrl, playerUrl } from './player-url';
 
 function stream(platform: Stream['platform'], sourceType: Stream['sourceType'], externalId: string): Stream {
-  return { id: '1', platform, sourceType, externalId, title: null, createdAt: '', updatedAt: '' };
+  return { id: '1', platform, sourceType, externalId, title: null, recordingVideo: null, recordingStartedAt: null, createdAt: '', updatedAt: '' };
 }
 
 describe('playerUrl', () => {

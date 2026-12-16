@@ -1,6 +1,8 @@
 package com.hypecut.hype;
 
 import com.hypecut.stream.StreamService;
+import com.hypecut.shared.error.NotFoundException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,16 +15,20 @@ public class HighlightService {
 
     private final HighlightRepository repository;
     private final StreamService streamService;
+    private final ApplicationEventPublisher events;
 
-    public HighlightService(HighlightRepository repository, StreamService streamService) {
+    public HighlightService(HighlightRepository repository, StreamService streamService, ApplicationEventPublisher events) {
         this.repository = repository;
         this.streamService = streamService;
+        this.events = events;
     }
 
     /** Saves a highlight detected in the chat of a monitored stream. */
     @Transactional
     public HighlightResponse record(HypeResult result) {
-        return HighlightResponse.from(repository.save(new Highlight(result.streamId(), result)));
+        Highlight saved = repository.save(new Highlight(result.streamId(), result));
+        events.publishEvent(new HighlightDetectedEvent(saved.getId(), saved.getStreamId())); // delivered after commit
+        return HighlightResponse.from(saved);
     }
 
     /** Highlights of a stream in time order. 404 if the stream does not exist. */
@@ -31,5 +37,23 @@ public class HighlightService {
         return repository.findByStreamIdOrderByDetectedAtAsc(streamId).stream()
                 .map(HighlightResponse::from)
                 .toList();
+    }
+
+    public HighlightResponse get(UUID id) {
+        return HighlightResponse.from(find(id));
+    }
+
+    @Transactional
+    public void attachTwitchClip(UUID id, String url) {
+        find(id).attachTwitchClip(url);
+    }
+
+    @Transactional
+    public void twitchClipFailed(UUID id, String reason) {
+        find(id).twitchClipFailed(reason);
+    }
+
+    private Highlight find(UUID id) {
+        return repository.findById(id).orElseThrow(() -> new NotFoundException("Highlight %s not found".formatted(id)));
     }
 }

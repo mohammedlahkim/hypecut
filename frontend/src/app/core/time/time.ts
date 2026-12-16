@@ -19,3 +19,20 @@ export function formatTime(totalSeconds: number): string {
   const ss = String(seconds).padStart(2, '0');
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${ss}` : `${minutes}:${ss}`;
 }
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** ISO instant → value of an <input type="datetime-local" step="1"> in the browser's time zone. */
+export function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+/** Value of a datetime-local input (local time) → ISO instant, or null if empty/invalid. */
+export function fromLocalInput(value: string): string | null {
+  if (!value) {
+    return null;
+  }
+  const date = new Date(value); // a date-time without zone is read as local time
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}

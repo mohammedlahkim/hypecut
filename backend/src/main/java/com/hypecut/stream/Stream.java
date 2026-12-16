@@ -42,6 +42,14 @@ public class Stream {
     @Column(length = 255)
     private String title;
 
+    /** The user's own recording of this stream (a file of the videos folder), to cut highlights from. */
+    @Column(name = "recording_video")
+    private String recordingVideo;
+
+    /** Real time of the first frame of that recording: highlight time - this = position in the file. */
+    @Column(name = "recording_started_at")
+    private Instant recordingStartedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -64,6 +72,24 @@ public class Stream {
     /** The only mutable field for now: identity (platform + type + externalId) never changes. */
     public void rename(String newTitle) {
         this.title = newTitle;
+    }
+
+    public void attachRecording(String video, Instant startedAt) {
+        this.recordingVideo = Objects.requireNonNull(video, "video");
+        this.recordingStartedAt = Objects.requireNonNull(startedAt, "startedAt");
+    }
+
+    public void detachRecording() {
+        this.recordingVideo = null;
+        this.recordingStartedAt = null;
+    }
+
+    public String getRecordingVideo() {
+        return recordingVideo;
+    }
+
+    public Instant getRecordingStartedAt() {
+        return recordingStartedAt;
     }
 
     public UUID getId() {

@@ -11,6 +11,9 @@ export interface Stream {
   title: string | null;
   createdAt: string;
   updatedAt: string;
+  /** The user's own recording of this stream (file of the videos folder), to cut highlights from. */
+  recordingVideo: string | null;
+  recordingStartedAt: string | null;
 }
 
 /** Spring's PagedModel JSON. */
@@ -28,6 +31,9 @@ export interface Highlight {
   avgMessages: number;
   uniqueChatters: number;
   avgChatters: number;
+  /** Official Twitch clip created automatically (Twitch account connected). */
+  twitchClipUrl: string | null;
+  twitchClipError: string | null;
 }
 
 /** One 5-second verdict, pushed live by the backend. */
@@ -60,12 +66,16 @@ export interface ProblemDetail {
 export interface VideoFile {
   name: string;
   sizeBytes: number;
+  /** Recording start guessed from an OBS-style file name ("2026-12-16 19-00-00.mkv"), else null. */
+  recordedAt: string | null;
 }
 
 export type ClipStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED';
 
 export interface Clip {
   id: string;
+  /** The highlight this clip was cut for, null for a clip made by hand. */
+  highlightId: string | null;
   sourceVideo: string;
   startSeconds: number;
   durationSeconds: number;
@@ -74,4 +84,21 @@ export interface Clip {
   createdAt: string;
   /** Set only when READY: where to play / download the MP4. */
   fileUrl: string | null;
+}
+
+export interface TwitchStatus {
+  /** TWITCH_CLIENT_ID / SECRET are set in .env. */
+  configured: boolean;
+  connected: boolean;
+  login: string | null;
+  autoClip: boolean;
+}
+
+/** What is set up on this machine (GET /api/integrations). */
+export interface Integrations {
+  twitchChat: boolean;
+  twitchClips: TwitchStatus;
+  kickChat: boolean;
+  youtubeChat: boolean;
+  ffmpeg: boolean;
 }

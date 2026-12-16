@@ -46,6 +46,13 @@ public class Highlight {
     @Column(name = "avg_chatters", nullable = false, updatable = false)
     private double avgChatters;
 
+    /** Official Twitch clip created when the highlight was detected (if Twitch is connected). */
+    @Column(name = "twitch_clip_url")
+    private String twitchClipUrl;
+
+    @Column(name = "twitch_clip_error", length = 500)
+    private String twitchClipError;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -54,7 +61,7 @@ public class Highlight {
     protected Highlight() {
     }
 
-    /** Builds a highlight from the detector's verdict. All fields are final in practice: a highlight never changes. */
+    /** Builds a highlight from the detector's verdict. The measures never change; only the Twitch clip is added later. */
     public Highlight(UUID streamId, HypeResult result) {
         this.streamId = Objects.requireNonNull(streamId, "streamId");
         this.detectedAt = result.at();
@@ -63,6 +70,23 @@ public class Highlight {
         this.avgMessages = result.avgMessages();
         this.uniqueChatters = result.uniqueChatters();
         this.avgChatters = result.avgChatters();
+    }
+
+    void attachTwitchClip(String url) {
+        this.twitchClipUrl = url;
+        this.twitchClipError = null;
+    }
+
+    void twitchClipFailed(String reason) {
+        this.twitchClipError = reason.length() > 500 ? reason.substring(0, 500) : reason;
+    }
+
+    public String getTwitchClipUrl() {
+        return twitchClipUrl;
+    }
+
+    public String getTwitchClipError() {
+        return twitchClipError;
     }
 
     public UUID getId() {

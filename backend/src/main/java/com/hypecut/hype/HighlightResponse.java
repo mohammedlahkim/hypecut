@@ -12,7 +12,9 @@ public record HighlightResponse(
         int messages,
         double avgMessages,
         int uniqueChatters,
-        double avgChatters
+        double avgChatters,
+        String twitchClipUrl,
+        String twitchClipError
 ) {
 
     static HighlightResponse from(Highlight highlight) {
@@ -24,6 +26,8 @@ public record HighlightResponse(
                 highlight.getMessages(),
                 highlight.getAvgMessages(),
                 highlight.getUniqueChatters(),
-                highlight.getAvgChatters());
+                highlight.getAvgChatters(),
+                highlight.getTwitchClipUrl(),
+                highlight.getTwitchClipError());
     }
 }

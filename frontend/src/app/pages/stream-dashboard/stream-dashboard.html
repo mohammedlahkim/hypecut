@@ -14,11 +14,14 @@
       }
     </div>
 
-    @if (canMonitor()) {
-      <button (click)="toggleMonitoring()" [disabled]="busy()" [class.stop]="monitoring()">
-        {{ monitoring() ? '■ Stop watching the chat' : '▶ Watch the chat' }}
-      </button>
-    }
+    <div class="header-actions">
+      <button class="ghost danger" (click)="deleteStream()" title="Delete this stream">🗑 Delete</button>
+      @if (canMonitor()) {
+        <button (click)="toggleMonitoring()" [disabled]="busy()" [class.stop]="monitoring()">
+          {{ monitoring() ? '■ Stop watching the chat' : '▶ Watch the chat' }}
+        </button>
+      }
+    </div>
   </header>
 
   <div class="layout">
@@ -62,15 +65,93 @@
 
         <app-hype-chart [points]="points()" />
       </section>
+
+      <section class="panel recording">
+        <div class="panel-title">
+          <h3>Your recording</h3>
+          @if (s.recordingVideo && !editingRecording()) {
+            <span>
+              <button class="ghost" (click)="editRecording()">Change</button>
+              <button class="ghost danger" (click)="removeRecording()">Unlink</button>
+            </span>
+          }
+        </div>
+
+        @if (editingRecording()) {
+          @if (videos().length === 0) {
+            <p class="muted">No video in the <code>videos</code> folder yet. Put your recording there (OBS: set it as the recording folder).</p>
+          } @else {
+            <form class="recording-form" (ngSubmit)="saveRecording()">
+              <label>
+                Video file
+                <select name="video" [(ngModel)]="recordingVideo" (ngModelChange)="guessStart()">
+                  @for (v of videos(); track v.name) {
+                    <option [value]="v.name">{{ v.name }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                Recording started at
+                <input name="start" type="datetime-local" step="1" [(ngModel)]="recordingStart" />
+              </label>
+              <button type="submit">Save</button>
+              <button type="button" class="ghost" (click)="editingRecording.set(false)">Cancel</button>
+            </form>
+            <p class="muted small">The start time lets HYPECUT find each highlight in the file. OBS file names contain it: it is filled in for you.</p>
+          }
+        } @else if (s.recordingVideo) {
+          <p>
+            <strong>{{ s.recordingVideo }}</strong>
+            <span class="muted"> · started {{ s.recordingStartedAt | date: 'medium' }}</span>
+          </p>
+          <p class="muted small">Click ✂ next to a highlight to cut that moment out of this file.</p>
+        } @else {
+          <p class="muted">
+            Recording your own stream (e.g. with OBS)? Link the file here and cut every highlight in one click.
+          </p>
+          <button class="ghost" (click)="editRecording()">Link a recording</button>
+        }
+      </section>
     </div>
 
     <aside class="panel highlights">
       <h3>Highlights <span class="count">{{ highlights().length }}</span></h3>
       @for (h of highlights(); track h.id) {
+        @let clip = clips()[h.id];
         <div class="highlight">
           <span class="time">{{ h.detectedAt | date: 'HH:mm:ss' }}</span>
           <span class="score">🔥 {{ h.hypeScore }}</span>
           <span class="muted">x{{ ratio(h) | number: '1.1-1' }} messages · {{ h.uniqueChatters }} chatters</span>
+
+          <div class="highlight-actions">
+            @if (h.twitchClipUrl) {
+              <a [href]="h.twitchClipUrl" target="_blank" rel="noopener" class="twitch-clip">▶ Twitch clip ↗</a>
+            } @else if (h.twitchClipError) {
+              <span class="clip-error" [title]="h.twitchClipError">Twitch clip failed</span>
+            }
+
+            @if (s.recordingVideo) {
+              @if (!clip || clip.status === 'FAILED') {
+                <button class="ghost" (click)="clipHighlight(h)" [disabled]="clipping() === h.id">
+                  {{ clipping() === h.id ? '…' : clip ? '✂ Retry' : '✂ Clip' }}
+                </button>
+              } @else if (clip.status === 'READY') {
+                <button class="ghost" (click)="toggleClip(h.id)">{{ openClip() === h.id ? 'Hide' : '▶ Clip' }}</button>
+              } @else {
+                <span class="muted small"><span class="spinner"></span> cutting…</span>
+              }
+            }
+          </div>
+
+          @if (clip?.status === 'FAILED') {
+            <span class="clip-error full">{{ clip?.error }}</span>
+          }
+          @if (clip?.fileUrl && openClip() === h.id) {
+            <div class="clip-player">
+              <video [src]="clip?.fileUrl" controls autoplay></video>
+              <a [href]="clip?.fileUrl + '?download=true'" class="muted small">⬇ Download ({{ formatTime(clip?.durationSeconds ?? 0) }})</a>
+            </div>
+          }
         </div>
       } @empty {
         <p class="muted">No highlight yet. They appear here when the chat explodes.</p>

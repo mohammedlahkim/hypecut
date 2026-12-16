@@ -7,10 +7,16 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DateTimeException;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -30,8 +36,16 @@ public class VideoLibrary {
         this.folder = properties.videosPath();
     }
 
-    public record VideoFile(String name, long sizeBytes) {
+    /**
+     * @param recordedAt when the recording started, guessed from an OBS-style file name
+     *                   ("2026-12-16 19-00-00.mkv"), or null when the name does not say it
+     */
+    public record VideoFile(String name, long sizeBytes, Instant recordedAt) {
     }
+
+    // OBS default file name: "%CCYY-%MM-%DD %hh-%mm-%ss" (also accepts "_" or "T" between date and time)
+    private static final Pattern OBS_TIMESTAMP =
+            Pattern.compile("(\\d{4})-(\\d{2})-(\\d{2})[ _T](\\d{2})-(\\d{2})-(\\d{2})");
 
     public List<VideoFile> list() {
         if (!Files.isDirectory(folder)) {
@@ -41,7 +55,7 @@ public class VideoLibrary {
             return files.filter(Files::isRegularFile)
                     .filter(VideoLibrary::isVideo)
                     .sorted(Comparator.comparing(path -> path.getFileName().toString().toLowerCase(Locale.ROOT)))
-                    .map(path -> new VideoFile(path.getFileName().toString(), size(path)))
+                    .map(path -> new VideoFile(path.getFileName().toString(), size(path), guessRecordedAt(path.getFileName().toString())))
                     .toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -65,6 +79,22 @@ public class VideoLibrary {
 
     public Path folder() {
         return folder;
+    }
+
+    /** The file name's date/time, read in the computer's time zone (OBS writes local time). */
+    static Instant guessRecordedAt(String fileName) {
+        Matcher m = OBS_TIMESTAMP.matcher(fileName);
+        if (!m.find()) {
+            return null;
+        }
+        try {
+            return LocalDateTime.of(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)),
+                            Integer.parseInt(m.group(4)), Integer.parseInt(m.group(5)), Integer.parseInt(m.group(6)))
+                    .atZone(ZoneId.systemDefault())
+                    .toInstant();
+        } catch (DateTimeException e) {
+            return null; // e.g. "2026-13-45": looks like a date but is not
+        }
     }
 
     private static boolean isVideo(Path path) {

@@ -17,6 +17,20 @@ export class ClipsApi {
     return this.http.get<Clip[]>('/api/clips');
   }
 
+  /** Clips cut from the highlights of one stream. */
+  listForStream(streamId: string): Observable<Clip[]> {
+    return this.http.get<Clip[]>('/api/clips', { params: { streamId } });
+  }
+
+  /** Cuts a highlight out of the stream's linked recording (asking twice returns the same clip). */
+  clipHighlight(highlightId: string): Observable<Clip> {
+    return this.http.post<Clip>(`/api/highlights/${highlightId}/clip`, null);
+  }
+
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/clips/${id}`);
+  }
+
   /** Answers at once with a PENDING clip (HTTP 202); the cut happens in the background. */
   create(video: string, startSeconds: number, durationSeconds: number): Observable<Clip> {
     return this.http.post<Clip>('/api/clips', { video, startSeconds, durationSeconds });

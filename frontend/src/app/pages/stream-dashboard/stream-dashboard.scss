@@ -145,3 +145,124 @@
     font-size: 0.85rem;
   }
 }
+
+.header-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+code {
+  background: var(--surface-2);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
+.recording {
+  .panel-title span {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  p {
+    margin: 0.75rem 0 0;
+  }
+
+  > button {
+    margin-top: 0.75rem;
+  }
+}
+
+.recording-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  label:first-child {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  select,
+  input {
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    color-scheme: dark;
+  }
+}
+
+.highlight-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 0.5rem;
+
+  .twitch-clip {
+    color: #bf94ff;
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  button {
+    margin-left: auto;
+  }
+}
+
+.clip-error {
+  font-size: 0.8rem;
+  color: #f87171;
+
+  &.full {
+    grid-column: 1 / -1;
+  }
+}
+
+.clip-player {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  video {
+    width: 100%;
+    border-radius: 8px;
+    background: #000;
+  }
+}
+
+.spinner {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

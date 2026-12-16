@@ -10,6 +10,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -52,5 +55,15 @@ class VideoLibraryTests {
     })
     void refusesAnythingElse(String name) {
         assertThatThrownBy(() -> library.resolve(name)).isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
+    void guessesTheRecordingStartFromAnObsFileName() {
+        Instant expected = LocalDateTime.of(2026, 12, 16, 19, 5, 30).atZone(ZoneId.systemDefault()).toInstant();
+
+        assertThat(VideoLibrary.guessRecordedAt("2026-12-16 19-05-30.mkv")).isEqualTo(expected);
+        assertThat(VideoLibrary.guessRecordedAt("stream_2026-12-16_19-05-30.mp4")).isEqualTo(expected);
+        assertThat(VideoLibrary.guessRecordedAt("my-stream.mp4")).isNull();
+        assertThat(VideoLibrary.guessRecordedAt("2026-13-45 99-99-99.mp4")).isNull(); // looks like a date, is not
     }
 }
