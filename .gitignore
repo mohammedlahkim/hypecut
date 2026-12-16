@@ -14,3 +14,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local videos and generated clips (large files, may be copyrighted): never in Git
+/videos/
+/clips/

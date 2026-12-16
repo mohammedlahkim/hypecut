@@ -55,3 +55,23 @@ export interface ProblemDetail {
   detail?: string;
   errors?: Record<string, string>;
 }
+
+/** A video of the backend's videos folder (the only ones that can be clipped). */
+export interface VideoFile {
+  name: string;
+  sizeBytes: number;
+}
+
+export type ClipStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED';
+
+export interface Clip {
+  id: string;
+  sourceVideo: string;
+  startSeconds: number;
+  durationSeconds: number;
+  status: ClipStatus;
+  error: string | null;
+  createdAt: string;
+  /** Set only when READY: where to play / download the MP4. */
+  fileUrl: string | null;
+}

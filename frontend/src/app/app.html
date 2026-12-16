@@ -1,6 +1,11 @@
 <header class="topbar">
   <h1><a routerLink="/">HYPECUT</a></h1>
 
+  <nav>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Streams</a>
+    <a routerLink="/clips" routerLinkActive="active">Clips</a>
+  </nav>
+
   @let status = backendStatus();
   <span class="backend-status" [class.up]="status === 'UP'" [class.down]="status && status !== 'UP'">
     Backend: {{ status ?? 'checking…' }}

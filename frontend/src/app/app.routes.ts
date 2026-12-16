@@ -7,5 +7,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/stream-dashboard/stream-dashboard').then((m) => m.StreamDashboard),
     title: 'HYPECUT · Dashboard',
   },
+  { path: 'clips', loadComponent: () => import('./pages/clips/clips').then((m) => m.Clips), title: 'HYPECUT · Clips' },
   { path: '**', redirectTo: '' },
 ];

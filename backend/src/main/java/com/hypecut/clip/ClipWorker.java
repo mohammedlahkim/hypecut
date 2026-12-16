@@ -1,0 +1,56 @@
+package com.hypecut.clip;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+
+/**
+ * Runs FFmpeg for one clip, on the clip worker thread.
+ * <p>
+ * A separate class on purpose: @Async only works when the method is called from ANOTHER bean
+ * (Spring adds the "run in background" behavior around the bean, not inside it).
+ */
+@Component
+class ClipWorker {
+
+    private static final Logger log = LoggerFactory.getLogger(ClipWorker.class);
+
+    private final ClipRepository repository;
+    private final VideoLibrary videos;
+    private final FfmpegClipper ffmpeg;
+    private final Path outputDir;
+
+    ClipWorker(ClipRepository repository, VideoLibrary videos, FfmpegClipper ffmpeg, ClipProperties properties) {
+        this.repository = repository;
+        this.videos = videos;
+        this.ffmpeg = ffmpeg;
+        this.outputDir = properties.outputPath();
+    }
+
+    @Async(ClipConfig.CLIP_EXECUTOR)
+    public void process(UUID clipId) {
+        Clip clip = repository.findById(clipId).orElseThrow();
+        clip.markProcessing();
+        repository.save(clip); // the UI can now show "processing"
+
+        try {
+            Files.createDirectories(outputDir);
+            String fileName = "clip-" + clipId + ".mp4";
+            log.info("Clipping {} from {}s for {}s", clip.getSourceVideo(), clip.getStartSeconds(), clip.getDurationSeconds());
+            ffmpeg.cut(videos.resolve(clip.getSourceVideo()), clip.getStartSeconds(), clip.getDurationSeconds(),
+                    outputDir.resolve(fileName));
+            clip.markReady(fileName);
+            log.info("Clip {} ready", clipId);
+        } catch (IOException | RuntimeException e) {
+            log.warn("Clip {} failed: {}", clipId, e.getMessage());
+            clip.markFailed(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+        }
+        repository.save(clip);
+    }
+}

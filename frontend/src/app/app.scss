@@ -21,6 +21,29 @@
   }
 }
 
+.topbar nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-right: auto;
+  margin-left: 2rem;
+
+  a {
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--text);
+    }
+
+    &.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+  }
+}
+
 main {
   max-width: 1200px;
   margin: 0 auto;

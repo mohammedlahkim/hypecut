@@ -1,0 +1,75 @@
+<section class="intro">
+  <h2>Clips</h2>
+  <p class="muted">
+    Cut a moment out of a video with FFmpeg. Only videos placed in the <code>videos</code> folder of the project can be
+    used: put there your own recordings, or videos you have the rights to.
+  </p>
+</section>
+
+@let list = videos();
+@if (list === undefined) {
+  <p class="muted">Loading videos…</p>
+} @else if (list.length === 0) {
+  <p class="empty">No video yet. Copy an .mp4 into the <code>HYPECUT/videos</code> folder, then reload this page.</p>
+} @else {
+  <form class="clip-form" (ngSubmit)="submit()">
+    <label>
+      Video
+      <select name="video" [(ngModel)]="video">
+        @for (file of list; track file.name) {
+          <option [value]="file.name">{{ file.name }} ({{ sizeInMb(file) | number: '1.0-0' }} MB)</option>
+        }
+      </select>
+    </label>
+    <label>
+      Start
+      <input name="start" [(ngModel)]="start" placeholder="1:35" autocomplete="off" />
+    </label>
+    <label>
+      Length
+      <input name="duration" [(ngModel)]="duration" placeholder="30" autocomplete="off" />
+    </label>
+    <button type="submit" [disabled]="submitting() || !video">{{ submitting() ? 'Sending…' : '✂ Cut' }}</button>
+  </form>
+}
+
+@if (error(); as message) {
+  <p class="error">{{ message }}</p>
+}
+
+<section>
+  <h3>Your clips</h3>
+  @if (clips().length === 0) {
+    <p class="muted">No clip yet.</p>
+  } @else {
+    <ul class="clip-grid">
+      @for (clip of clips(); track clip.id) {
+        <li class="clip-card">
+          @if (clip.fileUrl; as url) {
+            <video [src]="url" controls preload="metadata"></video>
+          } @else {
+            <div class="placeholder" [attr.data-status]="clip.status">
+              @switch (clip.status) {
+                @case ('FAILED') { ✖ Failed }
+                @default { <span class="spinner"></span> {{ clip.status === 'PENDING' ? 'Waiting…' : 'Cutting…' }} }
+              }
+            </div>
+          }
+          <div class="meta">
+            <strong>{{ clip.sourceVideo }}</strong>
+            <span class="muted">
+              {{ formatTime(clip.startSeconds) }} → {{ formatTime(clip.startSeconds + clip.durationSeconds) }}
+              · {{ clip.createdAt | date: 'short' }}
+            </span>
+            @if (clip.error) {
+              <span class="error small">{{ clip.error }}</span>
+            }
+            @if (clip.fileUrl; as url) {
+              <a class="download" [href]="url + '?download=true'">⬇ Download</a>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
