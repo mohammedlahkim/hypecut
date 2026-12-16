@@ -1,8 +1,5 @@
 package com.hypecut.chat;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -16,15 +13,14 @@ import java.util.Set;
  * Counts chat activity per channel over fixed time windows (5 seconds).
  * <p>
  * Two threads use this class at the same time:
- * the WebSocket thread calls {@link #record} for every message, and the scheduler thread calls
- * {@link #drain} every 5 s. {@code synchronized} makes them take turns, so no message is lost or counted twice.
+ * the WebSocket thread calls {@link #record} for every message, and the scheduler thread
+ * (HypeMonitor) calls {@link #drain} every 5 s. {@code synchronized} makes them take turns, so no message is lost or counted twice.
  */
 @Component
 public class ChatActivityAggregator {
 
-    static final int WINDOW_SECONDS = 5;
-
-    private static final Logger log = LoggerFactory.getLogger(ChatActivityAggregator.class);
+    /** Length of a window. Public: the hype module drains the aggregator at this pace. */
+    public static final int WINDOW_SECONDS = 5;
 
     /** Current (unfinished) window of each channel. */
     private final Map<String, Window> windows = new HashMap<>();
@@ -41,16 +37,6 @@ public class ChatActivityAggregator {
                 result.add(new ChannelActivity(channel, window.messages, window.chatters.size(), WINDOW_SECONDS)));
         windows.clear();
         return result;
-    }
-
-    /** Every 5 seconds, Spring calls this method on its scheduler thread. */
-    @Scheduled(fixedRate = WINDOW_SECONDS * 1000)
-    void logActivity() {
-        for (ChannelActivity activity : drain()) {
-            log.info("#{} | {}s : {} messages ({}/s), {} chatters",
-                    activity.channel(), activity.windowSeconds(), activity.messages(),
-                    "%.1f".formatted(activity.messagesPerSecond()), activity.uniqueChatters());
-        }
     }
 
     /** Running totals of one channel during the current window. */
