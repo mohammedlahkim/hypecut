@@ -1,0 +1,45 @@
+<section class="hero">
+  <h2>Find the best moments of any stream</h2>
+  <p>Paste a Twitch, Kick or YouTube link. HYPECUT watches the chat and flags the moments where it explodes.</p>
+
+  <form class="url-form" (ngSubmit)="submit()">
+    <input
+      name="url"
+      type="text"
+      placeholder="https://www.twitch.tv/some_channel"
+      [(ngModel)]="url"
+      [disabled]="submitting()"
+      autocomplete="off"
+    />
+    <button type="submit" [disabled]="submitting() || !url.trim()">
+      {{ submitting() ? 'Adding…' : 'Analyze' }}
+    </button>
+  </form>
+
+  @if (error(); as message) {
+    <p class="error">{{ message }}</p>
+  }
+</section>
+
+<section>
+  <h3>Your streams</h3>
+
+  @let list = streams();
+  @if (list === undefined) {
+    <p class="muted">Loading…</p>
+  } @else if (list.length === 0) {
+    <p class="muted">No stream yet. Paste a link above to start.</p>
+  } @else {
+    <ul class="stream-grid">
+      @for (stream of list; track stream.id) {
+        <li>
+          <a class="stream-card" [routerLink]="['/streams', stream.id]">
+            <span class="badge" [attr.data-platform]="stream.platform">{{ stream.platform }}</span>
+            <strong>{{ stream.title ?? stream.externalId }}</strong>
+            <span class="muted">{{ stream.sourceType === 'LIVE' ? 'Live channel' : 'Video (VOD)' }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>

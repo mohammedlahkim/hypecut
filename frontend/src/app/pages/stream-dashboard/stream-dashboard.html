@@ -1,0 +1,80 @@
+<a routerLink="/" class="back">← All streams</a>
+
+@if (error(); as message) {
+  <p class="error">{{ message }}</p>
+}
+
+@if (stream(); as s) {
+  <header class="stream-header">
+    <div>
+      <span class="badge" [attr.data-platform]="s.platform">{{ s.platform }}</span>
+      <h2>{{ s.title ?? s.externalId }}</h2>
+      @if (link(); as url) {
+        <a [href]="url" target="_blank" rel="noopener" class="muted">Open on {{ s.platform.toLowerCase() }} ↗</a>
+      }
+    </div>
+
+    @if (canMonitor()) {
+      <button (click)="toggleMonitoring()" [disabled]="busy()" [class.stop]="monitoring()">
+        {{ monitoring() ? '■ Stop watching the chat' : '▶ Watch the chat' }}
+      </button>
+    }
+  </header>
+
+  <div class="layout">
+    <div class="main">
+      @if (player(); as src) {
+        <div class="player">
+          <iframe [src]="src" allowfullscreen title="Stream player"></iframe>
+        </div>
+      }
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>Hype, live</h3>
+          <span class="feed" [attr.data-state]="feed()">
+            {{ feed() === 'connected' ? '● live' : feed() === 'reconnecting' ? '● reconnecting…' : '● waiting for data…' }}
+          </span>
+        </div>
+
+        @let now = latest();
+        <div class="stats">
+          <div class="stat hype">
+            <span class="value">{{ now ? now.score : '–' }}</span>
+            <span class="label">hype / 100</span>
+          </div>
+          <div class="stat">
+            <span class="value">{{ now ? now.messages : '–' }}</span>
+            <span class="label">messages (usual {{ now ? (now.avgMessages | number: '1.0-0') : '–' }})</span>
+          </div>
+          <div class="stat">
+            <span class="value">{{ now ? now.uniqueChatters : '–' }}</span>
+            <span class="label">chatters (usual {{ now ? (now.avgChatters | number: '1.0-0') : '–' }})</span>
+          </div>
+        </div>
+
+        @if (now?.warmingUp) {
+          <p class="muted">Learning what "normal" looks like for this chat (30 s)…</p>
+        }
+        @if (!monitoring() && canMonitor()) {
+          <p class="muted">Click "Watch the chat" to start receiving data.</p>
+        }
+
+        <app-hype-chart [points]="points()" />
+      </section>
+    </div>
+
+    <aside class="panel highlights">
+      <h3>Highlights <span class="count">{{ highlights().length }}</span></h3>
+      @for (h of highlights(); track h.id) {
+        <div class="highlight">
+          <span class="time">{{ h.detectedAt | date: 'HH:mm:ss' }}</span>
+          <span class="score">🔥 {{ h.hypeScore }}</span>
+          <span class="muted">x{{ ratio(h) | number: '1.1-1' }} messages · {{ h.uniqueChatters }} chatters</span>
+        </div>
+      } @empty {
+        <p class="muted">No highlight yet. They appear here when the chat explodes.</p>
+      }
+    </aside>
+  </div>
+}

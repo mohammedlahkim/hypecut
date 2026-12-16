@@ -1,3 +1,11 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', loadComponent: () => import('./pages/home/home').then((m) => m.Home), title: 'HYPECUT' },
+  {
+    path: 'streams/:id',
+    loadComponent: () => import('./pages/stream-dashboard/stream-dashboard').then((m) => m.StreamDashboard),
+    title: 'HYPECUT · Dashboard',
+  },
+  { path: '**', redirectTo: '' },
+];

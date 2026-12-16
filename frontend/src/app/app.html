@@ -1,5 +1,5 @@
 <header class="topbar">
-  <h1>HYPECUT</h1>
+  <h1><a routerLink="/">HYPECUT</a></h1>
 
   @let status = backendStatus();
   <span class="backend-status" [class.up]="status === 'UP'" [class.down]="status && status !== 'UP'">
