@@ -1,0 +1,82 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  section > h3 {
+    margin-bottom: 0.75rem;
+  }
+}
+
+.wrap {
+  flex-wrap: wrap;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem;
+  border-radius: var(--hc-radius);
+  background: var(--hc-card);
+  border: 1px solid var(--hc-border);
+
+  code {
+    width: fit-content;
+  }
+}
+
+.chip-color {
+  height: 44px;
+  border-radius: var(--hc-radius-sm);
+  border: 1px solid var(--hc-border-strong);
+}
+
+.grid-2,
+.grid-3,
+.grid-4 {
+  display: grid;
+  gap: 1rem;
+}
+
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+.reroll {
+  margin-top: 0.75rem;
+}
+
+.hype-bar {
+  flex: 1;
+  min-width: 200px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hc-elevated);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    width: 72%;
+    border-radius: inherit;
+    background: var(--hc-gradient-hype);
+    background-size: 200% 100%;
+    animation: hc-gradient-shift 4s ease-in-out infinite;
+  }
+}

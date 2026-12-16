@@ -1,0 +1,156 @@
+<div class="page appear-stagger">
+  <header>
+    <span class="eyebrow">Design system</span>
+    <h1>HYPECUT UI</h1>
+    <p class="muted">Tokens and components shared by every page. Sample values, not backend data.</p>
+  </header>
+
+  <section>
+    <h3>Feedback</h3>
+    <div class="card row" style="flex-wrap: wrap">
+      <button class="btn-secondary" (click)="toast.success('Clip ready.')">Success toast</button>
+      <button class="btn-secondary" (click)="toast.info('Cutting the clip with FFmpeg…')">Info toast</button>
+      <button class="btn-secondary" (click)="toast.error('The clip could not be cut.')">Error toast</button>
+      <button class="btn-danger" (click)="demoConfirm()">Confirm dialog</button>
+      <span class="subtle small">Last answer: {{ lastAnswer() }}</span>
+    </div>
+  </section>
+
+  <section>
+    <h3>Colors</h3>
+    <div class="swatches">
+      @for (c of colors; track c[0]) {
+        <div class="swatch">
+          <span class="chip-color" [style.background]="'var(' + c[0] + ')'"></span>
+          <code>{{ c[0] }}</code>
+          <span class="subtle tiny mono">{{ c[1] }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h3>Typography</h3>
+    <div class="card stack">
+      <h1>Find the moments your chat explodes</h1>
+      <h2>Stream analysis</h2>
+      <h3>Highlights</h3>
+      <p>Body text — HYPECUT watches the live chat and scores how hyped it is every 5 seconds.</p>
+      <p class="muted">Secondary text for descriptions and metadata.</p>
+      <span class="eyebrow">Eyebrow label</span>
+      <span class="num">0123456789 · tabular numbers</span>
+    </div>
+  </section>
+
+  <section>
+    <h3>Buttons</h3>
+    <div class="card row wrap">
+      <button><lucide-icon [img]="icons.Plus" [size]="16" /> Analyze a stream</button>
+      <button class="btn-secondary"><lucide-icon [img]="icons.Scissors" [size]="16" /> Secondary</button>
+      <button class="btn-cyan"><lucide-icon [img]="icons.Radio" [size]="16" /> Watch the chat</button>
+      <button class="btn-ghost">Ghost</button>
+      <button class="btn-secondary btn-danger"><lucide-icon [img]="icons.Trash2" [size]="16" /> Delete</button>
+      <button disabled>Disabled</button>
+      <button class="btn-secondary btn-sm"><lucide-icon [img]="icons.Download" [size]="14" /> Small</button>
+      <button class="btn-secondary btn-icon" data-tip="Icon button with tooltip"><lucide-icon [img]="icons.Settings" [size]="16" /></button>
+      <button class="btn-lg"><lucide-icon [img]="icons.Sparkles" [size]="18" /> Large</button>
+    </div>
+  </section>
+
+  <section>
+    <h3>Inputs</h3>
+    <div class="card grid-2">
+      <label class="field">
+        Stream URL
+        <span class="input-icon">
+          <lucide-icon [img]="icons.Link2" [size]="16" />
+          <input type="url" placeholder="https://www.twitch.tv/channel" />
+        </span>
+      </label>
+      <label class="field">
+        Video
+        <select><option>2026-12-16 19-00-00.mkv</option><option>demo.mp4</option></select>
+      </label>
+      <label class="field">
+        Start
+        <input type="text" placeholder="1:35" />
+      </label>
+      <label class="field">
+        Recording started at
+        <input type="datetime-local" step="1" />
+      </label>
+      <label class="switch"><input type="checkbox" checked /><span></span> Create a Twitch clip for every highlight</label>
+    </div>
+  </section>
+
+  <section>
+    <h3>Badges &amp; status</h3>
+    <div class="card row wrap">
+      <hc-platform-badge platform="TWITCH" />
+      <hc-platform-badge platform="KICK" />
+      <hc-platform-badge platform="YOUTUBE" />
+      <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+      <span class="chip" data-tone="live"><span class="live-dot"></span> Watching chat</span>
+      <span class="chip" data-tone="success"><lucide-icon [img]="icons.CircleCheck" [size]="12" /> Ready</span>
+      <span class="chip" data-tone="warning"><span class="spinner"></span> Cutting…</span>
+      <span class="chip" data-tone="danger"><lucide-icon [img]="icons.CircleAlert" [size]="12" /> Failed</span>
+      <span class="chip" data-tone="purple">From a highlight</span>
+    </div>
+  </section>
+
+  <section>
+    <h3>Hype levels</h3>
+    <div class="card row wrap">
+      <hc-hype-score [score]="12" [showLabel]="true" />
+      <hc-hype-score [score]="38" [showLabel]="true" />
+      <hc-hype-score [score]="63" [showLabel]="true" />
+      <hc-hype-score [score]="91" [showLabel]="true" />
+      <div class="hype-bar"><span></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Stat cards</h3>
+    <div class="grid-4">
+      <hc-stat-card label="Streams" [icon]="icons.Tv" [value]="sample()" tone="purple" hint="Sample value" />
+      <hc-stat-card label="Highlights" [icon]="icons.Flame" [value]="42" tone="pink" />
+      <hc-stat-card label="Clips" [icon]="icons.Scissors" [value]="17" tone="cyan" />
+      <hc-stat-card label="Loading" [icon]="icons.Activity" [value]="null" />
+    </div>
+    <button class="btn-secondary btn-sm reroll" (click)="reroll()">
+      <lucide-icon [img]="icons.RefreshCw" [size]="14" /> Animate counter (<hc-count-up [value]="sample()" />)
+    </button>
+  </section>
+
+  <section>
+    <h3>Cards</h3>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-header"><h3><lucide-icon [img]="icons.Activity" [size]="16" /> Card</h3></div>
+        <p class="muted">Default surface with a fine border.</p>
+      </div>
+      <div class="card card-interactive">
+        <div class="card-header"><h3>Interactive</h3><lucide-icon [img]="icons.ChevronRight" [size]="16" /></div>
+        <p class="muted">Lifts and glows on hover.</p>
+      </div>
+      <div class="card card-featured">
+        <div class="card-header"><h3>Featured</h3></div>
+        <p class="muted">Thin light on the top edge.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Feedback</h3>
+    <div class="grid-2">
+      <div class="stack">
+        <p class="error"><lucide-icon [img]="icons.CircleAlert" [size]="16" /> The backend cannot be reached. Is it running?</p>
+        <p class="alert alert-success"><lucide-icon [img]="icons.CircleCheck" [size]="16" /> Twitch account connected.</p>
+        <div class="skeleton" style="height: 64px"></div>
+      </div>
+      <hc-empty-state [icon]="icons.Scissors" title="No clip yet" text="Cut a moment from one of your videos, or click Clip next to a highlight.">
+        <button class="btn-secondary btn-sm"><lucide-icon [img]="icons.Plus" [size]="14" /> New clip</button>
+      </hc-empty-state>
+    </div>
+  </section>
+</div>

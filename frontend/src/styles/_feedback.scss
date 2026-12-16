@@ -1,0 +1,73 @@
+/* Errors, success, skeletons, spinners, tooltips */
+.error,
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--hc-radius);
+  font-size: 0.875rem;
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  color: #fecaca;
+  animation: hc-fade-up var(--hc-base) var(--hc-ease);
+}
+
+.alert-success {
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.25);
+  color: #a7f3d0;
+}
+
+/* Loading placeholder: <div class="skeleton" style="height: 120px"></div> */
+.skeleton {
+  border-radius: var(--hc-radius);
+  background: linear-gradient(90deg, var(--hc-card) 0%, var(--hc-elevated) 50%, var(--hc-card) 100%);
+  background-size: 200% 100%;
+  animation: hc-shimmer 1.4s ease-in-out infinite;
+}
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--hc-purple-bright);
+  animation: hc-spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+
+/* CSS tooltip: <span data-tip="Text"> */
+[data-tip] {
+  position: relative;
+
+  &::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    z-index: 50;
+    width: max-content;
+    max-width: 260px;
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--hc-radius-sm);
+    background: #26243a;
+    border: 1px solid var(--hc-border-strong);
+    color: var(--hc-text);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    transition: opacity var(--hc-fast) var(--hc-ease), transform var(--hc-fast) var(--hc-ease);
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}

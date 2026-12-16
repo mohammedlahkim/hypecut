@@ -1,83 +1,197 @@
-<section class="intro">
-  <h2>Clips</h2>
-  <p class="muted">
-    Cut a moment out of a video with FFmpeg. Only videos placed in the <code>videos</code> folder of the project can be
-    used: put there your own recordings, or videos you have the rights to.
-  </p>
-</section>
-
-@let list = videos();
-@if (list === undefined) {
-  <p class="muted">Loading videos…</p>
-} @else if (list.length === 0) {
-  <p class="empty">No video yet. Copy an .mp4 into the <code>HYPECUT/videos</code> folder, then reload this page.</p>
-} @else {
-  <form class="clip-form" (ngSubmit)="submit()">
-    <label>
-      Video
-      <select name="video" [(ngModel)]="video">
-        @for (file of list; track file.name) {
-          <option [value]="file.name">{{ file.name }} ({{ sizeInMb(file) | number: '1.0-0' }} MB)</option>
+<!-- ============ HEADER ============ -->
+<header class="head appear">
+  <div>
+    <p class="muted">
+      Every moment cut with FFmpeg, from your highlights or by hand.
+      @if (clips(); as all) {
+        @if (all.length) {
+          <span class="subtle">· {{ all.length }} clip{{ all.length === 1 ? '' : 's' }} · {{ formatTime(totalSeconds()) }} of video</span>
         }
-      </select>
-    </label>
-    <label>
-      Start
-      <input name="start" [(ngModel)]="start" placeholder="1:35" autocomplete="off" />
-    </label>
-    <label>
-      Length
-      <input name="duration" [(ngModel)]="duration" placeholder="30" autocomplete="off" />
-    </label>
-    <button type="submit" [disabled]="submitting() || !video">{{ submitting() ? 'Sending…' : '✂ Cut' }}</button>
-  </form>
-}
+      }
+    </p>
+  </div>
+  <button (click)="formOpen.set(!formOpen())" [class.btn-secondary]="formOpen()" [attr.aria-expanded]="formOpen()">
+    <lucide-icon [img]="formOpen() ? icons.X : icons.Scissors" [size]="16" /> {{ formOpen() ? 'Close' : 'New clip' }}
+  </button>
+</header>
 
 @if (error(); as message) {
-  <p class="error">{{ message }}</p>
+  <p class="error">
+    <lucide-icon [img]="icons.CircleAlert" [size]="16" /> {{ message }}
+    <button class="btn-ghost btn-sm btn-icon close" (click)="error.set(null)" aria-label="Dismiss"><lucide-icon [img]="icons.X" [size]="14" /></button>
+  </p>
 }
 
-<section>
-  <h3>Your clips</h3>
-  @if (clips().length === 0) {
-    <p class="muted">No clip yet.</p>
-  } @else {
-    <ul class="clip-grid">
-      @for (clip of clips(); track clip.id) {
-        <li class="clip-card">
-          @if (clip.fileUrl; as url) {
-            <video [src]="url" controls preload="metadata"></video>
+<!-- ============ NEW CLIP ============ -->
+@if (formOpen()) {
+  <section class="card card-featured new-clip">
+    <div class="card-header">
+      <div>
+        <h3><lucide-icon [img]="icons.Scissors" [size]="16" /> Cut a new clip</h3>
+        <p class="subtle small">
+          Only videos in the <code>videos</code> folder of the project can be used: your own recordings, or videos you have the rights to.
+        </p>
+      </div>
+    </div>
+
+    @let list = videos();
+    @if (list === undefined) {
+      <div class="skeleton" style="height: 64px"></div>
+    } @else if (list.length === 0) {
+      <hc-empty-state compact [icon]="icons.FolderOpen" title="No video in the folder"
+                      text="Copy an .mp4 or .mkv into HYPECUT/videos, then reopen this form." />
+    } @else {
+      <form class="clip-form" (ngSubmit)="submit()">
+        <label class="field video">
+          <span>Video</span>
+          <select name="video" [(ngModel)]="video">
+            @for (file of list; track file.name) {
+              <option [value]="file.name">{{ file.name }} ({{ sizeInMb(file) | number: '1.0-0' }} MB)</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Start</span>
+          <span class="input-icon">
+            <lucide-icon [img]="icons.Clock3" [size]="15" />
+            <input name="start" [(ngModel)]="start" placeholder="1:35" autocomplete="off" />
+          </span>
+        </label>
+        <label class="field">
+          <span>Length</span>
+          <span class="input-icon">
+            <lucide-icon [img]="icons.Timer" [size]="15" />
+            <input name="duration" [(ngModel)]="duration" placeholder="30" autocomplete="off" />
+          </span>
+        </label>
+        <button type="submit" [disabled]="submitting() || !video">
+          @if (submitting()) {
+            <span class="spinner"></span> Sending…
           } @else {
-            <div class="placeholder" [attr.data-status]="clip.status">
-              @switch (clip.status) {
-                @case ('FAILED') { ✖ Failed }
-                @default { <span class="spinner"></span> {{ clip.status === 'PENDING' ? 'Waiting…' : 'Cutting…' }} }
-              }
+            <lucide-icon [img]="icons.Scissors" [size]="16" /> Cut
+          }
+        </button>
+      </form>
+      <p class="subtle tiny">Times: seconds (95), minutes:seconds (1:35) or hours:minutes:seconds (1:02:03).</p>
+    }
+  </section>
+}
+
+<!-- ============ TOOLBAR ============ -->
+@if (clips()?.length) {
+  <div class="toolbar">
+    <span class="input-icon search">
+      <lucide-icon [img]="icons.Search" [size]="16" />
+      <input type="search" placeholder="Search by video name…" [ngModel]="query()" (ngModelChange)="query.set($event)" aria-label="Search" />
+    </span>
+
+    <div class="segmented" role="group" aria-label="Filter">
+      @for (f of filters; track f.value) {
+        <button class="seg" [class.on]="filter() === f.value" (click)="filter.set(f.value)">
+          {{ f.label }} <span class="n">{{ count(f.value) }}</span>
+        </button>
+      }
+    </div>
+
+    <label class="sort">
+      <span class="sr-only">Sort</span>
+      <select [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+        <option value="NEWEST">Newest first</option>
+        <option value="OLDEST">Oldest first</option>
+        <option value="LONGEST">Longest first</option>
+      </select>
+    </label>
+  </div>
+}
+
+<!-- ============ LIBRARY ============ -->
+@let all = clips();
+@if (all === undefined) {
+  <div class="grid">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="skeleton" style="aspect-ratio: 16/13"></div>
+    }
+  </div>
+} @else if (all.length === 0) {
+  <hc-empty-state [icon]="icons.Clapperboard" title="No clip yet"
+                  text="Link your recording on a stream page and click Clip next to a highlight, or cut one by hand.">
+    @if (!formOpen()) {
+      <button (click)="formOpen.set(true)"><lucide-icon [img]="icons.Scissors" [size]="16" /> New clip</button>
+    }
+  </hc-empty-state>
+} @else if (visible().length === 0) {
+  <hc-empty-state [icon]="icons.Search" title="No clip matches" text="Try another name or filter.">
+    <button class="btn-secondary btn-sm" (click)="query.set(''); filter.set('ALL')">Clear filters</button>
+  </hc-empty-state>
+} @else {
+  <ul class="grid appear-stagger">
+    @for (clip of visible(); track clip.id) {
+      <li class="clip card-interactive" [attr.data-status]="clip.status">
+        <div class="preview">
+          @if (clip.fileUrl; as url) {
+            <!-- #t=0.5: show a frame of the clip as its thumbnail -->
+            <video [src]="url + '#t=0.5'" preload="metadata" muted playsinline tabindex="-1"></video>
+            <button class="play" (click)="play(clip)" [attr.aria-label]="'Play clip of ' + clip.sourceVideo">
+              <lucide-icon [img]="icons.Play" [size]="22" />
+            </button>
+          } @else if (clip.status === 'FAILED') {
+            <div class="state failed"><lucide-icon [img]="icons.CircleAlert" [size]="26" /> Failed</div>
+          } @else {
+            <div class="state working">
+              <span class="spinner"></span> {{ clip.status === 'PENDING' ? 'Waiting…' : 'Cutting…' }}
+              <div class="progress"></div>
             </div>
           }
-          <div class="meta">
-            <strong>{{ clip.sourceVideo }}</strong>
-            <span class="muted">
-              {{ formatTime(clip.startSeconds) }} → {{ formatTime(clip.startSeconds + clip.durationSeconds) }}
-              · {{ clip.createdAt | date: 'short' }}
-            </span>
-            @if (clip.error) {
-              <span class="error small">{{ clip.error }}</span>
-            }
-            @if (clip.highlightId) {
-              <span class="tag">🔥 from a highlight</span>
-            }
-            <div class="actions">
-              @if (clip.fileUrl; as url) {
-                <a class="download" [href]="url + '?download=true'">⬇ Download</a>
-              }
-              @if (clip.status === 'READY' || clip.status === 'FAILED') {
-                <button class="ghost danger" (click)="deleteClip(clip)">🗑</button>
-              }
-            </div>
-          </div>
-        </li>
-      }
-    </ul>
+          <span class="duration num">{{ formatTime(clip.durationSeconds) }}</span>
+          @if (clip.highlightId) {
+            <span class="from" data-tip="Cut from a highlight"><lucide-icon [img]="icons.Flame" [size]="13" /></span>
+          }
+        </div>
+
+        <div class="info">
+          <strong [title]="clip.sourceVideo">{{ clip.sourceVideo }}</strong>
+          <span class="subtle small">
+            {{ formatTime(clip.startSeconds) }} → {{ formatTime(clip.startSeconds + clip.durationSeconds) }} · {{ timeAgo(clip.createdAt) }}
+          </span>
+          @if (clip.error) {
+            <span class="err tiny" [title]="clip.error">{{ clip.error }}</span>
+          }
+        </div>
+
+        <div class="actions">
+          @if (clip.fileUrl; as url) {
+            <a class="btn btn-ghost btn-sm btn-icon" [href]="url + '?download=true'" data-tip="Download" aria-label="Download">
+              <lucide-icon [img]="icons.Download" [size]="15" />
+            </a>
+          }
+          @if (clip.status === 'READY' || clip.status === 'FAILED') {
+            <button class="btn-ghost btn-sm btn-icon danger" (click)="deleteClip(clip)" data-tip="Delete" aria-label="Delete">
+              <lucide-icon [img]="icons.Trash2" [size]="15" />
+            </button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+}
+
+<!-- ============ PLAYER ============ -->
+<dialog #player class="player-dialog" (close)="onPlayerClosed()" (click)="onBackdrop($event)">
+  @if (playing(); as clip) {
+    <div class="player-box">
+      <video [src]="clip.fileUrl" controls autoplay playsinline></video>
+      <div class="player-bar">
+        <div>
+          <strong>{{ clip.sourceVideo }}</strong>
+          <span class="subtle small">
+            {{ formatTime(clip.startSeconds) }} → {{ formatTime(clip.startSeconds + clip.durationSeconds) }} · {{ clip.createdAt | date: 'medium' }}
+          </span>
+        </div>
+        <a class="btn btn-secondary btn-sm" [href]="clip.fileUrl + '?download=true'">
+          <lucide-icon [img]="icons.Download" [size]="14" /> Download
+        </a>
+        <button class="btn-ghost btn-icon" (click)="closePlayer()" aria-label="Close"><lucide-icon [img]="icons.X" [size]="18" /></button>
+      </div>
+    </div>
   }
-</section>
+</dialog>

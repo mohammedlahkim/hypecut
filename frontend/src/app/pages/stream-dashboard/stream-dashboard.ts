@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { Clip, Highlight, HypeResult, Stream, VideoFile } from '../../core/api/models';
 import { ClipsApi } from '../../core/api/clips-api';
@@ -12,6 +12,16 @@ import { StreamsApi, errorMessage } from '../../core/api/streams-api';
 import { HypeLive } from '../../core/api/hype-live';
 import { platformUrl, playerUrl } from '../../core/player-url';
 import { HypeChart } from '../../shared/hype-chart/hype-chart';
+import { PageHeader } from '../../layout/page-header';
+import { ConfirmService } from '../../shared/feedback/confirm.service';
+import { ToastService } from '../../shared/feedback/toast.service';
+import { LucideAngularModule } from 'lucide-angular';
+import { HYPE_LEVEL_LABEL, hypeLevel } from '../../core/hype/hype-level';
+import { timeAgo } from '../../core/time/time';
+import { EmptyState } from '../../shared/ui/empty-state';
+import { HypeScore } from '../../shared/ui/hype-score';
+import { Icons } from '../../shared/ui/icons';
+import { PlatformBadge } from '../../shared/ui/platform-badge';
 
 /** Points kept on the chart: 120 x 5 s = the last 10 minutes. */
 const MAX_POINTS = 120;
@@ -24,7 +34,7 @@ type FeedState = 'connecting' | 'connected' | 'reconnecting';
  */
 @Component({
   selector: 'app-stream-dashboard',
-  imports: [HypeChart, RouterLink, FormsModule, DecimalPipe, DatePipe],
+  imports: [HypeChart, FormsModule, DecimalPipe, DatePipe, LucideAngularModule, EmptyState, HypeScore, PlatformBadge],
   templateUrl: './stream-dashboard.html',
   styleUrl: './stream-dashboard.scss',
 })
@@ -38,6 +48,9 @@ export class StreamDashboard implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly clipsApi = inject(ClipsApi);
   private readonly router = inject(Router);
+  private readonly header = inject(PageHeader);
+  private readonly confirm = inject(ConfirmService);
+  private readonly toast = inject(ToastService);
 
   protected readonly stream = signal<Stream | null>(null);
   protected readonly monitoring = signal(false);
@@ -65,6 +78,27 @@ export class StreamDashboard implements OnInit {
     return stream?.sourceType === 'LIVE' || stream?.platform === 'YOUTUBE';
   });
   protected readonly formatTime = formatTime;
+  protected readonly timeAgo = timeAgo;
+  protected readonly icons = Icons;
+
+  /** Hype level of the last point: drives the color of the live meter. */
+  protected readonly level = computed(() => {
+    const now = this.latest();
+    return now ? hypeLevel(now.score) : null;
+  });
+  protected readonly levelLabel = computed(() => {
+    const level = this.level();
+    return level ? HYPE_LEVEL_LABEL[level] : 'Waiting';
+  });
+  protected readonly bestScore = computed(() => {
+    const list = this.highlights();
+    return list.length ? Math.max(...list.map((h) => h.hypeScore)) : null;
+  });
+  /** Peak of what is on the chart (last 10 minutes). */
+  protected readonly peak = computed(() => {
+    const points = this.points();
+    return points.length ? Math.max(...points.map((p) => p.score)) : null;
+  });
 
   private clipPoll: ReturnType<typeof setTimeout> | undefined;
 
@@ -82,7 +116,10 @@ export class StreamDashboard implements OnInit {
   ngOnInit(): void {
     const id = this.id();
     this.api.get(id).subscribe({
-      next: (stream) => this.stream.set(stream),
+      next: (stream) => {
+        this.stream.set(stream);
+        this.header.set(stream.title ?? stream.externalId); // top bar: channel name instead of "Stream"
+      },
       error: (err: unknown) => this.error.set(errorMessage(err)),
     });
     this.api.monitoringStatus(id).subscribe((status) => this.monitoring.set(status.active));
@@ -99,6 +136,7 @@ export class StreamDashboard implements OnInit {
           this.feed.set('connected');
           this.points.update((points) => [...points, event.result].slice(-MAX_POINTS));
           if (event.result.highlight) {
+            this.toast.success(`New highlight: hype ${event.result.score}/100`);
             this.loadHighlights(); // the backend saved it before pushing the event
             setTimeout(() => this.loadHighlights(), 4000); // again a bit later: the Twitch clip link arrives after
           }
@@ -117,6 +155,11 @@ export class StreamDashboard implements OnInit {
       next: (status) => {
         this.monitoring.set(status.active);
         this.busy.set(false);
+        if (status.active) {
+          this.toast.success('Watching the chat: the hype score updates every 5 seconds.');
+        } else {
+          this.toast.info('Stopped watching the chat.');
+        }
       },
       error: (err: unknown) => {
         this.error.set(errorMessage(err));
@@ -125,13 +168,25 @@ export class StreamDashboard implements OnInit {
     });
   }
 
-  protected deleteStream(): void {
+  protected async deleteStream(): Promise<void> {
     const stream = this.stream();
-    if (!stream || !confirm(`Delete "${stream.title ?? stream.externalId}" and its highlights? Clips stay in the Clips page.`)) {
+    const name = stream?.title ?? stream?.externalId;
+    if (
+      !stream ||
+      !(await this.confirm.ask({
+        title: `Delete ${name}?`,
+        message: 'Its highlights are deleted too. Clips already cut stay in the Clips page.',
+        confirmLabel: 'Delete stream',
+        danger: true,
+      }))
+    ) {
       return;
     }
     this.api.delete(stream.id).subscribe({
-      next: () => this.router.navigate(['/']),
+      next: () => {
+        this.toast.success(`${name} deleted.`);
+        this.router.navigate(['/streams']);
+      },
       error: (err: unknown) => this.error.set(errorMessage(err)),
     });
   }
@@ -171,6 +226,7 @@ export class StreamDashboard implements OnInit {
         this.stream.set(stream);
         this.editingRecording.set(false);
         this.error.set(null);
+        this.toast.success('Recording linked: you can now cut highlights out of it.');
       },
       error: (err: unknown) => this.error.set(errorMessage(err)),
     });
@@ -178,7 +234,10 @@ export class StreamDashboard implements OnInit {
 
   protected removeRecording(): void {
     this.api.detachRecording(this.id()).subscribe({
-      next: (stream) => this.stream.set(stream),
+      next: (stream) => {
+        this.stream.set(stream);
+        this.toast.info('Recording unlinked.');
+      },
       error: (err: unknown) => this.error.set(errorMessage(err)),
     });
   }
@@ -194,6 +253,7 @@ export class StreamDashboard implements OnInit {
         this.clips.update((clips) => ({ ...clips, [highlight.id]: clip }));
         this.openClip.set(highlight.id);
         this.scheduleClipPoll();
+        this.toast.info('Cutting the clip with FFmpeg…');
       },
       error: (err: unknown) => {
         this.clipping.set(null);

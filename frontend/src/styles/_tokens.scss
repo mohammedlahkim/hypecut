@@ -1,0 +1,80 @@
+/* ==========================================================================
+   HYPECUT design tokens — the only place colors, radii, shadows and timings live.
+   Purple = identity. Cyan = active / live / primary action accents. Pink = hype & viral moments.
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, from the deepest to the most elevated */
+  --hc-bg: #09090f;
+  --hc-bg-2: #0e0d17;
+  --hc-card: #13131d;
+  --hc-elevated: #1a1926;
+  --hc-hover: #211f30;
+
+  /* Brand */
+  --hc-purple: #8b5cf6;
+  --hc-purple-bright: #a78bfa;
+  --hc-purple-deep: #6d28d9;
+  --hc-cyan: #22d3ee;
+  --hc-pink: #ec4899;
+  --hc-viral: #f43f5e;
+
+  /* Text */
+  --hc-text: #f8fafc;
+  --hc-text-2: #a1a1aa;
+  --hc-text-3: #85858f; /* brief: #71717a, lightened to pass WCAG AA (4.5:1) on cards */
+
+  /* Lines */
+  --hc-border: rgba(255, 255, 255, 0.07);
+  --hc-border-strong: rgba(255, 255, 255, 0.12);
+
+  /* Status */
+  --hc-success: #34d399;
+  --hc-warning: #fbbf24;
+  --hc-danger: #f87171;
+
+  /* Platforms (official brand colors) */
+  --hc-twitch: #9146ff;
+  --hc-kick: #53fc18;
+  --hc-youtube: #ff0033;
+
+  /* Shape */
+  --hc-radius-sm: 6px;
+  --hc-radius: 10px;
+  --hc-radius-lg: 14px;
+
+  /* Depth */
+  --hc-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --hc-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -16px rgba(0, 0, 0, 0.8);
+  --hc-glow-purple: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 0 24px -4px rgba(139, 92, 246, 0.45);
+  --hc-glow-cyan: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 0 20px -4px rgba(34, 211, 238, 0.45);
+  --hc-glow-pink: 0 0 0 1px rgba(236, 72, 153, 0.4), 0 0 24px -4px rgba(236, 72, 153, 0.55);
+
+  /* Gradients: used sparingly (primary buttons, brand, hype) */
+  --hc-gradient-brand: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  --hc-gradient-hype: linear-gradient(90deg, #8b5cf6 0%, #22d3ee 50%, #ec4899 100%);
+
+  /* Typography */
+  --hc-font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --hc-font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+
+  /* Motion */
+  --hc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --hc-fast: 120ms;
+  --hc-base: 200ms;
+  --hc-slow: 400ms;
+
+  /* Layout */
+  --hc-sidebar: 240px;
+  --hc-topbar: 60px;
+
+  /* Legacy names used by the current pages: mapped to the new palette until each page is redesigned */
+  --bg: var(--hc-bg);
+  --surface: var(--hc-card);
+  --surface-2: var(--hc-elevated);
+  --border: var(--hc-border-strong);
+  --text: var(--hc-text);
+  --muted: var(--hc-text-2);
+  --accent: var(--hc-purple);
+}

@@ -1,23 +1,21 @@
 import { Component, ElementRef, OnDestroy, afterNextRender, effect, input, viewChild } from '@angular/core';
-import { Chart, registerables } from 'chart.js';
+import { Chart } from '../chart-theme';
 
 import { HypeResult } from '../../core/api/models';
+import { HYPE_LEVEL_COLOR, hypeLevel } from '../../core/hype/hype-level';
 
-Chart.register(...registerables);
-
-const HYPE_COLOR = '#ff4d8d';
-const MESSAGES_COLOR = '#7c8cff';
-const HIGHLIGHT_COLOR = '#ffd23f';
+const HYPE_COLOR = '#a78bfa';
+const MESSAGES_COLOR = '#22d3ee';
 
 /**
  * Live line chart: hype score (0-100, left axis) and messages per window (right axis).
- * Highlight moments are drawn as big yellow points.
+ * Highlight moments are drawn as big points in the color of their hype level.
  * Chart.js draws on a <canvas>; this component only feeds it the latest points.
  */
 @Component({
   selector: 'app-hype-chart',
   template: '<canvas #canvas></canvas>',
-  styles: ':host { display: block; position: relative; height: 300px; }',
+  styles: ':host { display: block; position: relative; height: 280px; }',
 })
 export class HypeChart implements OnDestroy {
   readonly points = input.required<HypeResult[]>();
@@ -38,15 +36,26 @@ export class HypeChart implements OnDestroy {
               data: [],
               yAxisID: 'score',
               borderColor: HYPE_COLOR,
-              backgroundColor: 'rgba(255, 77, 141, 0.15)',
+              borderWidth: 2,
+              // soft purple glow under the curve, fading to nothing at the bottom
+              backgroundColor: (ctx) => {
+                const area = ctx.chart.chartArea;
+                if (!area) return 'rgba(139, 92, 246, 0.15)';
+                const g = ctx.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+                g.addColorStop(0, 'rgba(139, 92, 246, 0.35)');
+                g.addColorStop(1, 'rgba(139, 92, 246, 0)');
+                return g;
+              },
               fill: true,
-              tension: 0.3,
+              tension: 0.35,
+              pointBorderColor: '#13131d',
             },
             {
               label: 'Messages / 5 s',
               data: [],
               yAxisID: 'messages',
-              borderColor: MESSAGES_COLOR,
+              borderColor: 'rgba(34, 211, 238, 0.7)',
+              borderWidth: 1.5,
               borderDash: [4, 4],
               pointRadius: 0,
               tension: 0.3,
@@ -58,10 +67,11 @@ export class HypeChart implements OnDestroy {
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           scales: {
-            score: { position: 'left', min: 0, max: 100, title: { display: true, text: 'Hype' } },
-            messages: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } },
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+            score: { position: 'left', min: 0, max: 100, ticks: { stepSize: 25 }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            messages: { position: 'right', beginAtZero: true, suggestedMax: 10, grid: { drawOnChartArea: false }, ticks: { color: MESSAGES_COLOR } },
           },
-          plugins: { legend: { labels: { color: '#ccc' } } },
+          plugins: { legend: { position: 'top', align: 'end' } },
         },
       });
       this.render(this.points());
@@ -84,8 +94,10 @@ export class HypeChart implements OnDestroy {
     hype.data = points.map((p) => p.score);
     messages.data = points.map((p) => p.messages);
     // Per-point styling: highlights stand out.
-    hype.pointRadius = points.map((p) => (p.highlight ? 7 : 2));
-    hype.pointBackgroundColor = points.map((p) => (p.highlight ? HIGHLIGHT_COLOR : HYPE_COLOR));
+    hype.pointRadius = points.map((p) => (p.highlight ? 7 : 0));
+    hype.pointHoverRadius = points.map((p) => (p.highlight ? 9 : 4));
+    hype.pointBorderWidth = points.map((p) => (p.highlight ? 2 : 0));
+    hype.pointBackgroundColor = points.map((p) => (p.highlight ? HYPE_LEVEL_COLOR[hypeLevel(p.score)] : HYPE_COLOR));
     this.chart.update();
   }
 }

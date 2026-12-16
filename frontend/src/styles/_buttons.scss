@@ -1,0 +1,138 @@
+/* Buttons. A plain <button> is primary; add .btn-secondary, .btn-ghost, .btn-danger, .btn-sm, .btn-icon. */
+button,
+.btn {
+  --btn-bg: var(--hc-gradient-brand);
+  --btn-color: #fff;
+  --btn-border: rgba(167, 139, 250, 0.35);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 38px;
+  padding: 0 1rem;
+  border: 1px solid var(--btn-border);
+  border-radius: var(--hc-radius);
+  background: var(--btn-bg);
+  color: var(--btn-color);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.15) inset, 0 6px 16px -8px rgba(139, 92, 246, 0.7);
+  transition:
+    transform var(--hc-fast) var(--hc-ease),
+    box-shadow var(--hc-base) var(--hc-ease),
+    border-color var(--hc-base) var(--hc-ease),
+    background-color var(--hc-base) var(--hc-ease),
+    color var(--hc-base) var(--hc-ease),
+    opacity var(--hc-base) var(--hc-ease);
+
+  &:hover:not(:disabled) {
+    color: var(--btn-color);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 8px 24px -6px rgba(139, 92, 246, 0.8);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
+/* Quiet surface button */
+.btn-secondary,
+button.ghost {
+  --btn-bg: var(--hc-elevated);
+  --btn-color: var(--hc-text);
+  --btn-border: var(--hc-border-strong);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+
+  &:hover:not(:disabled) {
+    --btn-bg: var(--hc-hover);
+    --btn-border: rgba(167, 139, 250, 0.45);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  }
+}
+
+/* Text-only button */
+.btn-ghost {
+  --btn-bg: transparent;
+  --btn-color: var(--hc-text-2);
+  --btn-border: transparent;
+  box-shadow: none;
+
+  &:hover:not(:disabled) {
+    --btn-bg: var(--hc-elevated);
+    --btn-color: var(--hc-text);
+    box-shadow: none;
+  }
+}
+
+/* Live / "go" accent */
+.btn-cyan {
+  --btn-bg: rgba(34, 211, 238, 0.12);
+  --btn-color: var(--hc-cyan);
+  --btn-border: rgba(34, 211, 238, 0.4);
+  box-shadow: none;
+
+  &:hover:not(:disabled) {
+    --btn-bg: rgba(34, 211, 238, 0.2);
+    box-shadow: var(--hc-glow-cyan);
+  }
+}
+
+/* Destructive: tinted red at rest, solid red on hover. */
+.btn-danger {
+  --btn-bg: rgba(239, 68, 68, 0.14);
+  --btn-color: #fca5a5;
+  --btn-border: rgba(248, 113, 113, 0.4);
+
+  &:hover:not(:disabled) {
+    --btn-bg: #dc2626;
+    --btn-color: #fff;
+    --btn-border: #ef4444;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
+  }
+}
+
+button.ghost.danger {
+  &:hover:not(:disabled) {
+    --btn-bg: rgba(248, 113, 113, 0.12);
+    --btn-color: var(--hc-danger);
+    --btn-border: rgba(248, 113, 113, 0.45);
+    box-shadow: none;
+  }
+}
+
+.btn-sm,
+button.ghost {
+  height: 30px;
+  padding: 0 0.7rem;
+  font-size: 0.8125rem;
+  border-radius: var(--hc-radius-sm);
+  gap: 0.375rem;
+}
+
+.btn-lg {
+  height: 44px;
+  padding: 0 1.4rem;
+  font-size: 0.9375rem;
+}
+
+.btn-icon {
+  width: 34px;
+  padding: 0;
+
+  &.btn-sm {
+    width: 30px;
+  }
+}

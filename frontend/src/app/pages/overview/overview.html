@@ -1,0 +1,161 @@
+<!-- ============ HERO ============ -->
+<section class="hero card card-featured appear">
+  <div class="hero-bg grid-texture"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-content">
+    <span class="eyebrow">{{ greeting }}</span>
+    <h1>Find the moments <span class="accent">your chat explodes</span></h1>
+    <p class="muted">
+      HYPECUT reads the live chat of Twitch, Kick and YouTube streams, scores the hype every 5 seconds
+      and turns the best moments into clips.
+    </p>
+
+    <form class="analyze" (ngSubmit)="analyze()">
+      <span class="input-icon grow">
+        <lucide-icon [img]="icons.Link2" [size]="16" />
+        <input
+          class="input-lg"
+          name="url"
+          type="url"
+          placeholder="Paste a stream link — twitch.tv/…, kick.com/…, youtube.com/…"
+          autocomplete="off"
+          [ngModel]="url()"
+          (ngModelChange)="url.set($event)"
+          [disabled]="submitting()"
+        />
+        @if (platform(); as p) {
+          <hc-platform-badge class="detected" [platform]="p" />
+        }
+      </span>
+      <button type="submit" class="btn-lg" [disabled]="submitting() || !url().trim()">
+        @if (submitting()) {
+          <span class="spinner"></span> Adding…
+        } @else {
+          <lucide-icon [img]="icons.Sparkles" [size]="17" /> Analyze a stream
+        }
+      </button>
+    </form>
+    @if (formError(); as message) {
+      <p class="error"><lucide-icon [img]="icons.CircleAlert" [size]="16" /> {{ message }}
+        @if (message.includes('already')) { <a routerLink="/streams">Open Streams</a> }
+      </p>
+    }
+  </div>
+</section>
+
+@if (loadError(); as message) {
+  <p class="error">
+    <lucide-icon [img]="icons.CircleAlert" [size]="16" /> {{ message }}
+    <button class="btn-secondary btn-sm retry" (click)="load()"><lucide-icon [img]="icons.RefreshCw" [size]="14" /> Retry</button>
+  </p>
+}
+
+<!-- ============ STATS ============ -->
+<section class="stats appear-stagger">
+  <hc-stat-card label="Streams tracked" [icon]="icons.Tv" [value]="streamCount()" tone="purple"
+                [hint]="streamCount() === null ? undefined : 'Twitch, Kick & YouTube'" />
+  <hc-stat-card label="Watching now" [icon]="icons.Radio" [value]="watchingCount()" tone="cyan"
+                [hint]="watchingCount() ? 'Chat read live' : 'No chat being read'" />
+  <hc-stat-card label="Highlights detected" [icon]="icons.Flame" [value]="highlightCount()" tone="pink"
+                [hint]="bestScore() !== null ? 'Best hype: ' + bestScore() + '/100' : undefined" />
+  <hc-stat-card label="Clips ready" [icon]="icons.Scissors" [value]="readyClips()"
+                [hint]="cuttingClips() ? cuttingClips() + ' being cut' : 'Cut with FFmpeg'" />
+</section>
+
+@let data = overview();
+
+<div class="grid">
+  <div class="col-main">
+    <!-- ============ HYPE ACTIVITY ============ -->
+    <section class="card appear">
+      <div class="card-header">
+        <div>
+          <h3><lucide-icon [img]="icons.Activity" [size]="16" /> Hype activity</h3>
+          <p class="subtle small">Highlights per day and the best hype score of each day — last 7 days</p>
+        </div>
+        @if (data) {
+          <span class="chip" data-tone="purple">{{ activityTotal() }} highlights</span>
+        }
+      </div>
+      @if (!data) {
+        <div class="skeleton" style="height: 240px"></div>
+      } @else if (activityTotal() === 0) {
+        <hc-empty-state compact [icon]="icons.Activity" title="No hype yet"
+                        text="Watch the chat of a live stream: every moment where it explodes shows up here." />
+      } @else {
+        <hc-hype-peaks-chart [days]="activity()" />
+      }
+    </section>
+
+    <!-- ============ RECENT STREAMS ============ -->
+    <section class="appear">
+      <div class="section-head">
+        <h3><lucide-icon [img]="icons.Radio" [size]="16" /> Recent streams</h3>
+        <a routerLink="/streams" class="see-all">View all <lucide-icon [img]="icons.ArrowRight" [size]="14" /></a>
+      </div>
+
+      @if (!data) {
+        <div class="stream-grid">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="skeleton" style="aspect-ratio: 16/12"></div>
+          }
+        </div>
+      } @else if (recentStreams().length === 0) {
+        <hc-empty-state [icon]="icons.Radio" title="No stream yet"
+                        text="Paste a Twitch, Kick or YouTube link above to start reading its chat." />
+      } @else {
+        <div class="stream-grid appear-stagger">
+          @for (s of recentStreams(); track s.stream.id) {
+            <hc-stream-card [summary]="s" />
+          }
+        </div>
+      }
+    </section>
+  </div>
+
+  <!-- ============ LATEST MOMENTS ============ -->
+  <aside class="card moments appear">
+    <div class="card-header">
+      <h3><lucide-icon [img]="icons.Zap" [size]="16" /> Latest hype moments</h3>
+    </div>
+
+    @if (!data) {
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton" style="height: 58px; margin-bottom: 0.5rem"></div>
+      }
+    } @else if (recentMoments().length === 0) {
+      <hc-empty-state compact [icon]="icons.Flame" title="No highlight yet"
+                      text="Highlights appear when a chat gets much more active than usual." />
+    } @else {
+      <ul class="moment-list appear-stagger">
+        @for (m of recentMoments(); track m.highlight.id) {
+          <li class="moment" [attr.data-viral]="m.highlight.hypeScore >= 75 ? '' : null">
+            <a [routerLink]="['/streams', m.stream.id]" class="moment-main">
+              <hc-hype-score [score]="m.highlight.hypeScore" />
+              <div class="moment-text">
+                <strong>{{ m.stream.title ?? m.stream.externalId }}</strong>
+                <span class="subtle tiny">
+                  {{ timeAgo(m.highlight.detectedAt) }} ·
+                  x{{ ratio(m.highlight.messages, m.highlight.avgMessages) | number: '1.1-1' }} messages ·
+                  {{ m.highlight.uniqueChatters }} chatters
+                </span>
+              </div>
+            </a>
+            @if (m.highlight.twitchClipUrl) {
+              <a class="btn btn-secondary btn-sm btn-icon" [href]="m.highlight.twitchClipUrl" target="_blank" rel="noopener"
+                 data-tip="Open the Twitch clip" aria-label="Open the Twitch clip">
+                <lucide-icon [img]="icons.Play" [size]="14" />
+              </a>
+            } @else {
+              <a class="btn btn-ghost btn-sm btn-icon" [routerLink]="['/streams', m.stream.id]"
+                 data-tip="Open the stream" aria-label="Open the stream">
+                <lucide-icon [img]="icons.ChevronRight" [size]="16" />
+              </a>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </aside>
+</div>

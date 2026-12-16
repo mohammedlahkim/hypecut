@@ -1,8 +1,15 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { LucideAngularModule } from 'lucide-angular';
 
 import { IntegrationsApi } from '../../core/api/integrations-api';
 import { Integrations } from '../../core/api/models';
 import { errorMessage } from '../../core/api/streams-api';
+import { BackendHealth } from '../../core/health/backend-health';
+import { ConfirmService } from '../../shared/feedback/confirm.service';
+import { ToastService } from '../../shared/feedback/toast.service';
+import { Icons } from '../../shared/ui/icons';
+import { PlatformBadge } from '../../shared/ui/platform-badge';
 
 /**
  * What is set up on this machine, and the Twitch account connection.
@@ -10,6 +17,7 @@ import { errorMessage } from '../../core/api/streams-api';
  */
 @Component({
   selector: 'app-settings',
+  imports: [LucideAngularModule, PlatformBadge],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })
@@ -19,13 +27,26 @@ export class Settings implements OnInit {
   readonly reason = input<string>();
 
   private readonly api = inject(IntegrationsApi);
+  private readonly confirm = inject(ConfirmService);
+  private readonly toast = inject(ToastService);
 
   protected readonly integrations = signal<Integrations | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly loginUrl = this.api.twitchLoginUrl;
+  protected readonly icons = Icons;
+  protected readonly connectedBanner = signal(false);
+  protected readonly backend = toSignal(inject(BackendHealth).status());
+
+  /** How many of the 5 features are usable right now. */
+  protected readonly readyCount = computed(() => {
+    const i = this.integrations();
+    return i ? [i.twitchChat, i.kickChat, i.youtubeChat, i.ffmpeg, i.twitchClips.connected].filter(Boolean).length : 0;
+  });
+  protected readonly readyTotal = 5;
 
   ngOnInit(): void {
+    this.connectedBanner.set(this.twitch() === 'connected');
     if (this.twitch() === 'error') {
       this.error.set(`Twitch connection failed: ${this.reason() ?? 'unknown reason'}`);
     }
@@ -35,18 +56,30 @@ export class Settings implements OnInit {
   protected setAutoClip(enabled: boolean): void {
     this.busy.set(true);
     this.api.setTwitchAutoClip(enabled).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.toast.success(enabled ? 'Automatic Twitch clips on.' : 'Automatic Twitch clips off.');
+        this.load();
+      },
       error: (err: unknown) => this.fail(err),
     });
   }
 
-  protected disconnect(): void {
-    if (!confirm('Disconnect your Twitch account from HYPECUT?')) {
+  protected async disconnect(): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: 'Disconnect Twitch?',
+      message: 'HYPECUT forgets your Twitch account and stops creating Twitch clips. You can connect again at any time.',
+      confirmLabel: 'Disconnect',
+      danger: true,
+    });
+    if (!ok) {
       return;
     }
     this.busy.set(true);
     this.api.disconnectTwitch().subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.toast.info('Twitch account disconnected.');
+        this.load();
+      },
       error: (err: unknown) => this.fail(err),
     });
   }

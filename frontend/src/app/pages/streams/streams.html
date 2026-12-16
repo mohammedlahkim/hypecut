@@ -1,0 +1,49 @@
+@if (error(); as message) {
+  <p class="error"><lucide-icon [img]="icons.CircleAlert" [size]="16" /> {{ message }}</p>
+}
+
+<div class="toolbar appear">
+  <span class="input-icon search">
+    <lucide-icon [img]="icons.Search" [size]="16" />
+    <input type="search" placeholder="Search a channel…" [ngModel]="query()" (ngModelChange)="query.set($event)" aria-label="Search" />
+  </span>
+
+  <div class="segmented" role="group" aria-label="Platform">
+    @for (p of platforms; track p.value) {
+      <button class="seg" [class.on]="platform() === p.value" (click)="platform.set(p.value)">
+        {{ p.label }} <span class="n">{{ count(p.value) }}</span>
+      </button>
+    }
+  </div>
+
+  <button class="btn-secondary toggle" [class.on]="watchingOnly()" (click)="watchingOnly.set(!watchingOnly())"
+          [attr.aria-pressed]="watchingOnly()">
+    <span class="live-dot" [class.off]="!watchingOnly()"></span> Watching now <span class="n">{{ watchingCount() }}</span>
+  </button>
+
+  <button class="add" (click)="launcher.open()"><lucide-icon [img]="icons.Plus" [size]="16" /> Add a stream</button>
+</div>
+
+@let list = summaries();
+@if (list === null) {
+  <div class="grid">
+    @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+      <div class="skeleton" style="aspect-ratio: 16/12.5"></div>
+    }
+  </div>
+} @else if (list.length === 0) {
+  <hc-empty-state [icon]="icons.Radio" title="No stream yet"
+                  text="Paste a Twitch, Kick or YouTube link: HYPECUT reads its chat and flags the moments where it explodes.">
+    <button (click)="launcher.open()"><lucide-icon [img]="icons.Plus" [size]="16" /> Analyze a stream</button>
+  </hc-empty-state>
+} @else if (filtered().length === 0) {
+  <hc-empty-state [icon]="icons.Search" title="No stream matches" text="Try another name or remove the filters.">
+    <button class="btn-secondary btn-sm" (click)="reset()">Clear filters</button>
+  </hc-empty-state>
+} @else {
+  <div class="grid appear-stagger">
+    @for (s of filtered(); track s.stream.id) {
+      <hc-stream-card [summary]="s" />
+    }
+  </div>
+}

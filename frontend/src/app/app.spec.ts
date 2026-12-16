@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 
 import { App } from './app';
 
-describe('App', () => {
+describe('App shell', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
@@ -18,32 +18,37 @@ describe('App', () => {
 
   afterEach(() => http.verify());
 
-  function renderWithBackendResponse(respond: (req: ReturnType<HttpTestingController['expectOne']>) => void) {
+  /** The health check starts on a timer (0 ms, then every 15 s): let it fire, answer it, render. */
+  async function renderWithBackendResponse(respond: (req: ReturnType<HttpTestingController['expectOne']>) => void) {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
     respond(http.expectOne('/actuator/health'));
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('renders the HYPECUT title', () => {
-    const page = renderWithBackendResponse((req) => req.flush({ status: 'UP' }));
-    expect(page.querySelector('h1')?.textContent).toBe('HYPECUT');
+  it('renders the brand and the main navigation', async () => {
+    const page = await renderWithBackendResponse((req) => req.flush({ status: 'UP' }));
+
+    expect(page.querySelector('.wordmark')?.textContent).toBe('HYPECUT');
+    const links = [...page.querySelectorAll('nav[aria-label="Main"] a')].map((a) => a.textContent?.trim());
+    expect(links).toEqual(['Overview', 'Streams', 'Clips', 'Settings']);
   });
 
-  it('shows the backend as UP when the health check succeeds', () => {
-    const page = renderWithBackendResponse((req) => req.flush({ status: 'UP' }));
-    const badge = page.querySelector('.backend-status')!;
+  it('shows the backend as online when the health check succeeds', async () => {
+    const page = await renderWithBackendResponse((req) => req.flush({ status: 'UP' }));
+    const status = page.querySelector('.status')!;
 
-    expect(badge.textContent).toContain('Backend: UP');
-    expect(badge.classList).toContain('up');
+    expect(status.getAttribute('data-state')).toBe('up');
+    expect(status.textContent).toContain('Online');
   });
 
-  it('shows the backend as UNREACHABLE when the request fails', () => {
-    const page = renderWithBackendResponse((req) => req.error(new ProgressEvent('network error')));
-    const badge = page.querySelector('.backend-status')!;
+  it('shows the backend as unreachable when the request fails', async () => {
+    const page = await renderWithBackendResponse((req) => req.error(new ProgressEvent('network error')));
+    const status = page.querySelector('.status')!;
 
-    expect(badge.textContent).toContain('Backend: UNREACHABLE');
-    expect(badge.classList).toContain('down');
+    expect(status.getAttribute('data-state')).toBe('down');
+    expect(status.textContent).toContain('Unreachable');
   });
 });

@@ -15,7 +15,7 @@ recording, or created as **official Twitch clips** automatically while the strea
 | 📡 **Live chat ingestion** | Twitch (IRC over WebSocket), Kick (official webhooks, RSA-signed), YouTube (Data API v3 polling) behind one `ChatSource` interface |
 | 📈 **Hype score** | Messages and unique chatters per 5 s window compared to the stream's own rolling baseline (2 min) → score 0–100 |
 | 🔥 **Highlights** | Score ≥ 50 with enough activity, cooldown and warm-up to avoid false positives; saved in PostgreSQL |
-| 🖥️ **Live dashboard** | Angular page with the stream player, live chart (Server-Sent Events) and highlights list |
+| 🖥️ **Live dashboard** | Overview with real stats and hype activity, stream page with player, live hype meter, chart (Server-Sent Events) and highlights timeline, clip library with filters and player |
 | ✂️ **FFmpeg clips** | Cut any part of a local video, or **one click per highlight** from your linked recording (OBS file names give the start time) |
 | 🎬 **Official Twitch clips** | Connect your Twitch account (OAuth 2): each highlight on a live Twitch channel creates a real Twitch clip |
 
@@ -61,10 +61,10 @@ The aggregator, detector, database and dashboard never know which platform a mes
 ## Tech stack
 
 - **Backend:** Java 25, Spring Boot 4 (Web MVC, Data JPA, Validation, Actuator), Liquibase, PostgreSQL 18, Redis 8
-- **Frontend:** Angular 21 (standalone components, signals, zoneless), Chart.js, Server-Sent Events
+- **Frontend:** Angular 21 (standalone components, signals, zoneless), Chart.js, Server-Sent Events, Lucide icons, Inter — custom dark design system (SCSS tokens), accessible (WCAG AA contrast, keyboard, reduced motion)
 - **Video:** FFmpeg (H.264/AAC, `-ss` input seeking, `+faststart`), HTTP Range streaming
 - **Integrations:** Twitch IRC + Helix + OAuth 2, Kick public API + webhooks, YouTube Data API v3
-- **Tests:** JUnit 5, Mockito, AssertJ, Testcontainers (real PostgreSQL), MockRestServiceServer, Vitest — 125 backend + 21 frontend tests
+- **Tests:** JUnit 5, Mockito, AssertJ, Testcontainers (real PostgreSQL), MockRestServiceServer, Vitest — 125 backend + 33 frontend tests
 
 ## Run it locally (Windows)
 
@@ -136,7 +136,7 @@ created through Twitch's own clip feature, which streamers can disable.
 
 ```
 backend/   Spring Boot app — packages by feature: stream, chat (twitch, kick, youtube), hype, monitoring, clip, twitch
-frontend/  Angular app — pages: streams, stream dashboard, clips, settings
+frontend/  Angular app — pages: overview, streams, stream dashboard, clips, settings (+ hidden /design-system style guide)
 scripts/   start-dev.ps1
 videos/    your recordings (git-ignored)        clips/  generated clips (git-ignored)
 ```

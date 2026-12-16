@@ -1,5 +1,5 @@
 import { Stream } from './api/models';
-import { platformUrl, playerUrl } from './player-url';
+import { platformUrl, playerUrl, thumbnailUrl } from './player-url';
 
 function stream(platform: Stream['platform'], sourceType: Stream['sourceType'], externalId: string): Stream {
   return { id: '1', platform, sourceType, externalId, title: null, recordingVideo: null, recordingStartedAt: null, createdAt: '', updatedAt: '' };
@@ -35,5 +35,19 @@ describe('platformUrl', () => {
   it('links to the channel page of a live stream', () => {
     expect(platformUrl(stream('KICK', 'LIVE', 'xqc'))).toBe('https://kick.com/xqc');
     expect(platformUrl(stream('TWITCH', 'LIVE', 'kamet0'))).toBe('https://www.twitch.tv/kamet0');
+  });
+});
+
+describe('thumbnailUrl', () => {
+  it('uses the public Twitch live preview and the YouTube thumbnail', () => {
+    expect(thumbnailUrl(stream('TWITCH', 'LIVE', 'kamet0'))).toBe(
+      'https://static-cdn.jtvnw.net/previews-ttv/live_user_kamet0-440x248.jpg',
+    );
+    expect(thumbnailUrl(stream('YOUTUBE', 'VOD', 'dQw4w9WgXcQ'))).toBe('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+  });
+
+  it('has none for Kick and Twitch videos', () => {
+    expect(thumbnailUrl(stream('KICK', 'LIVE', 'xqc'))).toBeNull();
+    expect(thumbnailUrl(stream('TWITCH', 'VOD', '123'))).toBeNull();
   });
 });

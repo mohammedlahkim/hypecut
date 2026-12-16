@@ -1,0 +1,80 @@
+/* Cards, panels, dividers, layout helpers */
+.card,
+.panel {
+  position: relative;
+  padding: 1.25rem;
+  border-radius: var(--hc-radius-lg);
+  background: var(--hc-card);
+  border: 1px solid var(--hc-border);
+  box-shadow: var(--hc-shadow);
+}
+
+/* A card that reacts to the pointer (clickable) */
+.card-interactive {
+  transition:
+    transform var(--hc-base) var(--hc-ease),
+    border-color var(--hc-base) var(--hc-ease),
+    box-shadow var(--hc-base) var(--hc-ease);
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: rgba(139, 92, 246, 0.35);
+    box-shadow: var(--hc-shadow-lift);
+  }
+}
+
+/* Top edge light, for hero / featured surfaces */
+.card-featured::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.6), rgba(34, 211, 238, 0.4), transparent);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.divider {
+  height: 1px;
+  margin: 1rem 0;
+  border: 0;
+  background: var(--hc-border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Subtle grid texture for hero areas */
+.grid-texture {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at top, #000 20%, transparent 75%);
+}

@@ -1,0 +1,67 @@
+<dialog #dialog (click)="backdropClick($event)" aria-labelledby="analyze-title">
+  <div class="panel-dialog">
+    <header>
+      <span class="icon"><lucide-icon [img]="icons.Sparkles" [size]="18" /></span>
+      <div>
+        <h2 id="analyze-title">Analyze a stream</h2>
+        <p class="muted small">HYPECUT watches the live chat and flags the moments where it explodes.</p>
+      </div>
+      <button class="btn-ghost btn-icon btn-sm close" (click)="close()" aria-label="Close">
+        <lucide-icon [img]="icons.X" [size]="16" />
+      </button>
+    </header>
+
+    <form (ngSubmit)="submit()">
+      <label class="field">
+        Stream link
+        <span class="input-icon">
+          <lucide-icon [img]="icons.Link2" [size]="16" />
+          <input
+            class="input-lg"
+            name="url"
+            type="url"
+            placeholder="https://www.twitch.tv/channel"
+            autocomplete="off"
+            [ngModel]="url()"
+            (ngModelChange)="url.set($event)"
+            [disabled]="submitting()"
+            autofocus
+          />
+        </span>
+      </label>
+
+      <div class="platforms">
+        @if (platform(); as p) {
+          <span class="detected"><lucide-icon [img]="icons.CircleCheck" [size]="14" /> Detected</span>
+          <hc-platform-badge [platform]="p" />
+        } @else {
+          <span class="subtle small">Supports</span>
+          <hc-platform-badge platform="TWITCH" />
+          <hc-platform-badge platform="KICK" />
+          <hc-platform-badge platform="YOUTUBE" />
+        }
+      </div>
+
+      @if (alreadyExists()) {
+        <p class="alert">
+          <lucide-icon [img]="icons.CircleAlert" [size]="16" />
+          <span>This stream is already in your list. <a routerLink="/streams" (click)="close()">Open Streams</a></span>
+        </p>
+      }
+      @if (error(); as message) {
+        <p class="error"><lucide-icon [img]="icons.CircleAlert" [size]="16" /> {{ message }}</p>
+      }
+
+      <footer>
+        <button type="button" class="btn-ghost" (click)="close()">Cancel</button>
+        <button type="submit" [disabled]="submitting() || !url().trim()">
+          @if (submitting()) {
+            <span class="spinner"></span> Adding…
+          } @else {
+            Analyze <lucide-icon [img]="icons.ArrowRight" [size]="16" />
+          }
+        </button>
+      </footer>
+    </form>
+  </div>
+</dialog>

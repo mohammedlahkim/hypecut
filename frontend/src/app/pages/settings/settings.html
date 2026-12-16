@@ -1,105 +1,196 @@
-<section class="intro">
-  <h2>Settings</h2>
-  <p class="muted">
-    What HYPECUT can do on this computer. Keys are never typed here: they go in the <code>.env</code> file at the root
-    of the project (see <code>.env.example</code>), then restart the backend.
+@if (connectedBanner()) {
+  <p class="alert alert-success appear">
+    <lucide-icon [img]="icons.CircleCheck" [size]="16" /> Twitch account connected.
+    <button class="btn-ghost btn-sm btn-icon close" (click)="connectedBanner.set(false)" aria-label="Dismiss"><lucide-icon [img]="icons.X" [size]="14" /></button>
   </p>
-</section>
-
-@if (twitch() === 'connected') {
-  <p class="success">✔ Twitch account connected.</p>
 }
 @if (error(); as message) {
-  <p class="error">{{ message }}</p>
+  <p class="error appear">
+    <lucide-icon [img]="icons.CircleAlert" [size]="16" /> {{ message }}
+    <button class="btn-ghost btn-sm btn-icon close" (click)="error.set(null)" aria-label="Dismiss"><lucide-icon [img]="icons.X" [size]="14" /></button>
+  </p>
 }
 
-@if (integrations(); as i) {
-  <ul class="cards">
-    <li class="card">
-      <header>
-        <span class="badge" data-platform="TWITCH">TWITCH</span>
-        <strong>Chat</strong>
-        <span class="state on">Ready</span>
-      </header>
-      <p class="muted">Read anonymously, like a viewer who does not write. Nothing to set up.</p>
-    </li>
+<!-- ============ SUMMARY ============ -->
+<section class="card summary appear">
+  <div class="ring" [style.--p]="integrations() ? (readyCount() / readyTotal) * 100 : 0">
+    <span class="num">{{ integrations() ? readyCount() : '–' }}<small>/{{ readyTotal }}</small></span>
+  </div>
+  <div class="summary-text">
+    <h3>Your setup</h3>
+    <p class="muted small">
+      What HYPECUT can do on this computer. Keys are never typed here: they go in the <code>.env</code> file at the root of the
+      project (see <code>.env.example</code>), then you restart the backend.
+    </p>
+  </div>
+  <div class="backend" [attr.data-state]="backend() === 'UP' ? 'up' : backend() === undefined ? 'checking' : 'down'">
+    <span class="dot"></span>
+    <div>
+      <strong>Backend</strong>
+      <span class="subtle tiny">{{ backend() === 'UP' ? 'Online · localhost:8080' : backend() === undefined ? 'Checking…' : 'Unreachable' }}</span>
+    </div>
+  </div>
+</section>
 
-    <li class="card">
-      <header>
-        <span class="badge" data-platform="KICK">KICK</span>
-        <strong>Chat</strong>
-        <span class="state" [class.on]="i.kickChat">{{ i.kickChat ? 'Ready' : 'Not set up' }}</span>
-      </header>
-      <p class="muted">
-        Official Kick webhooks. Needs <code>KICK_CLIENT_ID</code> / <code>KICK_CLIENT_SECRET</code> (kick.com → Settings →
-        Developer) and a public URL to this backend (<code>ngrok http 8080</code>) set as the app's webhook URL
-        <code>https://…/api/webhooks/kick</code>.
-      </p>
-    </li>
+@let i = integrations();
 
-    <li class="card">
-      <header>
-        <span class="badge" data-platform="YOUTUBE">YOUTUBE</span>
-        <strong>Chat</strong>
-        <span class="state" [class.on]="i.youtubeChat">{{ i.youtubeChat ? 'Ready' : 'Not set up' }}</span>
-      </header>
-      <p class="muted">
-        YouTube Data API v3. Needs <code>YOUTUBE_API_KEY</code> (console.cloud.google.com → enable "YouTube Data API v3" →
-        Credentials → API key). The free quota covers about 5 hours of live chat a day.
-      </p>
-    </li>
+<!-- ============ CHAT SOURCES ============ -->
+<section class="group appear">
+  <div class="group-head">
+    <h3><lucide-icon [img]="icons.MessageSquare" [size]="16" /> Chat sources</h3>
+    <p class="subtle small">Where HYPECUT can read live chat from.</p>
+  </div>
 
-    <li class="card">
+  <div class="cards">
+    <!-- Twitch chat -->
+    <article class="card integ" data-ok>
       <header>
-        <span class="icon">✂</span>
-        <strong>FFmpeg clips</strong>
-        <span class="state" [class.on]="i.ffmpeg">{{ i.ffmpeg ? 'Ready' : 'FFmpeg not found' }}</span>
+        <hc-platform-badge platform="TWITCH" />
+        <span class="chip" data-tone="success"><lucide-icon [img]="icons.CircleCheck" [size]="12" /> Ready</span>
       </header>
-      <p class="muted">
-        Cuts clips from videos in the <code>videos</code> folder.
+      <h4>Twitch chat</h4>
+      <p class="muted small">Read anonymously, like a viewer who never writes. Nothing to set up.</p>
+    </article>
+
+    <!-- Kick chat -->
+    @if (!i) {
+      <div class="skeleton integ-skel"></div>
+      <div class="skeleton integ-skel"></div>
+    } @else {
+      <article class="card integ" [attr.data-ok]="i.kickChat ? '' : null">
+        <header>
+          <hc-platform-badge platform="KICK" />
+          @if (i.kickChat) {
+            <span class="chip" data-tone="success"><lucide-icon [img]="icons.CircleCheck" [size]="12" /> Ready</span>
+          } @else {
+            <span class="chip" data-tone="warning">Not set up</span>
+          }
+        </header>
+        <h4>Kick chat</h4>
+        <p class="muted small">Through Kick's official webhooks: Kick sends each message to this backend.</p>
+        <details [open]="!i.kickChat">
+          <summary>How to set it up</summary>
+          <ol class="steps">
+            <li>kick.com → Settings → Developer → create an app.</li>
+            <li>Put <code>KICK_CLIENT_ID</code> and <code>KICK_CLIENT_SECRET</code> in <code>.env</code>.</li>
+            <li>Make the backend public: <code>ngrok http 8080</code>.</li>
+            <li>Set the app's webhook URL to <code>https://…/api/webhooks/kick</code> and enable chat events.</li>
+          </ol>
+        </details>
+      </article>
+
+      <!-- YouTube chat -->
+      <article class="card integ" [attr.data-ok]="i.youtubeChat ? '' : null">
+        <header>
+          <hc-platform-badge platform="YOUTUBE" />
+          @if (i.youtubeChat) {
+            <span class="chip" data-tone="success"><lucide-icon [img]="icons.CircleCheck" [size]="12" /> Ready</span>
+          } @else {
+            <span class="chip" data-tone="warning">Not set up</span>
+          }
+        </header>
+        <h4>YouTube chat</h4>
+        <p class="muted small">YouTube Data API v3. The free quota covers about 5 hours of live chat a day.</p>
+        <details [open]="!i.youtubeChat">
+          <summary>How to set it up</summary>
+          <ol class="steps">
+            <li>console.cloud.google.com → enable “YouTube Data API v3”.</li>
+            <li>Credentials → Create an API key.</li>
+            <li>Put it in <code>.env</code> as <code>YOUTUBE_API_KEY</code>, then restart the backend.</li>
+          </ol>
+        </details>
+      </article>
+    }
+  </div>
+</section>
+
+<!-- ============ CLIPS ============ -->
+<section class="group appear">
+  <div class="group-head">
+    <h3><lucide-icon [img]="icons.Scissors" [size]="16" /> Clips</h3>
+    <p class="subtle small">How highlights become videos.</p>
+  </div>
+
+  @if (!i) {
+    <div class="clips-grid">
+      <div class="skeleton integ-skel"></div>
+      <div class="skeleton integ-skel"></div>
+    </div>
+  } @else {
+    <div class="clips-grid">
+      <!-- FFmpeg -->
+      <article class="card integ" [attr.data-ok]="i.ffmpeg ? '' : null">
+        <header>
+          <span class="tool-icon"><lucide-icon [img]="icons.Film" [size]="18" /></span>
+          @if (i.ffmpeg) {
+            <span class="chip" data-tone="success"><lucide-icon [img]="icons.CircleCheck" [size]="12" /> Ready</span>
+          } @else {
+            <span class="chip" data-tone="danger">FFmpeg not found</span>
+          }
+        </header>
+        <h4>FFmpeg clips</h4>
+        <p class="muted small">Cuts clips out of the videos in the <code>videos</code> folder: your recordings, or videos you have the rights to.</p>
         @if (!i.ffmpeg) {
-          Install it (<code>winget install Gyan.FFmpeg</code>) or set <code>FFMPEG_PATH</code> in <code>.env</code>.
+          <ol class="steps">
+            <li>Install it: <code>winget install Gyan.FFmpeg</code></li>
+            <li>Or set <code>FFMPEG_PATH</code> in <code>.env</code>, then restart the backend.</li>
+          </ol>
         }
-      </p>
-    </li>
+      </article>
 
-    <li class="card wide">
-      <header>
-        <span class="badge" data-platform="TWITCH">TWITCH</span>
-        <strong>Automatic Twitch clips</strong>
-        <span class="state" [class.on]="i.twitchClips.connected">
-          {{ i.twitchClips.connected ? 'Connected as ' + i.twitchClips.login : i.twitchClips.configured ? 'Not connected' : 'Not set up' }}
-        </span>
-      </header>
-      <p class="muted">
-        When a highlight is detected on a live Twitch channel, HYPECUT asks Twitch to create an official clip of the last
-        seconds, with your account. The link appears next to the highlight.
-      </p>
-
-      @if (!i.twitchClips.configured) {
-        <p class="muted">
-          Set it up once: dev.twitch.tv/console → Register your application → OAuth Redirect URL
-          <code>http://localhost:8080/api/twitch/callback</code> → copy the Client ID and a new secret into
-          <code>TWITCH_CLIENT_ID</code> / <code>TWITCH_CLIENT_SECRET</code> in <code>.env</code> → restart the backend.
+      <!-- Twitch auto clips -->
+      <article class="card integ twitch" [class.card-featured]="i.twitchClips.connected" [attr.data-ok]="i.twitchClips.connected ? '' : null">
+        <header>
+          <hc-platform-badge platform="TWITCH" />
+          @if (i.twitchClips.connected) {
+            <span class="chip" data-tone="success"><lucide-icon [img]="icons.CircleCheck" [size]="12" /> Connected</span>
+          } @else if (i.twitchClips.configured) {
+            <span class="chip" data-tone="info">Not connected</span>
+          } @else {
+            <span class="chip" data-tone="warning">Not set up</span>
+          }
+        </header>
+        <h4>Automatic Twitch clips</h4>
+        <p class="muted small">
+          When a highlight is detected on a live Twitch channel, HYPECUT asks Twitch to create an official clip of the last
+          seconds, with your account. The link appears next to the highlight.
         </p>
-      } @else if (!i.twitchClips.connected) {
-        <a class="button" [href]="loginUrl">Connect my Twitch account</a>
-      } @else {
-        <div class="row">
-          <label class="toggle">
+
+        @if (!i.twitchClips.configured) {
+          <details open>
+            <summary>How to set it up</summary>
+            <ol class="steps">
+              <li>dev.twitch.tv/console → Register your application.</li>
+              <li>OAuth Redirect URL: <code>http://localhost:8080/api/twitch/callback</code></li>
+              <li>Copy the Client ID and a new secret into <code>TWITCH_CLIENT_ID</code> / <code>TWITCH_CLIENT_SECRET</code> in <code>.env</code>.</li>
+              <li>Restart the backend, then come back here to connect.</li>
+            </ol>
+          </details>
+        } @else if (!i.twitchClips.connected) {
+          <a class="btn connect" [href]="loginUrl"><lucide-icon [img]="icons.Twitch" [size]="16" /> Connect my Twitch account</a>
+        } @else {
+          <div class="account">
+            <span class="avatar"><lucide-icon [img]="icons.Twitch" [size]="16" /></span>
+            <div>
+              <strong>{{ i.twitchClips.login }}</strong>
+              <span class="subtle tiny">Twitch account</span>
+            </div>
+            <button class="btn-ghost btn-sm" (click)="disconnect()" [disabled]="busy()">
+              <lucide-icon [img]="icons.Unplug" [size]="14" /> Disconnect
+            </button>
+          </div>
+          <label class="switch">
             <input
               type="checkbox"
               [checked]="i.twitchClips.autoClip"
               [disabled]="busy()"
               (change)="setAutoClip($any($event.target).checked)"
             />
+            <span></span>
             Create a Twitch clip for every highlight
           </label>
-          <button class="ghost danger" (click)="disconnect()" [disabled]="busy()">Disconnect</button>
-        </div>
-      }
-    </li>
-  </ul>
-} @else if (!error()) {
-  <p class="muted">Loading…</p>
-}
+        }
+      </article>
+    </div>
+  }
+</section>

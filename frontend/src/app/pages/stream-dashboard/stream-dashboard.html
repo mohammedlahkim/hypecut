@@ -1,24 +1,47 @@
-<a routerLink="/" class="back">← All streams</a>
-
 @if (error(); as message) {
-  <p class="error">{{ message }}</p>
+  <p class="error appear">
+    <lucide-icon [img]="icons.CircleAlert" [size]="16" /> {{ message }}
+    <button class="btn-ghost btn-sm btn-icon close" (click)="error.set(null)" aria-label="Dismiss"><lucide-icon [img]="icons.X" [size]="14" /></button>
+  </p>
 }
 
 @if (stream(); as s) {
-  <header class="stream-header">
-    <div>
-      <span class="badge" [attr.data-platform]="s.platform">{{ s.platform }}</span>
-      <h2>{{ s.title ?? s.externalId }}</h2>
-      @if (link(); as url) {
-        <a [href]="url" target="_blank" rel="noopener" class="muted">Open on {{ s.platform.toLowerCase() }} ↗</a>
-      }
+  <!-- ============ HEADER ============ -->
+  <header class="stream-header appear">
+    <div class="identity">
+      <div class="title-row">
+        <h2>{{ s.title ?? s.externalId }}</h2>
+        @if (monitoring()) {
+          <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+        }
+      </div>
+      <div class="meta">
+        <hc-platform-badge [platform]="s.platform" />
+        <span class="chip">{{ s.sourceType === 'LIVE' ? 'Live channel' : 'Video' }}</span>
+        <span class="subtle small">Added {{ timeAgo(s.createdAt) }}</span>
+        @if (link(); as url) {
+          <a [href]="url" target="_blank" rel="noopener" class="small ext">
+            Open on {{ s.platform === 'YOUTUBE' ? 'YouTube' : s.platform === 'KICK' ? 'Kick' : 'Twitch' }}
+            <lucide-icon [img]="icons.ExternalLink" [size]="13" />
+          </a>
+        }
+      </div>
     </div>
 
     <div class="header-actions">
-      <button class="ghost danger" (click)="deleteStream()" title="Delete this stream">🗑 Delete</button>
+      <button class="btn-secondary btn-icon" (click)="deleteStream()" data-tip="Delete this stream" aria-label="Delete this stream">
+        <lucide-icon [img]="icons.Trash2" [size]="16" />
+      </button>
       @if (canMonitor()) {
-        <button (click)="toggleMonitoring()" [disabled]="busy()" [class.stop]="monitoring()">
-          {{ monitoring() ? '■ Stop watching the chat' : '▶ Watch the chat' }}
+        <button (click)="toggleMonitoring()" [disabled]="busy()" [class.btn-danger]="monitoring()" class="watch">
+          @if (busy()) {
+            <span class="spinner"></span>
+          } @else if (monitoring()) {
+            <lucide-icon [img]="icons.CircleStop" [size]="17" />
+          } @else {
+            <lucide-icon [img]="icons.Radio" [size]="17" />
+          }
+          {{ monitoring() ? 'Stop watching' : 'Watch the chat' }}
         </button>
       }
     </div>
@@ -26,136 +49,211 @@
 
   <div class="layout">
     <div class="main">
+      <!-- ============ PLAYER ============ -->
       @if (player(); as src) {
-        <div class="player">
+        <div class="player appear">
           <iframe [src]="src" allowfullscreen title="Stream player"></iframe>
         </div>
       }
 
-      <section class="panel">
-        <div class="panel-title">
-          <h3>Hype, live</h3>
-          <span class="feed" [attr.data-state]="feed()">
-            {{ feed() === 'connected' ? '● live' : feed() === 'reconnecting' ? '● reconnecting…' : '● waiting for data…' }}
+      <!-- ============ LIVE HYPE ============ -->
+      @let now = latest();
+      <section class="card live appear" [attr.data-level]="level()">
+        <div class="card-header">
+          <h3><lucide-icon [img]="icons.Gauge" [size]="16" /> Live hype</h3>
+          <span class="feed" [attr.data-state]="monitoring() ? feed() : 'idle'">
+            <span class="dot"></span>
+            {{ !monitoring() ? 'Not watching' : feed() === 'connected' ? 'Receiving data' : feed() === 'reconnecting' ? 'Reconnecting…' : 'Waiting for data…' }}
           </span>
         </div>
 
-        @let now = latest();
-        <div class="stats">
-          <div class="stat hype">
-            <span class="value">{{ now ? now.score : '–' }}</span>
-            <span class="label">hype / 100</span>
+        <div class="meter-row">
+          <!-- the big meter -->
+          <div class="meter">
+            <div class="meter-value">
+              <span class="num big">{{ now ? now.score : '–' }}</span>
+              <span class="of">/100</span>
+            </div>
+            <span class="level-label">{{ levelLabel() }}</span>
+            <div class="bar" role="meter" aria-label="Hype score" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="now?.score ?? 0">
+              <div class="fill" [style.width.%]="now?.score ?? 0"></div>
+              <span class="tick" style="left: 25%"></span>
+              <span class="tick" style="left: 50%"></span>
+              <span class="tick" style="left: 75%"></span>
+            </div>
           </div>
-          <div class="stat">
-            <span class="value">{{ now ? now.messages : '–' }}</span>
-            <span class="label">messages (usual {{ now ? (now.avgMessages | number: '1.0-0') : '–' }})</span>
-          </div>
-          <div class="stat">
-            <span class="value">{{ now ? now.uniqueChatters : '–' }}</span>
-            <span class="label">chatters (usual {{ now ? (now.avgChatters | number: '1.0-0') : '–' }})</span>
+
+          <div class="mini-stats">
+            <div class="mini">
+              <span class="mini-label"><lucide-icon [img]="icons.MessageSquare" [size]="14" /> Messages</span>
+              <span class="num">{{ now ? now.messages : '–' }}</span>
+              <span class="subtle tiny">per 5 s · usual {{ now ? (now.avgMessages | number: '1.0-0') : '–' }}</span>
+            </div>
+            <div class="mini">
+              <span class="mini-label"><lucide-icon [img]="icons.Users" [size]="14" /> Chatters</span>
+              <span class="num">{{ now ? now.uniqueChatters : '–' }}</span>
+              <span class="subtle tiny">usual {{ now ? (now.avgChatters | number: '1.0-0') : '–' }}</span>
+            </div>
+            <div class="mini">
+              <span class="mini-label"><lucide-icon [img]="icons.TrendingUp" [size]="14" /> Peak</span>
+              <span class="num">{{ peak() ?? '–' }}</span>
+              <span class="subtle tiny">last 10 min</span>
+            </div>
           </div>
         </div>
 
         @if (now?.warmingUp) {
-          <p class="muted">Learning what "normal" looks like for this chat (30 s)…</p>
-        }
-        @if (!monitoring() && canMonitor()) {
-          <p class="muted">Click "Watch the chat" to start receiving data.</p>
+          <p class="hint"><span class="spinner"></span> Learning what “normal” looks like for this chat (30 s)…</p>
+        } @else if (!monitoring() && canMonitor()) {
+          <p class="hint"><lucide-icon [img]="icons.Radio" [size]="15" /> Click <strong>Watch the chat</strong> to start reading messages and scoring the hype.</p>
+        } @else if (!canMonitor()) {
+          <p class="hint"><lucide-icon [img]="icons.CircleAlert" [size]="15" /> This is a past video: its chat cannot be read live.</p>
         }
 
-        <app-hype-chart [points]="points()" />
+        <div class="chart-wrap">
+          <app-hype-chart [points]="points()" />
+        </div>
       </section>
 
-      <section class="panel recording">
-        <div class="panel-title">
-          <h3>Your recording</h3>
+      <!-- ============ RECORDING ============ -->
+      <section class="card recording appear">
+        <div class="card-header">
+          <div>
+            <h3><lucide-icon [img]="icons.Film" [size]="16" /> Your recording</h3>
+            <p class="subtle small">Cut each highlight out of your own video file with FFmpeg.</p>
+          </div>
           @if (s.recordingVideo && !editingRecording()) {
-            <span>
-              <button class="ghost" (click)="editRecording()">Change</button>
-              <button class="ghost danger" (click)="removeRecording()">Unlink</button>
+            <span class="row">
+              <button class="btn-secondary btn-sm" (click)="editRecording()">Change</button>
+              <button class="btn-ghost btn-sm" (click)="removeRecording()"><lucide-icon [img]="icons.Unplug" [size]="14" /> Unlink</button>
             </span>
           }
         </div>
 
         @if (editingRecording()) {
           @if (videos().length === 0) {
-            <p class="muted">No video in the <code>videos</code> folder yet. Put your recording there (OBS: set it as the recording folder).</p>
+            <hc-empty-state compact [icon]="icons.FolderOpen" title="No video yet"
+                            text="Put your recording in the videos folder of the project (in OBS: set it as the recording path), then try again.">
+              <button class="btn-secondary btn-sm" (click)="editingRecording.set(false)">Close</button>
+            </hc-empty-state>
           } @else {
             <form class="recording-form" (ngSubmit)="saveRecording()">
-              <label>
-                Video file
+              <label class="field">
+                <span>Video file</span>
                 <select name="video" [(ngModel)]="recordingVideo" (ngModelChange)="guessStart()">
                   @for (v of videos(); track v.name) {
                     <option [value]="v.name">{{ v.name }}</option>
                   }
                 </select>
               </label>
-              <label>
-                Recording started at
+              <label class="field">
+                <span>Recording started at</span>
                 <input name="start" type="datetime-local" step="1" [(ngModel)]="recordingStart" />
               </label>
-              <button type="submit">Save</button>
-              <button type="button" class="ghost" (click)="editingRecording.set(false)">Cancel</button>
+              <div class="row form-actions">
+                <button type="button" class="btn-ghost" (click)="editingRecording.set(false)">Cancel</button>
+                <button type="submit"><lucide-icon [img]="icons.CircleCheck" [size]="16" /> Save</button>
+              </div>
             </form>
-            <p class="muted small">The start time lets HYPECUT find each highlight in the file. OBS file names contain it: it is filled in for you.</p>
+            <p class="subtle small">The start time lets HYPECUT find each highlight in the file. OBS file names contain it, so it is filled in for you.</p>
           }
         } @else if (s.recordingVideo) {
-          <p>
-            <strong>{{ s.recordingVideo }}</strong>
-            <span class="muted"> · started {{ s.recordingStartedAt | date: 'medium' }}</span>
-          </p>
-          <p class="muted small">Click ✂ next to a highlight to cut that moment out of this file.</p>
+          <div class="linked">
+            <span class="file-icon"><lucide-icon [img]="icons.Video" [size]="18" /></span>
+            <div>
+              <strong class="mono">{{ s.recordingVideo }}</strong>
+              <span class="subtle small">Started {{ s.recordingStartedAt | date: 'medium' }}</span>
+            </div>
+            <span class="chip" data-tone="success"><lucide-icon [img]="icons.CircleCheck" [size]="12" /> Linked</span>
+          </div>
         } @else {
-          <p class="muted">
-            Recording your own stream (e.g. with OBS)? Link the file here and cut every highlight in one click.
-          </p>
-          <button class="ghost" (click)="editRecording()">Link a recording</button>
+          <div class="unlinked">
+            <p class="muted small">Recording your stream (e.g. with OBS)? Link the file and cut every highlight in one click.</p>
+            <button class="btn-secondary" (click)="editRecording()"><lucide-icon [img]="icons.Link2" [size]="15" /> Link a recording</button>
+          </div>
         }
       </section>
     </div>
 
-    <aside class="panel highlights">
-      <h3>Highlights <span class="count">{{ highlights().length }}</span></h3>
-      @for (h of highlights(); track h.id) {
-        @let clip = clips()[h.id];
-        <div class="highlight">
-          <span class="time">{{ h.detectedAt | date: 'HH:mm:ss' }}</span>
-          <span class="score">🔥 {{ h.hypeScore }}</span>
-          <span class="muted">x{{ ratio(h) | number: '1.1-1' }} messages · {{ h.uniqueChatters }} chatters</span>
+    <!-- ============ HIGHLIGHTS TIMELINE ============ -->
+    <aside class="card highlights appear">
+      <div class="card-header">
+        <h3><lucide-icon [img]="icons.Flame" [size]="16" /> Highlights <span class="chip">{{ highlights().length }}</span></h3>
+        @if (bestScore() !== null) {
+          <span class="subtle small">best <hc-hype-score [score]="bestScore()!" /></span>
+        }
+      </div>
 
-          <div class="highlight-actions">
-            @if (h.twitchClipUrl) {
-              <a [href]="h.twitchClipUrl" target="_blank" rel="noopener" class="twitch-clip">▶ Twitch clip ↗</a>
-            } @else if (h.twitchClipError) {
-              <span class="clip-error" [title]="h.twitchClipError">Twitch clip failed</span>
-            }
-
-            @if (s.recordingVideo) {
-              @if (!clip || clip.status === 'FAILED') {
-                <button class="ghost" (click)="clipHighlight(h)" [disabled]="clipping() === h.id">
-                  {{ clipping() === h.id ? '…' : clip ? '✂ Retry' : '✂ Clip' }}
-                </button>
-              } @else if (clip.status === 'READY') {
-                <button class="ghost" (click)="toggleClip(h.id)">{{ openClip() === h.id ? 'Hide' : '▶ Clip' }}</button>
-              } @else {
-                <span class="muted small"><span class="spinner"></span> cutting…</span>
-              }
-            }
-          </div>
-
-          @if (clip?.status === 'FAILED') {
-            <span class="clip-error full">{{ clip?.error }}</span>
-          }
-          @if (clip?.fileUrl && openClip() === h.id) {
-            <div class="clip-player">
-              <video [src]="clip?.fileUrl" controls autoplay></video>
-              <a [href]="clip?.fileUrl + '?download=true'" class="muted small">⬇ Download ({{ formatTime(clip?.durationSeconds ?? 0) }})</a>
+      <ol class="timeline">
+        @for (h of highlights(); track h.id) {
+          @let clip = clips()[h.id];
+          <li class="moment appear" [attr.data-viral]="h.hypeScore >= 75 ? '' : null">
+            <span class="node"></span>
+            <div class="moment-head">
+              <span class="time mono">{{ h.detectedAt | date: 'HH:mm:ss' }}</span>
+              <span class="subtle tiny">{{ timeAgo(h.detectedAt) }}</span>
+              <hc-hype-score [score]="h.hypeScore" />
             </div>
-          }
-        </div>
-      } @empty {
-        <p class="muted">No highlight yet. They appear here when the chat explodes.</p>
-      }
+            <span class="subtle small">
+              x{{ ratio(h) | number: '1.1-1' }} messages · {{ h.uniqueChatters }} chatters
+            </span>
+
+            <div class="moment-actions">
+              @if (h.twitchClipUrl) {
+                <a class="btn btn-secondary btn-sm" [href]="h.twitchClipUrl" target="_blank" rel="noopener">
+                  <lucide-icon [img]="icons.Twitch" [size]="14" /> Twitch clip <lucide-icon [img]="icons.ExternalLink" [size]="12" />
+                </a>
+              } @else if (h.twitchClipError) {
+                <span class="chip" data-tone="danger" [attr.data-tip]="h.twitchClipError">Twitch clip failed</span>
+              }
+
+              @if (s.recordingVideo) {
+                @if (!clip || clip.status === 'FAILED') {
+                  <button class="btn-secondary btn-sm" (click)="clipHighlight(h)" [disabled]="clipping() === h.id">
+                    @if (clipping() === h.id) {
+                      <span class="spinner"></span>
+                    } @else {
+                      <lucide-icon [img]="clip ? icons.RefreshCw : icons.Scissors" [size]="14" />
+                    }
+                    {{ clip ? 'Retry' : 'Clip' }}
+                  </button>
+                } @else if (clip.status === 'READY') {
+                  <button class="btn-sm" [class.btn-secondary]="openClip() === h.id" (click)="toggleClip(h.id)">
+                    <lucide-icon [img]="openClip() === h.id ? icons.X : icons.Play" [size]="14" />
+                    {{ openClip() === h.id ? 'Hide' : 'Play clip' }}
+                  </button>
+                } @else {
+                  <span class="chip" data-tone="info"><span class="spinner"></span> Cutting…</span>
+                }
+              }
+            </div>
+
+            @if (clip?.status === 'FAILED') {
+              <p class="error small">{{ clip?.error }}</p>
+            }
+            @if (clip?.fileUrl && openClip() === h.id) {
+              <div class="clip-player">
+                <video [src]="clip?.fileUrl" controls autoplay></video>
+                <a [href]="clip?.fileUrl + '?download=true'" class="btn btn-ghost btn-sm">
+                  <lucide-icon [img]="icons.Download" [size]="14" /> Download · {{ formatTime(clip?.durationSeconds ?? 0) }}
+                </a>
+              </div>
+            }
+          </li>
+        } @empty {
+          <hc-empty-state compact [icon]="icons.Flame" title="No highlight yet"
+                          text="They appear here, live, when the chat gets much more active than usual." />
+        }
+      </ol>
     </aside>
+  </div>
+} @else if (!error()) {
+  <div class="skeleton" style="height: 64px; margin-bottom: 1.25rem"></div>
+  <div class="layout">
+    <div class="main">
+      <div class="skeleton" style="aspect-ratio: 16/9"></div>
+      <div class="skeleton" style="height: 320px"></div>
+    </div>
+    <div class="skeleton" style="height: 420px"></div>
   </div>
 }

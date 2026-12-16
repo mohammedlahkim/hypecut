@@ -1,69 +1,104 @@
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--border);
+.shell {
+  display: grid;
+  grid-template-columns: var(--hc-sidebar) minmax(0, 1fr);
+  min-height: 100vh;
+  transition: grid-template-columns var(--hc-slow) var(--hc-ease);
 
-  h1 {
-    margin: 0;
-    font-size: 1.25rem;
-    letter-spacing: 0.15em;
-
-    a {
-      color: inherit;
-      text-decoration: none;
-      background: linear-gradient(90deg, var(--accent), #ffd23f);
-      background-clip: text;
-      -webkit-background-clip: text;
-      color: transparent;
-    }
+  &.collapsed {
+    grid-template-columns: 68px minmax(0, 1fr);
   }
 }
 
-.topbar nav {
-  display: flex;
-  gap: 0.25rem;
-  margin-right: auto;
-  margin-left: 2rem;
-
-  a {
-    padding: 0.4rem 0.9rem;
-    border-radius: 8px;
-    color: var(--muted);
-    text-decoration: none;
-
-    &:hover {
-      color: var(--text);
-    }
-
-    &.active {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-  }
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 30;
 }
 
-main {
-  max-width: 1200px;
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-x: clip; /* a too-wide page never pushes the top bar off screen */
+  /* soft ambient light at the top of every page */
+  background: radial-gradient(ellipse 70% 320px at 50% -80px, rgba(139, 92, 246, 0.09), transparent 70%);
+}
+
+.content {
+  width: 100%;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 0 1.5rem 3rem;
+  padding: 1.75rem 1.75rem 4rem;
+  view-transition-name: page;
 }
 
-.backend-status {
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  background: var(--surface-2);
-  color: var(--muted);
+.scrim {
+  display: none;
+}
 
-  &.up {
-    background: #12301d;
-    color: #4ade80;
+/* ---------- tablet & mobile: the sidebar becomes a drawer ---------- */
+@media (max-width: 900px) {
+  .shell,
+  .shell.collapsed {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  &.down {
-    background: #3a1717;
-    color: #f87171;
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 260px;
+    transform: translateX(-100%);
+    transition: transform var(--hc-slow) var(--hc-ease);
+    box-shadow: 20px 0 60px -20px rgba(0, 0, 0, 0.8);
   }
+
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    background: rgba(5, 5, 10, 0.6);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--hc-base) var(--hc-ease);
+  }
+
+  .menu-open {
+    .sidebar {
+      transform: none;
+    }
+
+    .scrim {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .content {
+    padding: 1.25rem 1rem 3rem;
+  }
+}
+
+/* Keyboard users can jump over the sidebar: the link appears only when focused. */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -100px;
+  z-index: 2000;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--hc-radius);
+  background: var(--hc-purple);
+  color: #fff;
+  font-weight: 600;
+
+  &:focus {
+    top: 0.75rem;
+    color: #fff;
+  }
+}
+
+.content:focus {
+  outline: none;
 }

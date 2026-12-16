@@ -1,18 +1,23 @@
-<header class="topbar">
-  <h1><a routerLink="/">HYPECUT</a></h1>
+<a class="skip-link" href="#main-content">Skip to content</a>
 
-  <nav>
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Streams</a>
-    <a routerLink="/clips" routerLinkActive="active">Clips</a>
-    <a routerLink="/settings" routerLinkActive="active">Settings</a>
-  </nav>
+<div class="shell" [class.collapsed]="collapsed()" [class.menu-open]="mobileMenu()">
+  <hc-sidebar
+    class="sidebar"
+    [collapsed]="collapsed() && !mobileMenu()"
+    [backendStatus]="backendStatus()"
+    (toggleCollapse)="toggleCollapse()"
+    (navigate)="mobileMenu.set(false)"
+  />
+  <div class="scrim" (click)="mobileMenu.set(false)"></div>
 
-  @let status = backendStatus();
-  <span class="backend-status" [class.up]="status === 'UP'" [class.down]="status && status !== 'UP'">
-    Backend: {{ status ?? 'checking…' }}
-  </span>
-</header>
+  <div class="main">
+    <hc-topbar (analyze)="openAnalyze()" (openMenu)="mobileMenu.set(true)" />
+    <main class="content" id="main-content" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>
 
-<main>
-  <router-outlet />
-</main>
+<hc-analyze-dialog />
+<hc-confirm-dialog />
+<hc-toasts />

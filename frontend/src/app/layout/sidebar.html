@@ -1,0 +1,41 @@
+<a class="brand" routerLink="/" (click)="navigate.emit()" aria-label="HYPECUT home">
+  <span class="mark">
+    <lucide-icon [img]="icons.Zap" [size]="16" [strokeWidth]="2.5" />
+  </span>
+  <span class="wordmark">HYPE<span>CUT</span></span>
+</a>
+
+<nav aria-label="Main">
+  <span class="eyebrow section">Workspace</span>
+  @for (item of nav; track item.link) {
+    <a
+      [routerLink]="item.link"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: item.exact }"
+      (click)="navigate.emit()"
+      [attr.data-tip]="collapsed() ? item.label : null"
+    >
+      <lucide-icon [img]="item.icon" [size]="18" />
+      <span class="label">{{ item.label }}</span>
+    </a>
+  }
+</nav>
+
+<div class="bottom">
+  @let status = backendStatus();
+  <div class="status" [attr.data-state]="status === 'UP' ? 'up' : status ? 'down' : 'checking'"
+       [attr.data-tip]="collapsed() ? 'Backend: ' + (status ?? 'checking') : null">
+    <span class="dot" [class.live-dot]="status === 'UP'"></span>
+    <div class="label">
+      <strong>Backend</strong>
+      <span>{{ status === 'UP' ? 'Online · localhost:8080' : status ? 'Unreachable' : 'Checking…' }}</span>
+    </div>
+  </div>
+
+  <button class="btn-ghost btn-sm collapse" (click)="toggleCollapse.emit()"
+          [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'">
+    <lucide-icon [img]="icons.PanelLeft" [size]="16" />
+    <span class="label">Collapse</span>
+  </button>
+</div>

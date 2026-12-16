@@ -30,3 +30,19 @@ export function platformUrl(stream: Stream): string {
       return stream.sourceType === 'LIVE' ? `https://kick.com/${id}` : `https://kick.com/video/${id}`;
   }
 }
+
+/**
+ * Public preview image of a stream, or null when the platform offers none without an API key.
+ * Twitch: live preview (Twitch shows its own "offline" image when the channel is not live). YouTube: video thumbnail.
+ */
+export function thumbnailUrl(stream: Stream): string | null {
+  const id = encodeURIComponent(stream.externalId);
+  switch (stream.platform) {
+    case 'TWITCH':
+      return stream.sourceType === 'LIVE' ? `https://static-cdn.jtvnw.net/previews-ttv/live_user_${id}-440x248.jpg` : null;
+    case 'YOUTUBE':
+      return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    case 'KICK':
+      return null;
+  }
+}
