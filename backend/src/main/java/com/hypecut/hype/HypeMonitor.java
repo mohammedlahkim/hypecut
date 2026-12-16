@@ -12,7 +12,8 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 
 /**
- * Every 5 seconds: takes the chat counters of the window that just ended, scores them, logs the result.
+ * Every 5 seconds: takes the chat counters of the window that just ended, scores them, logs the result,
+ * and saves highlights to the database.
  * The chat package only counts; deciding what is "hype" belongs here.
  */
 @Component
@@ -21,10 +22,12 @@ class HypeMonitor {
     private static final Logger log = LoggerFactory.getLogger(HypeMonitor.class);
 
     private final ChatActivityAggregator aggregator;
+    private final HighlightService highlightService;
     private final HypeDetector detector = new HypeDetector();
 
-    HypeMonitor(ChatActivityAggregator aggregator) {
+    HypeMonitor(ChatActivityAggregator aggregator, HighlightService highlightService) {
         this.aggregator = aggregator;
+        this.highlightService = highlightService;
     }
 
     @Scheduled(fixedRate = ChatActivityAggregator.WINDOW_SECONDS * 1000)
@@ -39,7 +42,18 @@ class HypeMonitor {
             if (result.highlight()) {
                 LocalTime time = LocalTime.ofInstant(result.at(), ZoneId.systemDefault()).truncatedTo(ChronoUnit.SECONDS);
                 log.info(">>> HIGHLIGHT on #{} at {} - hype {}/100 <<<", result.channel(), time, result.score());
+                save(result);
             }
+        }
+    }
+
+    /** A database problem must not stop the monitor: log it and keep watching the chat. */
+    private void save(HypeResult result) {
+        try {
+            HighlightResponse saved = highlightService.record(result);
+            log.info("Highlight saved: GET /api/streams/{}/highlights", saved.streamId());
+        } catch (RuntimeException e) {
+            log.error("Could not save highlight of #{}", result.channel(), e);
         }
     }
 }

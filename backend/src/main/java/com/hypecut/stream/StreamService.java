@@ -48,6 +48,17 @@ public class StreamService {
         return create(new CreateStreamRequest(parsed.platform(), parsed.sourceType(), parsed.externalId(), request.title()));
     }
 
+    /**
+     * Returns the id of the stream, creating it first if it is not registered yet.
+     * Used when the chat monitor finds a highlight on a channel nobody registered through the API.
+     */
+    @Transactional
+    public UUID registerIfAbsent(Platform platform, SourceType sourceType, String externalId) {
+        return repository.findByPlatformAndSourceTypeAndExternalId(platform, sourceType, externalId)
+                .map(Stream::getId)
+                .orElseGet(() -> repository.saveAndFlush(new Stream(platform, sourceType, externalId, null)).getId());
+    }
+
     public StreamResponse get(UUID id) {
         return repository.findById(id)
                 .map(StreamResponse::from)

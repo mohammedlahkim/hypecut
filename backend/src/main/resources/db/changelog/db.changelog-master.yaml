@@ -4,3 +4,6 @@ databaseChangeLog:
   - include:
       file: changes/001-create-streams-table.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/002-create-highlights-table.yaml
+      relativeToChangelogFile: true
