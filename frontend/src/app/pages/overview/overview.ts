@@ -55,11 +55,6 @@ export class Overview {
   protected readonly submitting = signal(false);
   protected readonly formError = signal<string | null>(null);
 
-  protected readonly greeting = (() => {
-    const h = new Date().getHours();
-    return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  })();
-
   // ---- numbers (all null while loading → skeletons) ----
   protected readonly streamCount = computed(() => this.overview()?.streams.length ?? null);
   protected readonly watchingCount = computed(() => this.overview()?.streams.filter((s) => s.watching).length ?? null);

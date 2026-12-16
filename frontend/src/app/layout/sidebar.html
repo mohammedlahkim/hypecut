@@ -26,7 +26,7 @@
   @let status = backendStatus();
   <div class="status" [attr.data-state]="status === 'UP' ? 'up' : status ? 'down' : 'checking'"
        [attr.data-tip]="collapsed() ? 'Backend: ' + (status ?? 'checking') : null">
-    <span class="dot" [class.live-dot]="status === 'UP'"></span>
+    <span class="dot"></span>
     <div class="label">
       <strong>Backend</strong>
       <span>{{ status === 'UP' ? 'Online · localhost:8080' : status ? 'Unreachable' : 'Checking…' }}</span>

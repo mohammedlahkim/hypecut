@@ -12,14 +12,13 @@
 /* A card that reacts to the pointer (clickable) */
 .card-interactive {
   transition:
-    transform var(--hc-base) var(--hc-ease),
     border-color var(--hc-base) var(--hc-ease),
-    box-shadow var(--hc-base) var(--hc-ease);
+    background-color var(--hc-base) var(--hc-ease);
 
+  /* hover = a surface step and a brighter hairline, the card does not move */
   &:hover {
-    transform: translateY(-2px);
-    border-color: rgba(139, 92, 246, 0.35);
-    box-shadow: var(--hc-shadow-lift);
+    border-color: var(--hc-border-strong);
+    background-color: var(--hc-elevated);
   }
 }
 
@@ -30,7 +29,7 @@
   inset: 0 0 auto;
   height: 1px;
   border-radius: inherit;
-  background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.6), rgba(34, 211, 238, 0.4), transparent);
+  background: rgba(167, 139, 250, 0.35);
 }
 
 .card-header {

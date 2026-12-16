@@ -8,24 +8,7 @@
 .hero {
   overflow: hidden;
   padding: 2.25rem 2rem;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(19, 19, 29, 0) 55%), var(--hc-card);
-}
-
-.hero-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.hero-glow {
-  position: absolute;
-  right: -120px;
-  top: -160px;
-  width: 460px;
-  height: 460px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.14), rgba(139, 92, 246, 0.1) 40%, transparent 70%);
-  pointer-events: none;
+  background: var(--hc-card);
 }
 
 .hero-content {
@@ -37,17 +20,12 @@
 
   h1 {
     font-size: clamp(1.6rem, 3vw, 2.25rem);
-    font-weight: 750;
+    font-weight: 600;
     letter-spacing: -0.03em;
   }
 
   .accent {
-    background: linear-gradient(90deg, var(--hc-purple-bright), var(--hc-cyan) 60%, var(--hc-pink));
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: hc-gradient-shift 8s ease-in-out infinite;
+    color: var(--hc-purple-bright);
   }
 
   > p {
@@ -164,7 +142,7 @@
 
   /* viral moments get a soft pink edge */
   &[data-viral] {
-    background: linear-gradient(90deg, rgba(244, 63, 94, 0.08), transparent 70%);
+    background: rgba(244, 63, 94, 0.05);
     border-color: rgba(244, 63, 94, 0.18);
   }
 }

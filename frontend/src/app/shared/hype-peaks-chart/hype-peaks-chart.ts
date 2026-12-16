@@ -13,7 +13,7 @@ export interface DayActivity {
 }
 
 /**
- * Hype activity over the last days: bars = highlights per day (purple → cyan gradient),
+ * Hype activity over the last days: bars = highlights per day (violet, today brighter),
  * dots = the best score of each day, colored by hype level.
  */
 @Component({
@@ -30,9 +30,6 @@ export class HypePeaksChart implements OnDestroy {
   constructor() {
     afterNextRender(() => {
       const ctx = this.canvas().nativeElement.getContext('2d')!;
-      const gradient = ctx.createLinearGradient(0, 240, 0, 0);
-      gradient.addColorStop(0, 'rgba(139, 92, 246, 0.25)');
-      gradient.addColorStop(1, 'rgba(34, 211, 238, 0.85)');
 
       const config: ChartConfiguration<'bar' | 'line'> = {
         type: 'bar',
@@ -44,8 +41,8 @@ export class HypePeaksChart implements OnDestroy {
               label: 'Highlights',
               data: [],
               yAxisID: 'count',
-              backgroundColor: gradient,
-              hoverBackgroundColor: '#22d3ee',
+              backgroundColor: 'rgba(139, 92, 246, 0.45)',
+              hoverBackgroundColor: '#a78bfa',
               borderRadius: 5,
               borderSkipped: false,
               maxBarThickness: 26,
@@ -98,6 +95,9 @@ export class HypePeaksChart implements OnDestroy {
     const [bars, line] = this.chart.data.datasets;
     this.chart.data.labels = days.map((d) => d.label);
     bars.data = days.map((d) => d.highlights);
+    (bars as { backgroundColor?: string[] }).backgroundColor = days.map((_, i) =>
+      i === days.length - 1 ? '#8b5cf6' : 'rgba(139, 92, 246, 0.45)',
+    );
     line.data = days.map((d) => d.best);
     (line as { pointBackgroundColor?: string[] }).pointBackgroundColor = days.map((d) =>
       d.best === null ? 'transparent' : HYPE_LEVEL_COLOR[hypeLevel(d.best)],

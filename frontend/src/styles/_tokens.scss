@@ -47,12 +47,12 @@
   /* Depth */
   --hc-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.6);
   --hc-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -16px rgba(0, 0, 0, 0.8);
-  --hc-glow-purple: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 0 24px -4px rgba(139, 92, 246, 0.45);
-  --hc-glow-cyan: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 0 20px -4px rgba(34, 211, 238, 0.45);
-  --hc-glow-pink: 0 0 0 1px rgba(236, 72, 153, 0.4), 0 0 24px -4px rgba(236, 72, 153, 0.55);
+  --hc-glow-purple: 0 0 0 1px rgba(139, 92, 246, 0.35); /* a ring, no blur: nothing glows */
+  --hc-glow-cyan: 0 0 0 1px rgba(34, 211, 238, 0.35);
+  --hc-glow-pink: 0 0 0 1px rgba(236, 72, 153, 0.4);
 
   /* Gradients: used sparingly (primary buttons, brand, hype) */
-  --hc-gradient-brand: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  --hc-gradient-brand: #7c3aed; /* brand violet as a flat fill (white text: 5.7:1) */
   --hc-gradient-hype: linear-gradient(90deg, #8b5cf6 0%, #22d3ee 50%, #ec4899 100%);
 
   /* Typography */

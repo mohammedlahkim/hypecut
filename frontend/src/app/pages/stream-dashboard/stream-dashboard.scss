@@ -30,7 +30,7 @@
 
   h2 {
     font-size: 1.75rem;
-    font-weight: 750;
+    font-weight: 600;
     letter-spacing: -0.03em;
     white-space: nowrap;
     overflow: hidden;
@@ -139,7 +139,7 @@
   gap: 0.35rem;
   padding: 1rem 1.1rem;
   border-radius: var(--hc-radius);
-  background: radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--meter) 16%, transparent), transparent 70%), var(--hc-bg-2);
+  background: var(--hc-bg-2);
   border: 1px solid color-mix(in srgb, var(--meter) 30%, var(--hc-border));
   transition: border-color var(--hc-slow) var(--hc-ease), background var(--hc-slow) var(--hc-ease);
 }
@@ -151,7 +151,7 @@
 
   .big {
     font-size: 2.75rem;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1;
     letter-spacing: -0.04em;
     color: var(--meter);
@@ -167,8 +167,7 @@
 .level-label {
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--meter);
 }
 
@@ -183,8 +182,7 @@
   .fill {
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, var(--hc-purple), var(--meter));
-    box-shadow: 0 0 12px var(--meter);
+    background: var(--meter);
     transition: width 600ms var(--hc-ease);
   }
 
@@ -228,7 +226,7 @@
 
   .num {
     font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.2;
   }
 }
@@ -375,7 +373,7 @@
   &[data-viral] .node {
     border-color: #f43f5e;
     background: #f43f5e;
-    box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.18), 0 0 14px rgba(244, 63, 94, 0.6);
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18);
   }
 }
 

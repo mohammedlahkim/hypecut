@@ -48,7 +48,7 @@ code {
   .num {
     position: relative;
     font-size: 1.25rem;
-    font-weight: 750;
+    font-weight: 600;
 
     small {
       font-size: 0.75rem;
@@ -94,9 +94,6 @@ code {
 
   &[data-state='up'] .dot {
     background: var(--hc-success);
-    box-shadow: 0 0 0 0 var(--hc-success);
-    color: var(--hc-success);
-    animation: hc-pulse-ring 2s ease-out infinite;
   }
 
   &[data-state='down'] .dot {
@@ -269,7 +266,7 @@ details {
   height: 34px;
   border-radius: 50%;
   color: #fff;
-  background: linear-gradient(135deg, #9146ff, var(--hc-purple));
+  background: #9146ff;
 }
 
 .switch {

@@ -18,12 +18,12 @@ button,
   color: var(--btn-color);
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   user-select: none;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.15) inset, 0 6px 16px -8px rgba(139, 92, 246, 0.7);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset;
   transition:
     transform var(--hc-fast) var(--hc-ease),
     box-shadow var(--hc-base) var(--hc-ease),
@@ -34,11 +34,11 @@ button,
 
   &:hover:not(:disabled) {
     color: var(--btn-color);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 8px 24px -6px rgba(139, 92, 246, 0.8);
+    filter: brightness(1.1);
   }
 
   &:active:not(:disabled) {
-    transform: translateY(1px) scale(0.98);
+    transform: scale(0.98);
   }
 
   &:disabled {
@@ -86,7 +86,7 @@ button.ghost {
 
   &:hover:not(:disabled) {
     --btn-bg: rgba(34, 211, 238, 0.2);
-    box-shadow: var(--hc-glow-cyan);
+    box-shadow: none;
   }
 }
 
@@ -100,7 +100,7 @@ button.ghost {
     --btn-bg: #dc2626;
     --btn-color: #fff;
     --btn-border: #ef4444;
-    box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
+    box-shadow: none;
   }
 }
 

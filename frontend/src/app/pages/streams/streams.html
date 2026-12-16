@@ -33,7 +33,7 @@
   </div>
 } @else if (list.length === 0) {
   <hc-empty-state [icon]="icons.Radio" title="No stream yet"
-                  text="Paste a Twitch, Kick or YouTube link: HYPECUT reads its chat and flags the moments where it explodes.">
+                  text="Paste a Twitch, Kick or YouTube link: HYPECUT reads its chat and scores the hype every 5 seconds.">
     <button (click)="launcher.open()"><lucide-icon [img]="icons.Plus" [size]="16" /> Analyze a stream</button>
   </hc-empty-state>
 } @else if (filtered().length === 0) {

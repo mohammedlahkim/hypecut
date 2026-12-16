@@ -8,8 +8,8 @@
   padding: 0 0.5rem;
   border-radius: var(--hc-radius-sm);
   font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   line-height: 1;
   background: var(--hc-elevated);
   color: var(--hc-text-2);
@@ -86,11 +86,10 @@
   padding: 0 0.55rem;
   border-radius: var(--hc-radius-sm);
   font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   color: #fff;
   background: var(--hc-viral);
-  box-shadow: 0 0 16px -2px rgba(244, 63, 94, 0.6);
 }
 
 /* Hype levels: data-level="calm|rising|high|viral" (see core/hype/hype-level.ts) */

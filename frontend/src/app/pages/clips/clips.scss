@@ -165,7 +165,6 @@
     border-radius: 50%;
     color: #fff;
     background: rgba(139, 92, 246, 0.85);
-    box-shadow: var(--hc-glow-purple);
     backdrop-filter: blur(6px);
     transform: scale(0.9);
     opacity: 0.9;
@@ -196,13 +195,13 @@
 
   &.working {
     color: var(--hc-cyan);
-    background: radial-gradient(circle, rgba(34, 211, 238, 0.12), transparent 70%), var(--hc-bg-2);
+    background: var(--hc-bg-2);
   }
 
   &.failed {
     flex-direction: column;
     color: var(--hc-danger);
-    background: radial-gradient(circle, rgba(239, 68, 68, 0.1), transparent 70%), var(--hc-bg-2);
+    background: var(--hc-bg-2);
   }
 }
 
@@ -258,8 +257,7 @@
   height: 26px;
   border-radius: 8px;
   color: #fff;
-  background: linear-gradient(135deg, var(--hc-pink), #f43f5e);
-  box-shadow: 0 0 12px rgba(236, 72, 153, 0.5);
+  background: var(--hc-viral);
 }
 
 .info {

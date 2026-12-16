@@ -23,7 +23,6 @@ import { LucideAngularModule, LucideIconData } from 'lucide-angular';
       text-align: center;
       border-radius: var(--hc-radius-lg);
       border: 1px dashed var(--hc-border-strong);
-      background: radial-gradient(ellipse at top, rgba(139, 92, 246, 0.06), transparent 70%);
     }
     :host([compact]) { padding: 1.25rem 1rem; }
     .icon {

@@ -4,7 +4,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { HYPE_LEVEL_LABEL, hypeLevel } from '../../core/hype/hype-level';
 import { Icons } from './icons';
 
-/** Hype score pill, colored by level (purple → cyan → pink → red-pink). Viral scores glow softly. */
+/** Hype score pill, colored by level (purple → cyan → pink → red-pink). */
 @Component({
   selector: 'hc-hype-score',
   imports: [LucideAngularModule],
@@ -24,13 +24,12 @@ import { Icons } from './icons';
       padding: 0 0.5rem;
       border-radius: 999px;
       font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--level-color);
       background: var(--level-bg);
       border: 1px solid color-mix(in srgb, var(--level-color) 35%, transparent);
       white-space: nowrap;
     }
-    :host([data-level='viral']) { box-shadow: 0 0 14px -2px rgba(244, 63, 94, 0.55); }
     .label { font-weight: 500; opacity: 0.85; }
   `,
   host: { '[attr.data-level]': 'level()' },

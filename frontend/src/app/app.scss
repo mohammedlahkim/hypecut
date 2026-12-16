@@ -21,8 +21,6 @@
   flex-direction: column;
   min-width: 0;
   overflow-x: clip; /* a too-wide page never pushes the top bar off screen */
-  /* soft ambient light at the top of every page */
-  background: radial-gradient(ellipse 70% 320px at 50% -80px, rgba(139, 92, 246, 0.09), transparent 70%);
 }
 
 .content {

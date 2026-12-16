@@ -49,7 +49,7 @@ export type StatTone = 'purple' | 'cyan' | 'pink' | 'neutral';
       display: grid; place-items: center; width: 30px; height: 30px;
       border-radius: var(--hc-radius-sm); color: var(--tone); background: var(--tone-bg);
     }
-    .value { font-size: 1.75rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+    .value { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
     .suffix { margin-left: 0.2rem; font-size: 0.9rem; font-weight: 500; color: var(--hc-text-3); }
     .value-skeleton { height: 1.9rem; width: 60%; }
     .hint { font-size: 0.75rem; color: var(--hc-text-3); }

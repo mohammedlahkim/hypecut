@@ -46,11 +46,7 @@ import { Icons } from './icons';
     .placeholder {
       display: grid; place-items: center; width: 100%; height: 100%;
       color: rgba(var(--p), 0.85);
-      background:
-        radial-gradient(circle at 30% 20%, rgba(var(--p), 0.22), transparent 60%),
-        radial-gradient(circle at 80% 90%, rgba(139, 92, 246, 0.18), transparent 55%),
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 100% 14px,
-        var(--hc-bg-2);
+      background: var(--hc-bg-2);
     }
     .k { font-size: 2rem; font-weight: 900; letter-spacing: -0.04em; }
     .overlay {

@@ -1,10 +1,6 @@
 <!-- ============ HERO ============ -->
 <section class="hero card card-featured appear">
-  <div class="hero-bg grid-texture"></div>
-  <div class="hero-glow"></div>
-
   <div class="hero-content">
-    <span class="eyebrow">{{ greeting }}</span>
     <h1>Find the moments <span class="accent">your chat explodes</span></h1>
     <p class="muted">
       HYPECUT reads the live chat of Twitch, Kick and YouTube streams, scores the hype every 5 seconds
@@ -18,7 +14,7 @@
           class="input-lg"
           name="url"
           type="url"
-          placeholder="Paste a stream link — twitch.tv/…, kick.com/…, youtube.com/…"
+          placeholder="Paste a stream link: twitch.tv/…, kick.com/…, youtube.com/…"
           autocomplete="off"
           [ngModel]="url()"
           (ngModelChange)="url.set($event)"
@@ -72,7 +68,7 @@
       <div class="card-header">
         <div>
           <h3><lucide-icon [img]="icons.Activity" [size]="16" /> Hype activity</h3>
-          <p class="subtle small">Highlights per day and the best hype score of each day — last 7 days</p>
+          <p class="subtle small">Highlights per day and the best hype score of each day, last 7 days</p>
         </div>
         @if (data) {
           <span class="chip" data-tone="purple">{{ activityTotal() }} highlights</span>
@@ -82,7 +78,7 @@
         <div class="skeleton" style="height: 240px"></div>
       } @else if (activityTotal() === 0) {
         <hc-empty-state compact [icon]="icons.Activity" title="No hype yet"
-                        text="Watch the chat of a live stream: every moment where it explodes shows up here." />
+                        text="Watch the chat of a live stream: each highlight it detects is counted here." />
       } @else {
         <hc-hype-peaks-chart [days]="activity()" />
       }

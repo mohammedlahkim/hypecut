@@ -25,19 +25,9 @@ dialog {
   position: relative;
   padding: 1.5rem;
   border-radius: 16px;
-  background:
-    radial-gradient(ellipse 80% 60% at 0% 0%, rgba(139, 92, 246, 0.14), transparent 70%),
-    var(--hc-card);
+  background: var(--hc-card);
   border: 1px solid var(--hc-border-strong);
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(139, 92, 246, 0.12);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 1.5rem auto;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.7), rgba(34, 211, 238, 0.5), transparent);
-  }
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9);
 }
 
 header {
