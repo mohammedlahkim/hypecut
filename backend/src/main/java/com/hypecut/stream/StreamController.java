@@ -30,12 +30,13 @@ public class StreamController {
 
     @PostMapping
     public ResponseEntity<StreamResponse> create(@Valid @RequestBody CreateStreamRequest request) {
-        StreamResponse created = service.create(request);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(created.id())
-                .toUri();
-        return ResponseEntity.created(location).body(created); // 201 + Location header
+        return created(service.create(request));
+    }
+
+    /** POST /api/streams/from-url {"url":"https://twitch.tv/some_channel"} */
+    @PostMapping("/from-url")
+    public ResponseEntity<StreamResponse> createFromUrl(@Valid @RequestBody CreateStreamFromUrlRequest request) {
+        return created(service.createFromUrl(request));
     }
 
     @GetMapping("/{id}")
@@ -49,5 +50,14 @@ public class StreamController {
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         // PagedModel gives a stable JSON shape ({content, page:{...}}) instead of serializing Spring's internal PageImpl.
         return new PagedModel<>(service.list(pageable));
+    }
+
+    private static ResponseEntity<StreamResponse> created(StreamResponse stream) {
+        // Built from the servlet context path, so it is /api/streams/{id} for both POST endpoints.
+        URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/streams/{id}")
+                .buildAndExpand(stream.id())
+                .toUri();
+        return ResponseEntity.created(location).body(stream); // 201 + Location header
     }
 }

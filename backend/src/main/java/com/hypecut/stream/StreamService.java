@@ -41,6 +41,13 @@ public class StreamService {
         }
     }
 
+    /** Same as {@link #create}, but the platform, type and id are deduced from a pasted URL. */
+    @Transactional
+    public StreamResponse createFromUrl(CreateStreamFromUrlRequest request) {
+        StreamUrlParser.ParsedStreamUrl parsed = StreamUrlParser.parse(request.url());
+        return create(new CreateStreamRequest(parsed.platform(), parsed.sourceType(), parsed.externalId(), request.title()));
+    }
+
     public StreamResponse get(UUID id) {
         return repository.findById(id)
                 .map(StreamResponse::from)

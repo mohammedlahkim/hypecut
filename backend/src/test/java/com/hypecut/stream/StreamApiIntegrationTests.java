@@ -46,6 +46,25 @@ class StreamApiIntegrationTests {
     }
 
     @Test
+    void streamCreatedFromUrlIsTheSameAsOneCreatedFromFields() {
+        String externalId = uniqueExternalId();
+
+        // Mixed case in the URL: the parser lowercases the Twitch login...
+        MvcTestResult created = mvc.post().uri("/api/streams/from-url")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"url":"https://www.twitch.tv/%s"}
+                        """.formatted(externalId.toUpperCase()))
+                .exchange();
+        assertThat(created).hasStatus(201)
+                .bodyJson()
+                .extractingPath("$.externalId").isEqualTo(externalId);
+
+        // ...so registering the same channel through the other endpoint is a duplicate.
+        assertThat(create(externalId)).hasStatus(409);
+    }
+
+    @Test
     void listIsPaginated() {
         create(uniqueExternalId());
         create(uniqueExternalId());

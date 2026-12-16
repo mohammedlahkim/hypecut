@@ -1,5 +1,6 @@
 package com.hypecut.stream;
 
+import com.hypecut.shared.error.BadRequestException;
 import com.hypecut.shared.error.ConflictException;
 import com.hypecut.shared.error.NotFoundException;
 import org.junit.jupiter.api.Test;
@@ -78,6 +79,42 @@ class StreamControllerTests {
                 .hasStatus(409)
                 .bodyJson()
                 .extractingPath("$.detail").isEqualTo("already registered");
+    }
+
+    @Test
+    void createFromUrlReturns201WithLocationOfTheStream() {
+        when(service.createFromUrl(any())).thenReturn(new StreamResponse(ID, Platform.TWITCH, SourceType.LIVE,
+                "kamet0", null, Instant.parse("2026-12-16T10:00:00Z"), Instant.parse("2026-12-16T10:00:00Z")));
+
+        assertThat(mvc.post().uri("/api/streams/from-url").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"url":"https://twitch.tv/kamet0"}
+                        """))
+                .hasStatus(201)
+                .hasHeader("Location", "http://localhost/api/streams/" + ID); // not /from-url/{id}
+    }
+
+    @Test
+    void createFromUrlReturns400WithReasonForUnsupportedUrl() {
+        when(service.createFromUrl(any())).thenThrow(new BadRequestException("Unsupported stream URL 'x': nope"));
+
+        assertThat(mvc.post().uri("/api/streams/from-url").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"url":"https://kick.com/someone"}
+                        """))
+                .hasStatus(400)
+                .bodyJson()
+                .extractingPath("$.detail").isEqualTo("Unsupported stream URL 'x': nope");
+    }
+
+    @Test
+    void createFromUrlReturns400WhenUrlIsMissing() {
+        assertThat(mvc.post().uri("/api/streams/from-url").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .hasStatus(400)
+                .bodyJson()
+                .hasPathSatisfying("$.errors.url", msg -> assertThat(msg).isNotNull());
+
+        verifyNoInteractions(service);
     }
 
     @Test

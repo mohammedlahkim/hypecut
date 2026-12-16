@@ -1,5 +1,6 @@
 package com.hypecut.stream;
 
+import com.hypecut.shared.error.BadRequestException;
 import com.hypecut.shared.error.ConflictException;
 import com.hypecut.shared.error.NotFoundException;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /** Pure unit test: no Spring context, no database. The repository is a Mockito mock. */
@@ -71,6 +73,27 @@ class StreamServiceTests {
         assertThatThrownBy(() -> service.create(request))
                 .isInstanceOf(ConflictException.class)
                 .hasCauseInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void createFromUrlSavesTheStreamDeducedFromTheUrl() {
+        when(repository.findByPlatformAndSourceTypeAndExternalId(any(), any(), any())).thenReturn(Optional.empty());
+        when(repository.saveAndFlush(any(Stream.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        StreamResponse response = service.createFromUrl(
+                new CreateStreamFromUrlRequest("https://www.twitch.tv/videos/123456", "Finale"));
+
+        assertThat(response.platform()).isEqualTo(Platform.TWITCH);
+        assertThat(response.sourceType()).isEqualTo(SourceType.VOD);
+        assertThat(response.externalId()).isEqualTo("123456");
+        assertThat(response.title()).isEqualTo("Finale");
+    }
+
+    @Test
+    void createFromUrlRejectsUnsupportedUrlWithoutTouchingTheDatabase() {
+        assertThatThrownBy(() -> service.createFromUrl(new CreateStreamFromUrlRequest("https://kick.com/x", null)))
+                .isInstanceOf(BadRequestException.class);
+        verifyNoInteractions(repository);
     }
 
     @Test
