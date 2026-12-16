@@ -1,0 +1,27 @@
+package com.hypecut.stream;
+
+import java.time.Instant;
+import java.util.UUID;
+
+/** What the API exposes about a stream. Decoupled from the entity so the DB model can evolve freely. */
+public record StreamResponse(
+        UUID id,
+        Platform platform,
+        SourceType sourceType,
+        String externalId,
+        String title,
+        Instant createdAt,
+        Instant updatedAt
+) {
+
+    static StreamResponse from(Stream stream) {
+        return new StreamResponse(
+                stream.getId(),
+                stream.getPlatform(),
+                stream.getSourceType(),
+                stream.getExternalId(),
+                stream.getTitle(),
+                stream.getCreatedAt(),
+                stream.getUpdatedAt());
+    }
+}

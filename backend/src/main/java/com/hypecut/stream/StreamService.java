@@ -1,0 +1,58 @@
+package com.hypecut.stream;
+
+import com.hypecut.shared.error.ConflictException;
+import com.hypecut.shared.error.NotFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+@Service
+@Transactional(readOnly = true) // default for every method; write methods override it
+public class StreamService {
+
+    private final StreamRepository repository;
+
+    // Constructor injection: dependencies are explicit, final, and easy to replace with mocks in tests.
+    public StreamService(StreamRepository repository) {
+        this.repository = repository;
+    }
+
+    @Transactional
+    public StreamResponse create(CreateStreamRequest request) {
+        // Fast path: a clear 409 without hitting a DB error in the common case.
+        repository.findByPlatformAndSourceTypeAndExternalId(request.platform(), request.sourceType(), request.externalId())
+                .ifPresent(existing -> {
+                    throw alreadyExists(request);
+                });
+
+        try {
+            // saveAndFlush forces the INSERT now, so a unique-constraint violation is raised HERE
+            // (where we can translate it) rather than at commit time, after this method has returned.
+            Stream saved = repository.saveAndFlush(
+                    new Stream(request.platform(), request.sourceType(), request.externalId(), request.title()));
+            return StreamResponse.from(saved);
+        } catch (DataIntegrityViolationException e) {
+            // Race condition: another request inserted the same stream between our check and our insert.
+            throw new ConflictException(alreadyExists(request).getMessage(), e);
+        }
+    }
+
+    public StreamResponse get(UUID id) {
+        return repository.findById(id)
+                .map(StreamResponse::from)
+                .orElseThrow(() -> new NotFoundException("Stream %s not found".formatted(id)));
+    }
+
+    public Page<StreamResponse> list(Pageable pageable) {
+        return repository.findAll(pageable).map(StreamResponse::from);
+    }
+
+    private static ConflictException alreadyExists(CreateStreamRequest request) {
+        return new ConflictException("%s %s stream '%s' is already registered"
+                .formatted(request.platform(), request.sourceType(), request.externalId()));
+    }
+}
