@@ -34,7 +34,7 @@
             <span class="name">{{ t.channel }}</span>
             @if (flashing(t)) {
               <span class="alert hud-label">Highlight</span>
-            } @else if (quiet(t)) {
+            } @else if (quiet(t) && t.updatedAt !== null) {
               <span class="state hud-label">Quiet</span>
             }
           </div>
