@@ -64,6 +64,23 @@ export class Home {
   });
 
   /* ---------- try it ---------- */
+  /** The sample multi-stream wall: made-up channels, scores and 3-minute lines (labelled as a sample). */
+  protected readonly wallSample = [
+    { name: 'nightshift', platform: 'Twitch', brand: 'var(--hc-twitch)', score: 18, level: 'Calm', color: '#9aa39a', seed: 1, base: 16, swing: 8 },
+    { name: 'redzone', platform: 'Kick', brand: 'var(--hc-kick)', score: 86, level: 'Viral', color: '#ff3d33', seed: 2, base: 30, swing: 14, peak: true },
+    { name: 'lowping', platform: 'YouTube', brand: 'var(--hc-youtube)', score: 34, level: 'Rising', color: '#b4ff1f', seed: 3, base: 26, swing: 10 },
+    { name: 'arena_ops', platform: 'Twitch', brand: 'var(--hc-twitch)', score: 57, level: 'Hype', color: '#ff7a1a', seed: 4, base: 36, swing: 16 },
+  ].map((t) => ({
+    ...t,
+    hit: t.peak === true,
+    points: Array.from({ length: 24 }, (_, i) => {
+      const wave = Math.sin(i * 0.7 + t.seed * 1.9) * t.swing * 0.5 + Math.sin(i * 1.9 + t.seed) * t.swing * 0.3;
+      const climb = i > 17 ? ((i - 17) / 6) * (t.score - t.base) : 0; // the end of the line meets the score
+      const score = Math.max(2, Math.min(98, t.base + wave + climb));
+      return `${((i * 100) / 23).toFixed(1)},${(40 - score * 0.4).toFixed(1)}`;
+    }).join(' '),
+  }));
+
   protected readonly usual = USUAL;
   protected readonly messages = signal<number>(TRY_START.messages);
   protected readonly chatters = signal<number>(TRY_START.chatters);

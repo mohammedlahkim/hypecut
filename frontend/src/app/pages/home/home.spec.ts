@@ -37,6 +37,16 @@ describe('Home', () => {
     expect(primary?.getAttribute('href')).toBe('/app');
   });
 
+  it('shows the multi-stream wall with a sample wall and a way to open it', () => {
+    const page = render();
+    const section = page.querySelector('#wall')!;
+    expect(section.querySelector('h2')?.textContent).toContain('wall');
+    expect(section.querySelectorAll('.sample-tile').length).toBe(4);
+    expect(section.querySelectorAll('.sample-tile.hit').length).toBe(1);
+    expect(section.querySelector('a[href="/app/wall"]')).not.toBeNull();
+    expect(page.querySelector('nav[aria-label="Homepage"] a[href="#wall"]')).not.toBeNull();
+  });
+
   it('names the three platforms', () => {
     const text = render().textContent ?? '';
     for (const platform of ['Twitch', 'Kick', 'YouTube']) expect(text).toContain(platform);

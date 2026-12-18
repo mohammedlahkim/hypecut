@@ -9,6 +9,7 @@
     <nav aria-label="Homepage">
       <a href="#how">How it works</a>
       <a href="#platforms">Platforms</a>
+      <a href="#wall">Wall</a>
       <a href="#clips">Clips</a>
       <a class="btn btn-secondary nav-action" routerLink="/app">Open the dashboard</a>
     </nav>
@@ -186,6 +187,52 @@
           </div>
         </li>
       </ul>
+    </div>
+  </section>
+
+  <!-- Many streams at once: the multi-stream wall -->
+  <section id="wall" class="wall-feature">
+    <div class="wrap wall-grid">
+      <div class="section-head">
+        <h2>One wall, every stream</h2>
+        <p class="lead">
+          Watch as many channels as you like, on Twitch, Kick and YouTube at once. The wall puts each one on its own
+          live monitor: the score, the last three minutes, every highlight.
+        </p>
+        <ul class="wall-points">
+          <li><strong>A tile flashes</strong> the moment its stream hits a highlight, so you never miss one.</li>
+          <li><strong>The hottest stream</strong> is named at the top, live.</li>
+          <li><strong>Click a tile</strong> for that stream's full chart and its clips.</li>
+        </ul>
+        <a class="btn btn-secondary" routerLink="/app/wall">Open the wall</a>
+      </div>
+
+      <figure class="sample-wall" aria-label="Sample wall: four made-up channels, one of them in a highlight">
+        <ul>
+          @for (t of wallSample; track t.name) {
+            <li class="sample-tile" [class.hit]="t.hit" [style.--lvl]="t.color" [style.--brand]="t.brand">
+              <div class="st-head">
+                <span class="st-platform"><span class="mark"></span>{{ t.platform }}</span>
+                <span class="st-name">{{ t.name }}</span>
+                @if (t.hit) {
+                  <span class="st-alert hud-label">Highlight</span>
+                }
+              </div>
+              <div class="st-reading">
+                <span class="st-score">{{ t.score }}</span>
+                <span class="st-level">{{ t.level }}</span>
+              </div>
+              <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="0" y1="20" x2="100" y2="20" />
+                <polyline [attr.points]="t.points" />
+              </svg>
+              <i class="c" aria-hidden="true"></i><i class="c" aria-hidden="true"></i>
+              <i class="c" aria-hidden="true"></i><i class="c" aria-hidden="true"></i>
+            </li>
+          }
+        </ul>
+        <figcaption>Sample wall · made-up channels</figcaption>
+      </figure>
     </div>
   </section>
 
