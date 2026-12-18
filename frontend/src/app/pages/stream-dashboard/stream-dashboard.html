@@ -151,6 +151,18 @@
           }
         </div>
 
+        <div class="obs-auto">
+          <label class="switch">
+            <input type="checkbox" [checked]="s.obsAutoClip" (change)="setObsAutoClip($any($event.target).checked)" />
+            <span></span>
+            Auto-clip from OBS
+          </label>
+          <p class="subtle small">
+            For your own stream: set OBS to record into the videos folder, in MKV. Each highlight is then cut by itself,
+            about 25 s after it happens. No need to link the file.
+          </p>
+        </div>
+
         @if (editingRecording()) {
           @if (videos().length === 0) {
             <hc-empty-state compact [icon]="icons.FolderOpen" title="No video yet"

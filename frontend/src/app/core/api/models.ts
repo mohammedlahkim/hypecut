@@ -14,6 +14,8 @@ export interface Stream {
   /** The user's own recording of this stream (file of the videos folder), to cut highlights from. */
   recordingVideo: string | null;
   recordingStartedAt: string | null;
+  /** Each highlight is cut automatically from the recording OBS is writing (the user's own stream). */
+  obsAutoClip: boolean;
 }
 
 /** Spring's PagedModel JSON. */

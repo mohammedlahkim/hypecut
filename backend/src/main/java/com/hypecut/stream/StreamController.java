@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -43,6 +44,15 @@ public class StreamController {
     @GetMapping("/{id}")
     public StreamResponse get(@PathVariable UUID id) {
         return service.get(id);
+    }
+
+    /** PUT /api/streams/{id}/obs-auto-clip {"enabled": true} → cut every highlight from the OBS recording. */
+    @PutMapping("/{id}/obs-auto-clip")
+    public StreamResponse setObsAutoClip(@PathVariable UUID id, @RequestBody ObsAutoClipRequest request) {
+        return service.setObsAutoClip(id, request.enabled());
+    }
+
+    public record ObsAutoClipRequest(boolean enabled) {
     }
 
     /** DELETE /api/streams/{id} → 204. Also deletes its highlights. */

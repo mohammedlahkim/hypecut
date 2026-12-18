@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-stream-obs-auto-clip
+      author: hypecut
+      comment: Cut each highlight automatically from the recording OBS is writing (the user's own stream)
+      changes:
+        - addColumn:
+            tableName: streams
+            columns:
+              - column:
+                  name: obs_auto_clip
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

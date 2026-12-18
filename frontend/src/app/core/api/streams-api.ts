@@ -32,6 +32,11 @@ export class StreamsApi {
     return this.http.put<Stream>(`/api/streams/${id}/recording`, { video, startedAt });
   }
 
+  /** Turns the automatic clips from the OBS recording on or off for this stream. */
+  setObsAutoClip(id: string, enabled: boolean): Observable<Stream> {
+    return this.http.put<Stream>(`/api/streams/${id}/obs-auto-clip`, { enabled });
+  }
+
   detachRecording(id: string): Observable<Stream> {
     return this.http.delete<Stream>(`/api/streams/${id}/recording`);
   }

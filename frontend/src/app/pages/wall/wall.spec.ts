@@ -19,6 +19,7 @@ const stream = (id: string, externalId: string, platform: Stream['platform'] = '
   updatedAt: '2026-12-18T10:00:00Z',
   recordingVideo: null,
   recordingStartedAt: null,
+  obsAutoClip: false,
 });
 
 const highlight = (streamId: string, at: string): Highlight => ({

@@ -50,6 +50,10 @@ public class Stream {
     @Column(name = "recording_started_at")
     private Instant recordingStartedAt;
 
+    /** Cut each highlight automatically from the recording OBS is writing (for the user's own stream). */
+    @Column(name = "obs_auto_clip", nullable = false)
+    private boolean obsAutoClip;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -77,6 +81,14 @@ public class Stream {
     public void attachRecording(String video, Instant startedAt) {
         this.recordingVideo = Objects.requireNonNull(video, "video");
         this.recordingStartedAt = Objects.requireNonNull(startedAt, "startedAt");
+    }
+
+    public void setObsAutoClip(boolean enabled) {
+        this.obsAutoClip = enabled;
+    }
+
+    public boolean isObsAutoClip() {
+        return obsAutoClip;
     }
 
     public void detachRecording() {

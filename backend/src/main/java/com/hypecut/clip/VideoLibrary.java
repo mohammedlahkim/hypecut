@@ -9,11 +9,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DateTimeException;
 import java.time.Instant;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -59,6 +61,29 @@ public class VideoLibrary {
                     .toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    /** A file written to less than this long ago is a recording still in progress. */
+    static final Duration STILL_WRITING = Duration.ofMinutes(2);
+
+    /**
+     * The recording OBS was writing at {@code moment}: an OBS-named video that started before the moment and was
+     * written to after it (or just before). With several, the one that started last. Empty when OBS is not recording.
+     */
+    public Optional<VideoFile> recordingInProgress(Instant moment) {
+        Instant recentWrite = moment.minus(STILL_WRITING);
+        return list().stream()
+                .filter(video -> video.recordedAt() != null && !video.recordedAt().isAfter(moment))
+                .filter(video -> lastWrite(folder.resolve(video.name())).isAfter(recentWrite))
+                .max(Comparator.comparing(VideoFile::recordedAt));
+    }
+
+    private static Instant lastWrite(Path path) {
+        try {
+            return Files.getLastModifiedTime(path).toInstant();
+        } catch (IOException e) {
+            return Instant.EPOCH;
         }
     }
 

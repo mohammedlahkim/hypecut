@@ -155,6 +155,13 @@ export class StreamDashboard implements OnInit {
             this.celebrate();
             this.loadHighlights(); // the backend saved it before pushing the event
             setTimeout(() => this.loadHighlights(), 4000); // again a bit later: the Twitch clip link arrives after
+            if (this.stream()?.obsAutoClip) {
+              // the backend cuts it ~25 s later: then show the clip and the recording it linked by itself
+              setTimeout(() => {
+                this.api.get(id).subscribe((s) => this.stream.set(s));
+                this.loadClips();
+              }, 30_000);
+            }
           }
         } else {
           this.feed.set(event.type);
@@ -243,6 +250,21 @@ export class StreamDashboard implements OnInit {
         this.editingRecording.set(false);
         this.error.set(null);
         this.toast.success('Recording linked: you can now cut highlights out of it.');
+      },
+      error: (err: unknown) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  /** Auto-clip from OBS: each highlight is cut from the recording OBS is writing, about 25 s after it happens. */
+  protected setObsAutoClip(enabled: boolean): void {
+    this.api.setObsAutoClip(this.id(), enabled).subscribe({
+      next: (stream) => {
+        this.stream.set(stream);
+        if (enabled) {
+          this.toast.success('Auto-clip on: each highlight is cut from your OBS recording about 25 s after it happens.');
+        } else {
+          this.toast.info('Auto-clip from OBS turned off.');
+        }
       },
       error: (err: unknown) => this.error.set(errorMessage(err)),
     });

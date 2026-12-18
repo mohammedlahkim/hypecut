@@ -526,3 +526,17 @@
   border-top: 1px solid var(--hc-border);
   background: linear-gradient(180deg, rgba(180, 255, 31, 0.06), transparent 70%);
 }
+
+/* auto-clip from OBS: the switch and its one-line explanation, above the recording itself */
+.obs-auto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--hc-border);
+
+  p {
+    margin: 0;
+  }
+}

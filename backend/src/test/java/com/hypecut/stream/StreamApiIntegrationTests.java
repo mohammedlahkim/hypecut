@@ -38,6 +38,26 @@ class StreamApiIntegrationTests {
     }
 
     @Test
+    void obsAutoClipIsOffByDefaultAndCanBeTurnedOnAndOff() {
+        String location = create(uniqueExternalId()).getResponse().getHeader("Location");
+        assertThat(mvc.get().uri(location)).bodyJson().extractingPath("$.obsAutoClip").isEqualTo(false);
+
+        assertThat(mvc.put().uri(location + "/obs-auto-clip").contentType(MediaType.APPLICATION_JSON).content("""
+                {"enabled":true}
+                """))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.obsAutoClip").isEqualTo(true);
+        assertThat(mvc.get().uri(location)).bodyJson().extractingPath("$.obsAutoClip").isEqualTo(true);
+
+        assertThat(mvc.put().uri(location + "/obs-auto-clip").contentType(MediaType.APPLICATION_JSON).content("""
+                {"enabled":false}
+                """))
+                .bodyJson()
+                .extractingPath("$.obsAutoClip").isEqualTo(false);
+    }
+
+    @Test
     void registeringTheSameStreamTwiceReturns409() {
         String externalId = uniqueExternalId();
 

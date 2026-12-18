@@ -81,6 +81,14 @@ public class StreamService {
         return StreamResponse.from(repository.saveAndFlush(stream));
     }
 
+    /** Turns the automatic clips from the OBS recording on or off for this stream. */
+    @Transactional
+    public StreamResponse setObsAutoClip(UUID id, boolean enabled) {
+        Stream stream = find(id);
+        stream.setObsAutoClip(enabled);
+        return StreamResponse.from(repository.saveAndFlush(stream));
+    }
+
     @Transactional
     public StreamResponse detachRecording(UUID id) {
         Stream stream = find(id);

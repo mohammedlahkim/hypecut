@@ -13,7 +13,8 @@ public record StreamResponse(
         Instant createdAt,
         Instant updatedAt,
         String recordingVideo,
-        Instant recordingStartedAt
+        Instant recordingStartedAt,
+        boolean obsAutoClip     // highlights are cut automatically from the OBS recording
 ) {
 
     static StreamResponse from(Stream stream) {
@@ -26,6 +27,7 @@ public record StreamResponse(
                 stream.getCreatedAt(),
                 stream.getUpdatedAt(),
                 stream.getRecordingVideo(),
-                stream.getRecordingStartedAt());
+                stream.getRecordingStartedAt(),
+                stream.isObsAutoClip());
     }
 }
