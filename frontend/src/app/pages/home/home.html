@@ -1,0 +1,229 @@
+<a class="skip-link" href="#top">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" routerLink="/" rel="home" aria-label="HYPECUT homepage">HYPE<span>CUT</span></a>
+    <nav aria-label="Homepage">
+      <a href="#how">How it works</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#clips">Clips</a>
+      <a class="btn btn-secondary nav-action" routerLink="/app">Open the dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" tabindex="-1">
+  <!-- Opening: the offer, and the sample stream drawn in one stroke -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <h1>Your chat knows when it's a clip.</h1>
+      <p class="lead">
+        HYPECUT reads the live chat of your Twitch, Kick and YouTube streams, scores the hype every 5 seconds and turns
+        the moments where it explodes into clips.
+      </p>
+      <div class="hero-action">
+        <a class="btn btn-primary btn-lg" routerLink="/app">Open the dashboard</a>
+      </div>
+      <figure class="hero-work">
+        <hc-hype-line [still]="still" />
+        <figcaption>Sample stream · 3 hours · {{ highlights.length }} highlights</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- The turn: scroll moves a playhead across the stream, each highlight lights up -->
+  <section id="how" class="track" #track [class.held]="!still">
+    <div class="track-stage">
+      <div class="wrap">
+        <h2>Three hours. {{ highlights.length }} moments to post.</h2>
+        <div class="track-work">
+          <hc-hype-line [still]="true" [playhead]="progress()" />
+          <p class="subtle small">Sample stream. The dots are the windows HYPECUT saves as highlights.</p>
+        </div>
+        <ol class="moments">
+          @for (h of highlights; track h.seconds; let i = $index) {
+            <li [class.active]="activeHighlight() === i" [class.lit]="progress() === null || activeHighlight() >= i">
+              <span class="time num">{{ h.time }}</span>
+              <span class="what">Score {{ h.score }}: chat at {{ h.pace }}× its usual pace</span>
+            </li>
+          }
+        </ol>
+        <p class="near-miss small">
+          At <span class="num">{{ nearMiss.time }}</span> chat got busy too, but only reached {{ nearMiss.score }}. Under
+          the line, so no clip.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Try it: the real formula on two sliders -->
+  <section class="try">
+    <div class="wrap split">
+      <div class="section-head">
+        <h2>Busier than usual, not just busy</h2>
+        <p class="lead">
+          Every 5 seconds HYPECUT compares the messages and the number of different chatters with the same channel's
+          last two minutes. Both have to rise: one person spamming does not count.
+        </p>
+      </div>
+
+      <div class="try-tool panel">
+        <p class="usual small">
+          Usual for this channel: <strong>{{ usual.messages }} messages</strong> from
+          <strong>{{ usual.chatters }} chatters</strong> every 5 seconds.
+        </p>
+
+        <label class="slider">
+          <span class="slider-label">Messages in the last 5 seconds <strong class="num">{{ messages() }}</strong></span>
+          <input type="range" name="try-messages" min="0" max="120" step="1" [value]="messages()" (input)="setMessages($event)" />
+        </label>
+        <label class="slider">
+          <span class="slider-label">Different chatters <strong class="num">{{ chatters() }}</strong></span>
+          <input type="range" name="try-chatters" min="0" max="40" step="1" [value]="chatters()" (input)="setChatters($event)" />
+        </label>
+
+        <div class="result" [attr.data-level]="level()" aria-live="polite">
+          <span class="score num" data-testid="try-score">{{ score() }}</span>
+          <div>
+            <strong>{{ levelLabel() }}</strong>
+            <span class="small">
+              @if (highlight()) {
+                At 50 or more with 10 messages: this window becomes a highlight.
+              } @else if (score() >= 50) {
+                High score, but under 10 messages: too small to count.
+              } @else {
+                Under 50: no highlight.
+              }
+            </span>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost btn-sm reset" (click)="resetTry()">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Precision: one moment, window by window -->
+  <section class="precision">
+    <div class="wrap split split-reverse">
+      <div class="closeup" role="img"
+           aria-label="65 seconds around the biggest moment, in 5-second windows. The peak window is saved; the windows right after it are skipped by the 30-second cooldown.">
+        @for (w of closeUp; track w.seconds) {
+          <span class="bar" [class.above]="w.above" [class.peak]="w.peak" [style.height.%]="w.score">
+            @if (w.peak) { <span class="bar-label num">{{ w.score }}</span> }
+          </span>
+        }
+        <span class="closeup-line"></span>
+      </div>
+      <div class="section-head">
+        <h2>One clip per moment</h2>
+        <p class="lead">
+          A window becomes a highlight at a score of 50 with at least 10 messages. Then HYPECUT waits 30 seconds, so one
+          big moment gives one clip, not six. It also listens for 30 seconds at the start of a stream to learn what
+          normal sounds like.
+        </p>
+        <p class="subtle small">Sample stream, {{ closeUp[0].time }} to {{ closeUp[closeUp.length - 1].time }}, one bar per 5 seconds.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coverage: the three platforms -->
+  <section id="platforms" class="platforms">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Three platforms, one reader</h2>
+        <p class="lead">Each platform hands over its chat differently. The score and the clips work the same on all three.</p>
+      </div>
+      <dl class="records">
+        <div class="record">
+          <dt><span class="mark" style="--brand: var(--hc-twitch)"></span>Twitch</dt>
+          <dd>Joins the chat as an anonymous viewer and keeps the connection open. Nothing to set up.</dd>
+        </div>
+        <div class="record">
+          <dt><span class="mark" style="--brand: var(--hc-kick)"></span>Kick</dt>
+          <dd>Kick sends every message to HYPECUT through its official webhooks, each one signature-checked. Needs a Kick app and a public address.</dd>
+        </div>
+        <div class="record">
+          <dt><span class="mark" style="--brand: var(--hc-youtube)"></span>YouTube</dt>
+          <dd>Asks YouTube for new messages at the pace YouTube sets. Needs a YouTube Data API key.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Output: two ways to get the clip -->
+  <section id="clips" class="clips">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Two ways to get the clip</h2>
+      </div>
+      <div class="clip-ways">
+        <div class="clip-way">
+          <h3>From your recording</h3>
+          <p>
+            Link your OBS recording to a stream. Each highlight cuts in one click, from 25 seconds before the moment to 5
+            seconds after, with FFmpeg on your own computer.
+          </p>
+        </div>
+        <div class="clip-way">
+          <h3>As a Twitch clip, while you're live</h3>
+          <p>
+            Connect your Twitch account and turn on auto-clips. Every highlight on a live Twitch channel creates a real
+            Twitch clip. Twitch only.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Edge case: big channels -->
+  <section class="edge">
+    <div class="wrap">
+      <h2 class="statement">Big channels beat their own normal.</h2>
+      <p class="lead">
+        A channel with 300 messages every 5 seconds needs about 1,200 in the same 5 seconds, from four times as many
+        chatters, to reach 100. A small channel with 6 messages gets there at 24. Each stream is measured against itself.
+      </p>
+    </div>
+  </section>
+
+  <!-- Real input: your own stream -->
+  <section class="real">
+    <div class="wrap split">
+      <div class="section-head">
+        <h2>Try it on any stream</h2>
+        <p class="lead">
+          Open the dashboard, choose <strong>Analyze a stream</strong> and paste a Twitch, Kick or YouTube link. The
+          stream's page shows the live hype meter, the chart and each highlight as it happens.
+        </p>
+      </div>
+      <ol class="steps">
+        <li>Paste a stream link, like <code>https://www.twitch.tv/channel</code></li>
+        <li>Watch the score move every 5 seconds</li>
+        <li>Cut a highlight, or let Twitch clip it for you</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Close -->
+  <section class="close">
+    <div class="wrap close-grid">
+      <h2>See what your chat already knows.</h2>
+      <div class="close-action">
+        <a class="btn btn-primary btn-lg" routerLink="/app">Open the dashboard</a>
+        <p class="small subtle">Runs on your computer: start the HYPECUT backend first.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span class="brand">HYPE<span>CUT</span></span>
+    <nav aria-label="Footer">
+      <a routerLink="/app">Dashboard</a>
+      <a href="https://github.com/mohammedlahkim/hypecut#readme" rel="noopener">Quickstart</a>
+      <a href="https://github.com/mohammedlahkim/hypecut" rel="noopener">Source code</a>
+    </nav>
+    <p class="small subtle">© {{ year }} HYPECUT. Twitch, Kick and YouTube are trademarks of their owners.</p>
+  </div>
+</footer>

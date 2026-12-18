@@ -1,0 +1,67 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+
+import { Home } from './home';
+
+describe('Home', () => {
+  let http: HttpTestingController;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Home],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  function render(): HTMLElement {
+    const fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('names the product in one heading', () => {
+    const page = render();
+    expect(page.querySelectorAll('h1').length).toBe(1);
+    expect(page.querySelector('h1')?.textContent?.trim().length).toBeGreaterThan(0);
+  });
+
+  it('tells the story in at least eight sections', () => {
+    expect(render().querySelectorAll('main section').length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('sends the main action to the dashboard', () => {
+    const primary = render().querySelector<HTMLAnchorElement>('main a.btn-primary');
+    expect(primary?.getAttribute('href')).toBe('/app');
+  });
+
+  it('names the three platforms', () => {
+    const text = render().textContent ?? '';
+    for (const platform of ['Twitch', 'Kick', 'YouTube']) expect(text).toContain(platform);
+  });
+
+  it('labels the demo data as a sample', () => {
+    expect(render().textContent).toContain('Sample stream');
+  });
+
+  it('works without the backend: makes no request', () => {
+    render();
+    http.verify();
+  });
+
+  it('scores the try-it sliders with the real formula', () => {
+    const fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const messages = page.querySelector<HTMLInputElement>('input[name="try-messages"]')!;
+    const chatters = page.querySelector<HTMLInputElement>('input[name="try-chatters"]')!;
+    messages.value = '80';
+    messages.dispatchEvent(new Event('input'));
+    chatters.value = '40';
+    chatters.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(page.querySelector('[data-testid="try-score"]')?.textContent?.trim()).toBe('100');
+  });
+});
