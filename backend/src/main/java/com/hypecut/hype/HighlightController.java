@@ -35,4 +35,10 @@ public class HighlightController {
         streamService.get(streamId); // 404 if unknown
         return liveFeed.subscribe(streamId);
     }
+
+    /** GET /api/hype/live → the "hype" events of EVERY watched stream on one connection (the multi-stream wall). */
+    @GetMapping(path = "/api/hype/live", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter liveAll() {
+        return liveFeed.subscribeAll();
+    }
 }

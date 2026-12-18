@@ -31,10 +31,24 @@ public class HypeLiveFeed {
     /** Open browser connections, per stream. Thread-safe: HTTP threads add, the scheduler thread sends. */
     private final Map<UUID, List<SseEmitter>> subscribers = new ConcurrentHashMap<>();
 
+    /** Open browser connections that want EVERY stream (the multi-stream wall): one connection for all tiles. */
+    private final List<SseEmitter> allStreams = new CopyOnWriteArrayList<>();
+
     /** Called when a browser opens the dashboard of a stream. */
     public SseEmitter subscribe(UUID streamId) {
+        return open(subscribers.computeIfAbsent(streamId, id -> new CopyOnWriteArrayList<>()), streamId);
+    }
+
+    /**
+     * Called when a browser opens the multi-stream wall. Browsers allow about 6 open connections per server,
+     * so a wall of many streams must share ONE connection instead of one per stream.
+     */
+    public SseEmitter subscribeAll() {
+        return open(allStreams, "all");
+    }
+
+    private SseEmitter open(List<SseEmitter> emitters, Object label) {
         SseEmitter emitter = new SseEmitter(TIMEOUT_MS);
-        List<SseEmitter> emitters = subscribers.computeIfAbsent(streamId, id -> new CopyOnWriteArrayList<>());
         emitters.add(emitter);
         // Forget the connection when it ends, whatever the reason (tab closed, timeout, network error).
         Runnable remove = () -> emitters.remove(emitter);
@@ -43,7 +57,7 @@ public class HypeLiveFeed {
         emitter.onError(error -> remove.run());
         try {
             // First event right away: the browser knows it is connected even if the chat is silent.
-            emitter.send(SseEmitter.event().name("connected").data(streamId));
+            emitter.send(SseEmitter.event().name("connected").data(label));
         } catch (IOException e) {
             emitter.completeWithError(e);
         }
@@ -52,7 +66,12 @@ public class HypeLiveFeed {
 
     /** Called every 5 s for each scored window. */
     public void publish(HypeResult result) {
-        for (SseEmitter emitter : subscribers.getOrDefault(result.streamId(), List.of())) {
+        send(subscribers.getOrDefault(result.streamId(), List.of()), result);
+        send(allStreams, result);
+    }
+
+    private void send(List<SseEmitter> emitters, HypeResult result) {
+        for (SseEmitter emitter : emitters) {
             try {
                 emitter.send(SseEmitter.event().name("hype").data(result)); // sent as JSON
             } catch (IOException | IllegalStateException e) {

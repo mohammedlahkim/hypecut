@@ -1,0 +1,229 @@
+/* The multi-stream wall: a control-room bank of monitors. --lvl = the tile's hype colour. */
+:host {
+  display: block;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: var(--hc-text-3);
+
+  &.on {
+    background: var(--hc-success);
+  }
+}
+
+.hottest strong {
+  color: var(--hc-text);
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  --lvl: var(--hc-text-3);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1.1rem 1.1rem 1rem;
+  border: 1px solid var(--hc-border);
+  border-radius: var(--hc-radius-lg);
+  background: rgba(21, 24, 22, 0.94);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color var(--hc-base) var(--hc-ease),
+    transform var(--hc-base) var(--hc-mech);
+
+  /* the level bar: a short strip on top in the tile's hype colour */
+  &::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: -1px;
+    width: 56px;
+    height: 3px;
+    background: var(--lvl);
+    transition:
+      width var(--hc-slow) var(--hc-mech),
+      background-color var(--hc-base) var(--hc-ease);
+  }
+
+  &:hover {
+    text-decoration: none;
+    border-color: rgba(180, 255, 31, 0.5);
+    transform: translate(2px, -2px);
+  }
+
+  &.skeleton {
+    min-height: 210px;
+  }
+
+  &.quiet {
+    .score,
+    polyline {
+      opacity: 0.45;
+    }
+  }
+
+  /* a highlight: the whole top edge lights, lock corners snap in around the tile */
+  &.flash {
+    border-color: var(--hc-orange);
+
+    &::before {
+      width: calc(100% + 2px);
+    }
+
+    .corner {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  flex: 1;
+  font-family: var(--hc-font-display);
+  font-size: 1.125rem;
+  font-weight: 550;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.alert {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.6875rem;
+  color: var(--hc-bg);
+  background: var(--hc-orange);
+}
+
+.state {
+  font-size: 0.6875rem;
+}
+
+.reading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.score {
+  min-width: 2ch;
+  font-family: var(--hc-font-display);
+  font-size: 3.5rem;
+  font-weight: 650;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  color: var(--lvl);
+  transition: color var(--hc-base) var(--hc-ease);
+}
+
+.level {
+  font-family: var(--hc-font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hc-text-2);
+}
+
+.spark {
+  display: block;
+  width: 100%;
+  height: 48px;
+  overflow: visible;
+
+  .threshold {
+    stroke: var(--hc-border-strong);
+    stroke-dasharray: 2 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  polyline {
+    fill: none;
+    stroke: var(--lvl);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    transition: stroke var(--hc-base) var(--hc-ease);
+  }
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.75rem;
+
+  .count {
+    color: var(--hc-text);
+  }
+}
+
+/* lock corners: hidden, they snap in from outside when the tile flashes */
+.corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--hc-orange);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--hc-fast) linear,
+    transform var(--hc-base) var(--hc-mech);
+
+  &:nth-of-type(1) { left: -6px; top: -6px; border-right: 0; border-bottom: 0; transform: translate(-6px, -6px); }
+  &:nth-of-type(2) { right: -6px; top: -6px; border-left: 0; border-bottom: 0; transform: translate(6px, -6px); }
+  &:nth-of-type(3) { right: -6px; bottom: -6px; border-left: 0; border-top: 0; transform: translate(6px, 6px); }
+  &:nth-of-type(4) { left: -6px; bottom: -6px; border-right: 0; border-top: 0; transform: translate(-6px, 6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile::before,
+  .corner {
+    transition: none;
+  }
+
+  .tile:hover {
+    transform: none;
+  }
+}

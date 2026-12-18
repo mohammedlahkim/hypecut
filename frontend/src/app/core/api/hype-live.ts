@@ -13,8 +13,20 @@ export type LiveEvent = { type: 'connected' } | { type: 'hype'; result: HypeResu
 @Injectable({ providedIn: 'root' })
 export class HypeLive {
   connect(streamId: string): Observable<LiveEvent> {
+    return this.open(`/api/streams/${streamId}/hype/live`);
+  }
+
+  /**
+   * The scores of EVERY watched stream on one connection (the multi-stream wall).
+   * Browsers allow about 6 open connections per server: one per tile would freeze the rest of the app.
+   */
+  connectAll(): Observable<LiveEvent> {
+    return this.open('/api/hype/live');
+  }
+
+  private open(url: string): Observable<LiveEvent> {
     return new Observable<LiveEvent>((subscriber) => {
-      const source = new EventSource(`/api/streams/${streamId}/hype/live`);
+      const source = new EventSource(url);
 
       source.addEventListener('connected', () => subscriber.next({ type: 'connected' }));
       source.addEventListener('hype', (event) =>

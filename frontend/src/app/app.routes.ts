@@ -35,6 +35,12 @@ export const routes: Routes = [
         data: header('Stream', [{ label: 'Streams', link: '/app/streams' }]),
       },
       {
+        path: 'wall',
+        loadComponent: () => import('./pages/wall/wall').then((m) => m.Wall),
+        title: 'HYPECUT · Wall',
+        data: header('Wall'),
+      },
+      {
         path: 'clips',
         loadComponent: () => import('./pages/clips/clips').then((m) => m.Clips),
         title: 'HYPECUT · Clips',
@@ -58,6 +64,7 @@ export const routes: Routes = [
   { path: 'streams', redirectTo: 'app/streams' },
   { path: 'streams/:id', redirectTo: 'app/streams/:id' },
   { path: 'clips', redirectTo: 'app/clips' },
+  { path: 'wall', redirectTo: 'app/wall' },
   { path: 'settings', redirectTo: 'app/settings' },
   { path: 'design-system', redirectTo: 'app/design-system' },
   { path: '**', redirectTo: '' },

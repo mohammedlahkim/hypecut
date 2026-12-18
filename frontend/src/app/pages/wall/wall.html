@@ -1,0 +1,69 @@
+<!-- The multi-stream wall: every watched stream at a glance -->
+<div class="bar">
+  <p class="hud-label status">
+    <span class="dot" [class.on]="connected()" aria-hidden="true"></span>
+    {{ connected() ? 'Live feed' : 'Connecting' }} · {{ tiles().length }} {{ tiles().length === 1 ? 'stream' : 'streams' }}
+  </p>
+  @if (hottest(); as top) {
+    <p class="hud-label hottest">Hottest: <strong>{{ top.channel }}</strong> {{ top.score }}</p>
+  }
+</div>
+
+<p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+
+@if (loading()) {
+  <div class="grid">
+    @for (i of [1, 2, 3]; track i) {
+      <div class="tile skeleton" aria-hidden="true"></div>
+    }
+  </div>
+} @else if (tiles().length === 0) {
+  <hc-empty-state [icon]="icons.LayoutGrid" title="No stream is being watched"
+                  text="Open a live stream and click Watch the chat: it appears here, with every other one you watch.">
+    <a class="btn btn-secondary btn-sm" routerLink="/app/streams">Go to streams</a>
+  </hc-empty-state>
+} @else {
+  <ul class="grid">
+    @for (t of tiles(); track t.streamId) {
+      <li>
+        <a class="tile" [routerLink]="['/app/streams', t.streamId]" [attr.data-stream]="t.streamId"
+           [class.flash]="flashing(t)" [class.quiet]="quiet(t)" [style.--lvl]="color(t)"
+           [attr.aria-label]="t.channel + ', hype ' + (t.score ?? 'waiting') + ', ' + t.highlights + ' highlights'">
+          <div class="head">
+            <hc-platform-badge [platform]="t.platform" />
+            <span class="name">{{ t.channel }}</span>
+            @if (flashing(t)) {
+              <span class="alert hud-label">Highlight</span>
+            } @else if (quiet(t)) {
+              <span class="state hud-label">Quiet</span>
+            }
+          </div>
+
+          <div class="reading">
+            <span class="score">{{ t.score ?? '–' }}</span>
+            <span class="level">{{ label(t) }}</span>
+          </div>
+
+          <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+            <line class="threshold" x1="0" y1="20" x2="100" y2="20" />
+            @if (t.history.length > 1) {
+              <polyline [attr.points]="points(t)" />
+            } @else if (t.history.length === 1) {
+              <polyline [attr.points]="'0,' + (40 - t.history[0] * 0.4) + ' 100,' + (40 - t.history[0] * 0.4)" />
+            }
+          </svg>
+
+          <div class="foot hud-label">
+            <span><span class="count">{{ t.highlights }}</span> {{ t.highlights === 1 ? 'highlight' : 'highlights' }}</span>
+            @if (t.lastHighlightAt) {
+              <span>last {{ ago(t.lastHighlightAt) }}</span>
+            }
+          </div>
+
+          <i class="corner" aria-hidden="true"></i><i class="corner" aria-hidden="true"></i>
+          <i class="corner" aria-hidden="true"></i><i class="corner" aria-hidden="true"></i>
+        </a>
+      </li>
+    }
+  </ul>
+}

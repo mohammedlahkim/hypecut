@@ -33,7 +33,7 @@ describe('AppShell', () => {
 
     expect(page.querySelector('.wordmark')?.textContent).toBe('HYPECUT');
     const links = [...page.querySelectorAll('nav[aria-label="Main"] a')].map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Overview', 'Streams', 'Clips', 'Settings']);
+    expect(links).toEqual(['Overview', 'Streams', 'Wall', 'Clips', 'Settings']);
   });
 
   it('shows the backend as online when the health check succeeds', async () => {
