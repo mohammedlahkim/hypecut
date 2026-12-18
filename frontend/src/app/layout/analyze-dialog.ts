@@ -74,7 +74,7 @@ export class AnalyzeDialog {
         this.submitting.set(false);
         this.close();
         this.toast.success(`${stream.title ?? stream.externalId} added. Click “Watch the chat” to start.`);
-        this.router.navigate(['/streams', stream.id]);
+        this.router.navigate(['/app/streams', stream.id]);
       },
       error: (err: unknown) => {
         this.submitting.set(false);

@@ -22,9 +22,9 @@ export class Sidebar {
 
   protected readonly icons = Icons;
   protected readonly nav = [
-    { label: 'Overview', link: '/', icon: Icons.LayoutDashboard, exact: true },
-    { label: 'Streams', link: '/streams', icon: Icons.Radio, exact: false },
-    { label: 'Clips', link: '/clips', icon: Icons.Clapperboard, exact: false },
-    { label: 'Settings', link: '/settings', icon: Icons.Settings, exact: false },
+    { label: 'Overview', link: '/app', icon: Icons.LayoutDashboard, exact: true },
+    { label: 'Streams', link: '/app/streams', icon: Icons.Radio, exact: false },
+    { label: 'Clips', link: '/app/clips', icon: Icons.Clapperboard, exact: false },
+    { label: 'Settings', link: '/app/settings', icon: Icons.Settings, exact: false },
   ];
 }

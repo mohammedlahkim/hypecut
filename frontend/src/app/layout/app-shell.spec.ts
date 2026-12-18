@@ -3,14 +3,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 
-import { App } from './app';
+import { AppShell } from './app-shell';
 
-describe('App shell', () => {
+describe('AppShell', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [App],
+      imports: [AppShell],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
@@ -20,7 +20,7 @@ describe('App shell', () => {
 
   /** The health check starts on a timer (0 ms, then every 15 s): let it fire, answer it, render. */
   async function renderWithBackendResponse(respond: (req: ReturnType<HttpTestingController['expectOne']>) => void) {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(AppShell);
     fixture.detectChanges();
     await new Promise((resolve) => setTimeout(resolve));
     respond(http.expectOne('/actuator/health'));

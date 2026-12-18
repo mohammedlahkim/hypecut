@@ -1,5 +1,6 @@
 import {
   Activity,
+  ArrowLeft,
   ArrowRight,
   ChevronRight,
   CircleAlert,
@@ -45,6 +46,7 @@ import {
  */
 export const Icons = {
   Activity,
+  ArrowLeft,
   ArrowRight,
   ChevronRight,
   CircleAlert,

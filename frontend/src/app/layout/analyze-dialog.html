@@ -45,7 +45,7 @@
       @if (alreadyExists()) {
         <p class="alert">
           <lucide-icon [img]="icons.CircleAlert" [size]="16" />
-          <span>This stream is already in your list. <a routerLink="/streams" (click)="close()">Open Streams</a></span>
+          <span>This stream is already in your list. <a routerLink="/app/streams" (click)="close()">Open Streams</a></span>
         </p>
       }
       @if (error(); as message) {

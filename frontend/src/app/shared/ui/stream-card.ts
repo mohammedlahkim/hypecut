@@ -13,7 +13,7 @@ import { StreamThumb } from './stream-thumb';
   imports: [RouterLink, StreamThumb, HypeScore, PlatformBadge],
   template: `
     @let s = summary();
-    <a class="card-interactive" [routerLink]="['/streams', s.stream.id]">
+    <a class="card-interactive" [routerLink]="['/app/streams', s.stream.id]">
       <hc-stream-thumb [stream]="s.stream" [live]="s.watching">
         @if (s.watching) {
           <span class="live-pill"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>LIVE</span>

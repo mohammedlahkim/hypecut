@@ -34,7 +34,7 @@
     </form>
     @if (formError(); as message) {
       <p class="error"><lucide-icon [img]="icons.CircleAlert" [size]="16" /> {{ message }}
-        @if (message.includes('already')) { <a routerLink="/streams">Open Streams</a> }
+        @if (message.includes('already')) { <a routerLink="/app/streams">Open Streams</a> }
       </p>
     }
   </div>
@@ -88,7 +88,7 @@
     <section class="appear">
       <div class="section-head">
         <h3><lucide-icon [img]="icons.Radio" [size]="16" /> Recent streams</h3>
-        <a routerLink="/streams" class="see-all">View all <lucide-icon [img]="icons.ArrowRight" [size]="14" /></a>
+        <a routerLink="/app/streams" class="see-all">View all <lucide-icon [img]="icons.ArrowRight" [size]="14" /></a>
       </div>
 
       @if (!data) {
@@ -127,7 +127,7 @@
       <ul class="moment-list appear-stagger">
         @for (m of recentMoments(); track m.highlight.id) {
           <li class="moment" [attr.data-viral]="m.highlight.hypeScore >= 75 ? '' : null">
-            <a [routerLink]="['/streams', m.stream.id]" class="moment-main">
+            <a [routerLink]="['/app/streams', m.stream.id]" class="moment-main">
               <hc-hype-score [score]="m.highlight.hypeScore" />
               <div class="moment-text">
                 <strong>{{ m.stream.title ?? m.stream.externalId }}</strong>
@@ -144,7 +144,7 @@
                 <lucide-icon [img]="icons.Play" [size]="14" />
               </a>
             } @else {
-              <a class="btn btn-ghost btn-sm btn-icon" [routerLink]="['/streams', m.stream.id]"
+              <a class="btn btn-ghost btn-sm btn-icon" [routerLink]="['/app/streams', m.stream.id]"
                  data-tip="Open the stream" aria-label="Open the stream">
                 <lucide-icon [img]="icons.ChevronRight" [size]="16" />
               </a>

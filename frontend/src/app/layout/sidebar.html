@@ -1,4 +1,4 @@
-<a class="brand" routerLink="/" (click)="navigate.emit()" aria-label="HYPECUT home">
+<a class="brand" routerLink="/" (click)="navigate.emit()" aria-label="HYPECUT homepage">
   <span class="mark">
     <lucide-icon [img]="icons.Zap" [size]="16" [strokeWidth]="2.5" />
   </span>
@@ -32,6 +32,12 @@
       <span>{{ status === 'UP' ? 'Online · localhost:8080' : status ? 'Unreachable' : 'Checking…' }}</span>
     </div>
   </div>
+
+  <a class="btn-ghost btn-sm collapse site-link" routerLink="/" (click)="navigate.emit()"
+     [attr.data-tip]="collapsed() ? 'Back to site' : null">
+    <lucide-icon [img]="icons.ArrowLeft" [size]="16" />
+    <span class="label">Back to site</span>
+  </a>
 
   <button class="btn-ghost btn-sm collapse" (click)="toggleCollapse.emit()"
           [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'">

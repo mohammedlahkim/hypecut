@@ -194,7 +194,7 @@ export class StreamDashboard implements OnInit {
     this.api.delete(stream.id).subscribe({
       next: () => {
         this.toast.success(`${name} deleted.`);
-        this.router.navigate(['/streams']);
+        this.router.navigate(['/app/streams']);
       },
       error: (err: unknown) => this.error.set(errorMessage(err)),
     });

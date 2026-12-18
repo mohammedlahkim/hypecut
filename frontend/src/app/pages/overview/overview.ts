@@ -106,7 +106,7 @@ export class Overview {
     this.streamsApi.createFromUrl(url).subscribe({
       next: (stream) => {
         this.toast.success(`${stream.title ?? stream.externalId} added. Click “Watch the chat” to start.`);
-        this.router.navigate(['/streams', stream.id]);
+        this.router.navigate(['/app/streams', stream.id]);
       },
       error: (err: unknown) => {
         this.submitting.set(false);
