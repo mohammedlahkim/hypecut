@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { hypeLevel, HYPE_LEVEL_LABEL } from '../../core/hype/hype-level';
 import { hypeScore, isHighlightWindow, MAX_RATIO } from '../../core/hype/hype-score';
 import { HypeLine } from './hype-line';
-import { HeroScene } from './hero-scene';
 import { ParticleField } from '../../shared/fx/particle-field';
 import { clock, findHighlights, SAMPLE_STREAM } from './sample-stream';
 
@@ -17,7 +16,7 @@ const HELD_MEDIA = '(min-width: 900px) and (min-height: 760px)';
 /** Public homepage: what HYPECUT does, shown on a sample stream, ending in "Open the dashboard". Calls no API. */
 @Component({
   selector: 'hc-home',
-  imports: [RouterLink, HypeLine, HeroScene, ParticleField],
+  imports: [RouterLink, HypeLine, ParticleField],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

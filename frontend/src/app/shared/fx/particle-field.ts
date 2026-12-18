@@ -14,12 +14,13 @@ import { browserMotionEnv, particleBudget, shouldAnimate } from '../../core/fx/f
 import { Particle, flowAngle, spawnParticles, stepParticles } from '../../core/fx/particles';
 import { seeded } from '../../core/fx/random';
 
-const LINK_DISTANCE = 90;
-const FRAME_MS = 1000 / 60;
+const FRAME_MS = 1000 / 30; // calm: 30 fps is plenty for slow drifting light
+const PARALLAX = 0.035;
 
 /**
- * "Crowd Resonance" background (see docs/art/hype-field.md): every particle is one voice in the chat.
- * They drift on a slow flow, part around the pointer, and link to near neighbours with thin lines.
+ * Calm light field: a handful of large, soft spots of light in the three platforms' colours
+ * (Twitch purple, YouTube red, Kick green). They drift very slowly on a gentle flow and shift a little
+ * with the pointer (parallax, nearer spots move more). No lines, no glow, nothing pushed around.
  * Decorative only: hidden from screen readers, ignores clicks, stops in hidden tabs and under reduced motion.
  * The host fills its positioned parent; give it a class to place it.
  */
@@ -48,9 +49,10 @@ const FRAME_MS = 1000 / 60;
   `,
 })
 export class ParticleField {
-  /** Particles per 100x100 px. Homepage 1, dashboard backgrounds lower. */
-  readonly density = input(1);
-  readonly colors = input<string[]>(['#9b5cff', '#22e1ff', '#c6ff3d']);
+  /** Light spots per 100x100 px (a 1440x900 screen at 0.06 gets about 8). */
+  readonly density = input(0.06);
+  /** RGB triplets: Twitch purple, YouTube red, Kick green. */
+  readonly colors = input<string[]>(['145, 70, 255', '255, 0, 51', '83, 252, 24']);
   /** true = one still frame, false = animate, null = decide from the browser (reduced motion, hidden tab). */
   readonly still = input<boolean | null>(null);
   readonly seed = input(7);
@@ -71,6 +73,7 @@ export class ParticleField {
   private frame = 0;
   private last = 0;
   private time = 0;
+  private view = { x: 0, y: 0 };
 
   constructor() {
     const cleanups: (() => void)[] = [];
@@ -168,54 +171,36 @@ export class ParticleField {
     const k = dt / 16;
     for (const p of this.particles) {
       const a = flowAngle(p.x, p.y, this.time, this.seed());
-      p.vx += Math.cos(a) * 0.018 * k;
-      p.vy += Math.sin(a) * 0.018 * k;
+      p.vx += Math.cos(a) * 0.0035 * k;
+      p.vy += Math.sin(a) * 0.0035 * k;
     }
-    stepParticles(this.particles, this.pointer, dt, this.width, this.height);
+    // the pointer does not push: it only moves the view a little (see draw)
+    stepParticles(this.particles, null, dt, this.width, this.height);
+    if (this.pointer) {
+      this.view.x += ((this.pointer.x - this.width / 2) * PARALLAX - this.view.x) * 0.04 * k;
+      this.view.y += ((this.pointer.y - this.height / 2) * PARALLAX - this.view.y) * 0.04 * k;
+    }
   }
 
   private draw(): void {
     const ctx = this.ctx;
     if (!ctx) return;
-    const ps = this.particles;
     const colors = this.colors();
+    const base = Math.min(this.width, this.height);
     ctx.clearRect(0, 0, this.width, this.height);
-    ctx.globalCompositeOperation = 'lighter';
-
-    // links between neighbours close enough to "hear" each other
-    ctx.lineWidth = 1;
-    for (let i = 0; i < ps.length; i++) {
-      for (let j = i + 1; j < ps.length; j++) {
-        const dx = ps[i].x - ps[j].x;
-        const dy = ps[i].y - ps[j].y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < LINK_DISTANCE * LINK_DISTANCE) {
-          const a = (1 - Math.sqrt(d2) / LINK_DISTANCE) * 0.22;
-          ctx.strokeStyle = `rgba(155, 92, 255, ${a.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.moveTo(ps[i].x, ps[i].y);
-          ctx.lineTo(ps[j].x, ps[j].y);
-          ctx.stroke();
-        }
-      }
-    }
-
-    // the voices: a soft halo and a bright core; the closest few burn in the accent colours
-    for (let i = 0; i < ps.length; i++) {
-      const p = ps[i];
-      const color = colors[i % 11 === 0 ? 2 % colors.length : i % 3 === 0 ? 1 % colors.length : 0];
-      const r = 0.6 + p.life * 1.5;
-      ctx.globalAlpha = 0.12 * p.life;
-      ctx.fillStyle = color;
+    this.particles.forEach((p, i) => {
+      // life sets size and depth: bigger spots are "nearer" and move more with the pointer
+      const r = base * (0.16 + p.life * 0.2);
+      const x = p.x + this.view.x * (0.5 + p.life);
+      const y = p.y + this.view.y * (0.5 + p.life);
+      const rgb = colors[i % colors.length];
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${rgb}, ${(0.07 + p.life * 0.06).toFixed(3)})`);
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r * 4, 0, Math.PI * 2);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 0.35 + p.life * 0.55;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
+    });
   }
 }

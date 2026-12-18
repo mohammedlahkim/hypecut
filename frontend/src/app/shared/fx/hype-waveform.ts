@@ -202,11 +202,8 @@ export class HypeWaveform {
       }
       ctx.strokeStyle = `rgba(${tr.color}, ${tr.alpha.toFixed(3)})`;
       ctx.lineWidth = tr.width;
-      ctx.shadowColor = `rgba(${tr.color}, 0.9)`;
-      ctx.shadowBlur = 10;
       ctx.stroke();
     }
-    ctx.shadowBlur = 0;
 
     // energy pulses: a bright band that sweeps out from the centre on each new score
     this.rings = this.rings.filter((r) => this.time - r.born < RING_MS);

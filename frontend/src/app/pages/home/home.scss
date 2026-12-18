@@ -1,5 +1,5 @@
-/* Homepage. Sections breathe 144/112/88px, one content column of 1240px. The arena (particle field + glow)
-   sits fixed behind everything; content floats over it on glass. */
+/* Homepage. Sections breathe 144/112/88px, one content column of 1240px. A calm light field sits fixed behind
+   everything; no glow, no neon: solid colours, quiet surfaces, the streamer art carries the mood. */
 :host {
   --gut: 80px;
   --air: 144px;
@@ -46,7 +46,6 @@ main {
   position: fixed;
   inset: 0;
   z-index: 0;
-  opacity: 0.85;
 }
 
 section {
@@ -186,10 +185,7 @@ h3 {
   letter-spacing: -0.01em;
 
   span {
-    background: var(--hc-gradient-energy);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--hc-purple-bright);
   }
 
   &:hover {
@@ -200,6 +196,8 @@ h3 {
 
 /* ---------- opening: title / context + action / the line across ---------- */
 .hero {
+  position: relative;
+  overflow: hidden;
   padding-top: calc(var(--nav) + clamp(3rem, 7vw, 6.5rem));
   padding-bottom: clamp(3rem, 6vw, 5rem);
 }
@@ -208,15 +206,45 @@ h3 {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   grid-template-areas:
-    'copy scene'
+    'copy .'
     'work work';
   gap: clamp(1.25rem, 2vw, 2rem) clamp(1.5rem, 3vw, 3rem);
   align-items: center;
 
   @media (max-width: 899px) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'scene' 'copy' 'work';
+    grid-template-areas: 'copy' 'work';
   }
+}
+
+/* the streamer: right side, full height of the opening, fading into the page */
+.hero-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: min(100%, 980px);
+  width: auto;
+  max-width: 62%;
+  object-fit: cover;
+  object-position: top center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 35%), linear-gradient(0deg, transparent 0, #000 35%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 35%), linear-gradient(0deg, transparent 0, #000 35%);
+  mask-composite: intersect;
+
+  @media (max-width: 899px) {
+    max-width: none;
+    width: 100%;
+    height: auto;
+    max-height: 720px;
+    opacity: 0.4;
+  }
+}
+
+.hero-grid {
+  position: relative;
 }
 
 .hero-copy {
@@ -232,6 +260,11 @@ h3 {
   .lead {
     max-width: 46ch;
   }
+
+  @media (min-width: 900px) {
+    min-height: min(62vh, 560px);
+    justify-content: center;
+  }
 }
 
 .hero-tag {
@@ -246,64 +279,13 @@ h3 {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--hc-lime);
-  box-shadow: 0 0 10px var(--hc-lime);
-  animation: hc-beat 5s ease-out infinite;
+  background: var(--hc-success);
+  animation: hc-beat 5s ease-in-out infinite;
 }
 
-/* the one charged word: energy gradient with a soft bloom */
+/* the one coloured word */
 .charged {
-  background: var(--hc-gradient-energy);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 22px rgba(155, 92, 255, 0.55));
-}
-
-/* the play button sits in a frosted glass tile: the arena behind it is blurred,
-   a violet → cyan → lime glow blooms behind the tile, and its edge catches the same gradient */
-.hero-scene {
-  grid-area: scene;
-  width: min(100%, 480px);
-  justify-self: center;
-  isolation: isolate;
-  border-radius: 36px;
-  background: linear-gradient(145deg, rgba(185, 140, 255, 0.1), rgba(20, 16, 36, 0.35) 45%, rgba(34, 225, 255, 0.06));
-  backdrop-filter: blur(22px) saturate(150%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 40px 90px -50px rgba(116, 54, 255, 0.35);
-
-  /* the glow: a big blurred gradient behind the tile */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 8%;
-    z-index: -1;
-    border-radius: inherit;
-    background: conic-gradient(from 200deg, #7436ff, #22e1ff, #c6ff3d, #b98cff, #7436ff);
-    filter: blur(80px);
-    opacity: 0.18;
-    will-change: transform;
-    animation: hc-glow-turn 18s linear infinite;
-  }
-
-  /* the edge: a 1px gradient border drawn with a mask, so the corners stay round */
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(135deg, rgba(185, 140, 255, 0.45), rgba(34, 225, 255, 0.12) 40%, transparent 60%, rgba(198, 255, 61, 0.3));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    pointer-events: none;
-  }
-
-  @media (max-width: 899px) {
-    width: min(70vw, 340px);
-    margin-bottom: -1rem;
-  }
+  color: var(--hc-purple-bright);
 }
 
 .hero-action {
@@ -423,7 +405,6 @@ h3 {
 
       .time {
         color: var(--hc-lime);
-        text-shadow: 0 0 14px rgba(198, 255, 61, 0.6);
       }
     }
   }
@@ -576,7 +557,6 @@ input[type='range'] {
 
   &.peak {
     background: linear-gradient(180deg, var(--hc-lime), rgba(198, 255, 61, 0.35));
-    box-shadow: 0 0 24px -2px rgba(198, 255, 61, 0.55);
   }
 }
 
@@ -682,7 +662,6 @@ input[type='range'] {
   height: 12px;
   border-radius: 3px;
   background: var(--brand);
-  box-shadow: 0 0 12px var(--brand);
 }
 
 /* ---------- clips ---------- */
@@ -716,8 +695,7 @@ input[type='range'] {
     position: absolute;
     inset: -1px 1.5rem auto;
     height: 2px;
-    background: var(--hc-gradient-energy);
-    box-shadow: 0 0 14px rgba(155, 92, 255, 0.8);
+    background: var(--hc-purple-bright);
   }
 
   p {
@@ -730,10 +708,6 @@ input[type='range'] {
 .edge {
   .statement {
     max-width: 18ch;
-    background: linear-gradient(100deg, var(--hc-text) 30%, var(--hc-purple-bright) 70%, var(--hc-cyan));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
     font-size: clamp(2.25rem, 4.6vw, 4rem);
 
     @media (max-width: 359px) {
@@ -888,9 +862,6 @@ input[type='range'] {
   .hero-copy > :nth-child(3) { animation-delay: 140ms; }
   .hero-copy > :nth-child(4) { animation-delay: 210ms; }
 
-  .hero-scene {
-    animation: hc-materialize 1400ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -899,30 +870,10 @@ input[type='range'] {
   }
 }
 
-@keyframes hc-glow-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-scene::before {
-    animation: none;
-  }
-}
-
-@keyframes hc-materialize {
-  from {
-    opacity: 0;
-    transform: scale(0.86);
-    filter: blur(10px);
-  }
-}
 
 @keyframes hc-beat {
-  0% { box-shadow: 0 0 0 0 rgba(198, 255, 61, 0.7), 0 0 10px var(--hc-lime); }
-  40% { box-shadow: 0 0 0 10px rgba(198, 255, 61, 0), 0 0 10px var(--hc-lime); }
-  100% { box-shadow: 0 0 0 0 rgba(198, 255, 61, 0), 0 0 10px var(--hc-lime); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
 
 @keyframes hc-rise {

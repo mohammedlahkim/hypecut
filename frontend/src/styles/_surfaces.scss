@@ -33,14 +33,14 @@
   }
 }
 
-/* Top edge light, for hero / featured surfaces: an energy line */
+/* Top edge line, for featured surfaces */
 .card-featured::before {
   content: '';
   position: absolute;
   inset: 0 12% auto;
   height: 1px;
-  background: var(--hc-gradient-energy);
-  box-shadow: 0 0 12px rgba(155, 92, 255, 0.7);
+  background: var(--hc-purple-bright);
+  opacity: 0.7;
 }
 
 /* HUD frame: four corner brackets drawn with gradients, no extra markup */

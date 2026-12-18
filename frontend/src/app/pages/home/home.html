@@ -1,7 +1,7 @@
 <a class="skip-link" href="#top">Skip to content</a>
 
-<!-- The arena: one particle field behind the whole page, reacting to the pointer, hue moving with scroll -->
-<hc-particle-field class="arena scroll-hue" [still]="still ? true : null" [trackScroll]="true" [seed]="20261218" />
+<!-- Calm light behind the whole page: a few soft spots in the platforms' colours, drifting slowly -->
+<hc-particle-field class="arena" [still]="still ? true : null" [seed]="20261218" />
 
 <header class="nav">
   <div class="wrap">
@@ -18,6 +18,10 @@
 <main id="top" tabindex="-1">
   <!-- Opening: the offer, and the sample stream drawn in one stroke -->
   <section class="hero">
+    <!-- the face of HYPECUT: the streamer, fading into the page on the left and at the bottom -->
+    <img class="hero-art" src="art/streamer-twitch-1200.webp"
+         srcset="art/streamer-twitch-480.webp 480w, art/streamer-twitch-900.webp 900w, art/streamer-twitch-1200.webp 1212w"
+         sizes="(max-width: 899px) 100vw, 55vw" alt="" fetchpriority="high" decoding="async" />
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="hud-label hero-tag"><span class="live-dot" aria-hidden="true"></span>Live chat, scored every 5 seconds</p>
@@ -31,7 +35,6 @@
           <a class="btn btn-secondary btn-lg" href="#how">See how it works</a>
         </div>
       </div>
-      <hc-hero-scene class="hero-scene" [still]="still ? true : null" />
       <figure class="hero-work hud">
         <div class="readout hud-label" aria-hidden="true">
           <span>signal · sample stream</span><span>peak 97 · 2:41:05</span>
@@ -229,7 +232,7 @@
 
   <!-- Close -->
   <section class="close">
-    <img class="close-art" src="art/streamer-twitch-900.webp" alt="" loading="lazy" decoding="async" />
+    <img class="close-art" src="art/streamer-kick-900.webp" alt="" loading="lazy" decoding="async" />
     <div class="wrap close-grid">
       <h2>See what your chat already knows.</h2>
       <div class="close-action">

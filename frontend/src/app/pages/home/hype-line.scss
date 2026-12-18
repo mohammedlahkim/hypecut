@@ -24,13 +24,12 @@ svg {
   vector-effect: non-scaling-stroke;
 }
 
-/* stroke comes from the energy gradient (attribute); the glow is a soft drop shadow */
+/* stroke comes from the gradient (attribute): calm violet low, brighter at the peaks */
 .line {
   fill: none;
   stroke-width: 2;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 4px rgba(155, 92, 255, 0.85)) drop-shadow(0 0 12px rgba(116, 54, 255, 0.45));
 }
 
 .line.ahead {
@@ -70,8 +69,7 @@ svg[data-state='draw'] {
   top: -8px;
   bottom: -8px;
   width: 2px;
-  background: linear-gradient(180deg, transparent, var(--hc-cyan) 15%, var(--hc-cyan) 85%, transparent);
-  box-shadow: 0 0 12px var(--hc-cyan);
+  background: var(--hc-text-2);
   transform: translateX(-1px);
 }
 
@@ -88,25 +86,11 @@ svg[data-state='draw'] {
   &.lit {
     background: var(--hc-lime);
     border-color: var(--hc-bg);
-    box-shadow: 0 0 0 2px rgba(198, 255, 61, 0.35), 0 0 16px rgba(198, 255, 61, 0.75);
+    box-shadow: 0 0 0 3px rgba(198, 255, 61, 0.18);
 
-    /* an energy pulse that rings out from each highlight */
-    &::after {
-      content: '';
-      position: absolute;
-      inset: -2px;
-      border-radius: 50%;
-      border: 2px solid var(--hc-lime);
-      animation: hc-ring 2.6s ease-out infinite;
-      animation-delay: calc(var(--i, 0) * 0.45s);
-    }
   }
 }
 
-@keyframes hc-ring {
-  0% { transform: scale(1); opacity: 0.8; }
-  70%, 100% { transform: scale(3.2); opacity: 0; }
-}
 
 svg[data-state='draw'] ~ .dot {
   opacity: 0;
@@ -135,8 +119,4 @@ svg[data-state='draw'] ~ .dot {
     opacity: 1;
   }
 
-  .dot.lit::after {
-    animation: none;
-    display: none;
-  }
 }

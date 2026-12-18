@@ -1,4 +1,4 @@
-/* Sidebar: a quiet column of words. The current page is marked by ink and a 2px glowing energy bar, never a filled pill. */
+/* Sidebar: a quiet column of words. The current page is marked by ink and a 2px violet bar, never a filled pill. */
 :host {
   display: flex;
   flex-direction: column;
@@ -24,10 +24,7 @@
 
   span span {
     /* energy gradient on the light end of the palette: 6:1 or more on the sidebar */
-    background: linear-gradient(90deg, var(--hc-purple-bright), var(--hc-cyan) 60%, var(--hc-lime));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--hc-purple-bright);
   }
 
   &:hover {
@@ -66,7 +63,7 @@ nav {
       transition: color var(--hc-base) var(--hc-ease);
     }
 
-    /* current page: a 2px energy bar on the column's edge, glowing */
+    /* current page: a 2px violet bar on the column's edge */
     &::before {
       content: '';
       position: absolute;
@@ -74,8 +71,7 @@ nav {
       top: 9px;
       bottom: 9px;
       width: 2px;
-      background: linear-gradient(180deg, var(--hc-purple-bright), var(--hc-cyan));
-      box-shadow: 0 0 10px rgba(155, 92, 255, 0.9);
+      background: var(--hc-purple-bright);
       transform: scaleY(0);
       transition: transform var(--hc-base) var(--hc-ease);
     }

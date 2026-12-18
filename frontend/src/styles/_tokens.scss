@@ -49,12 +49,12 @@
   --hc-radius: 10px;
   --hc-radius-lg: 16px;
 
-  /* Depth and glow */
+  /* Depth (no glow: legacy glow names now resolve to plain outlines) */
   --hc-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.9);
-  --hc-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 26px 60px -28px rgba(116, 54, 255, 0.55);
-  --hc-glow-purple: 0 0 0 1px rgba(185, 140, 255, 0.45), 0 0 24px -4px rgba(116, 54, 255, 0.65);
-  --hc-glow-cyan: 0 0 0 1px rgba(34, 225, 255, 0.4), 0 0 22px -6px rgba(34, 225, 255, 0.6);
-  --hc-glow-pink: 0 0 0 1px rgba(198, 255, 61, 0.45), 0 0 22px -6px rgba(198, 255, 61, 0.6);
+  --hc-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 50px -28px rgba(0, 0, 0, 0.9);
+  --hc-glow-purple: 0 0 0 1px rgba(185, 140, 255, 0.4);
+  --hc-glow-cyan: 0 0 0 1px rgba(34, 225, 255, 0.35);
+  --hc-glow-pink: 0 0 0 1px rgba(198, 255, 61, 0.35);
   --hc-glow-lime: var(--hc-glow-pink);
 
   /* Fills */

@@ -1,9 +1,9 @@
-/* Buttons. A plain <button> is primary (the violet energy fill); add .btn-secondary, .btn-ghost, .btn-danger, .btn-sm, .btn-icon. */
+/* Buttons. A plain <button> is primary (solid violet); add .btn-secondary, .btn-ghost, .btn-danger, .btn-sm, .btn-icon. */
 button,
 .btn {
-  --btn-bg: var(--hc-gradient-brand);
+  --btn-bg: var(--hc-purple);
   --btn-color: var(--hc-on-accent);
-  --btn-border: rgba(185, 140, 255, 0.55);
+  --btn-border: var(--hc-purple);
   --btn-glow: 0 0 0 0 transparent;
 
   position: relative;
@@ -34,30 +34,13 @@ button,
     color var(--hc-base) var(--hc-ease),
     opacity var(--hc-base) var(--hc-ease);
 
-  /* a thin sheen that sweeps across the fill on hover. It moves its own background instead of sliding
-     out of the button, so the button needs no overflow clipping and the after-pseudo stays free for the [data-tip] tooltips. */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.22) 50%, transparent 60%) no-repeat;
-    background-size: 250% 100%;
-    background-position: 130% 0;
-    pointer-events: none;
-  }
-
   &:hover:not(:disabled) {
-    --btn-glow: 0 0 0 1px rgba(185, 140, 255, 0.5), 0 8px 28px -8px rgba(116, 54, 255, 0.8);
+    --btn-bg: #8250ff;
+    --btn-border: #8250ff;
     color: var(--btn-color);
     text-decoration: none;
     transform: translateY(-1px);
 
-    &::before {
-      background-position: -30% 0;
-      transition: background-position 650ms var(--hc-ease);
-    }
   }
 
   &:active:not(:disabled) {
@@ -84,14 +67,12 @@ button.ghost {
   }
 }
 
-/* Only the primary gets the sheen and the violet glow */
+/* Quiet buttons do not lift */
 .btn-secondary,
 .btn-ghost,
 .btn-cyan,
 .btn-danger,
 button.ghost {
-  &::before { display: none; }
-
   &:hover:not(:disabled) {
     --btn-glow: 0 0 0 0 transparent;
     transform: none;
@@ -105,7 +86,6 @@ button.ghost {
 .btn-secondary:hover:not(:disabled),
 .btn-cyan:hover:not(:disabled) {
   --btn-border: rgba(185, 140, 255, 0.55);
-  --btn-glow: 0 0 18px -8px rgba(155, 92, 255, 0.9);
 }
 
 /* Text-only button, for icons and toolbars */
