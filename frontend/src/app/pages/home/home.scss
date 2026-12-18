@@ -1,5 +1,5 @@
-/* Homepage. Rhythm from the taste skill: sections breathe 144/112/88px, one content column of 1240px,
-   one heading size per role, one ember fill per view. */
+/* Homepage. Sections breathe 144/112/88px, one content column of 1240px. The arena (particle field + glow)
+   sits fixed behind everything; content floats over it on glass. */
 :host {
   --gut: 80px;
   --air: 144px;
@@ -11,8 +11,8 @@
   display: block;
   font-size: 17px;
   line-height: 1.55;
+  position: relative;
   color: var(--hc-text);
-  background: var(--hc-bg);
 
   @media (max-width: 1023px) {
     --gut: 48px;
@@ -36,7 +36,17 @@
 }
 
 main {
+  position: relative;
+  z-index: 1;
   outline: none;
+}
+
+/* ---------- the arena: particles behind the whole page ---------- */
+.arena {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.85;
 }
 
 section {
@@ -47,13 +57,15 @@ section {
 h1,
 h2,
 h3 {
-  font-weight: 560;
-  letter-spacing: normal;
+  font-family: var(--hc-font-display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 h1 {
-  font-size: clamp(2.5rem, 5.8vw, 5.25rem);
-  line-height: 1.04;
+  font-size: clamp(2.5rem, 5.6vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 
   @media (max-width: 359px) {
     font-size: 2.125rem;
@@ -121,7 +133,10 @@ h3 {
   inset: 0 0 auto;
   z-index: 10;
   height: var(--nav);
-  background: var(--hc-bg);
+  /* glass bar: the arena shows through, blurred, text stays on a near-solid ground */
+  background: rgba(7, 5, 13, 0.78);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--hc-border);
 
   .wrap {
     display: flex;
@@ -167,8 +182,14 @@ h3 {
   color: var(--hc-text);
   letter-spacing: 0.01em;
 
+  font-family: var(--hc-font-display);
+  letter-spacing: -0.01em;
+
   span {
-    color: var(--hc-purple);
+    background: var(--hc-gradient-energy);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   &:hover {
@@ -185,46 +206,89 @@ h3 {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   grid-template-areas:
-    'title title'
-    'lead action'
+    'copy scene'
     'work work';
-  gap: clamp(1.25rem, 2vw, 2rem) clamp(2rem, 4vw, 4rem);
-  align-items: end;
+  gap: clamp(1.25rem, 2vw, 2rem) clamp(1.5rem, 3vw, 3rem);
+  align-items: center;
+
+  @media (max-width: 899px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'scene' 'copy' 'work';
+  }
+}
+
+.hero-copy {
+  grid-area: copy;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 2vw, 1.75rem);
 
   h1 {
-    grid-area: title;
-    max-width: 16ch;
+    max-width: 14ch;
   }
 
   .lead {
-    grid-area: lead;
     max-width: 46ch;
   }
+}
 
-  @media (max-width: 760px) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'title' 'lead' 'action' 'work';
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--hc-text-2);
+}
+
+/* a live dot that pulses on the chat's 5-second beat */
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hc-lime);
+  box-shadow: 0 0 10px var(--hc-lime);
+  animation: hc-beat 5s ease-out infinite;
+}
+
+/* the one charged word: energy gradient with a soft bloom */
+.charged {
+  background: var(--hc-gradient-energy);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(155, 92, 255, 0.55));
+}
+
+.hero-scene {
+  grid-area: scene;
+  width: min(100%, 520px);
+  justify-self: center;
+
+  @media (max-width: 899px) {
+    width: min(70vw, 340px);
+    margin-bottom: -1rem;
   }
 }
 
 .hero-action {
-  grid-area: action;
-  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 
-  @media (max-width: 760px) {
-    justify-self: stretch;
-
+  @media (max-width: 639px) {
     .btn {
-      width: 100%;
+      flex: 1 1 100%;
     }
   }
 }
 
 .hero-work {
   grid-area: work;
-  margin: clamp(2rem, 5vw, 4rem) 0 0;
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  padding: clamp(1rem, 2vw, 1.5rem) clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2vw, 1.25rem);
+  border-radius: var(--hc-radius-lg);
+  border: 1px solid var(--hc-border);
 
   figcaption {
     margin-top: 1rem;
@@ -233,10 +297,17 @@ h3 {
   }
 }
 
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
 /* ---------- the turn: a held stage the playhead crosses ---------- */
 .track {
   padding: 0;
-  border-top: 1px solid var(--hc-border);
 }
 
 .track-stage {
@@ -286,6 +357,9 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border-radius: var(--hc-radius-lg);
+  border: 1px solid var(--hc-border);
 }
 
 .moments {
@@ -313,7 +387,8 @@ h3 {
       color: var(--hc-text);
 
       .time {
-        color: var(--hc-purple-bright);
+        color: var(--hc-lime);
+        text-shadow: 0 0 14px rgba(198, 255, 61, 0.6);
       }
     }
   }
@@ -353,7 +428,7 @@ h3 {
 }
 
 .try {
-  background: var(--hc-bg-2);
+  background: linear-gradient(180deg, transparent, rgba(11, 8, 20, 0.7) 20%, rgba(11, 8, 20, 0.7) 80%, transparent);
 }
 
 .try-tool {
@@ -362,7 +437,6 @@ h3 {
   gap: 1.5rem;
   padding: clamp(1.5rem, 3vw, 2.25rem);
   border-radius: var(--hc-radius-lg);
-  background: var(--hc-card);
   border: 1px solid var(--hc-border);
 }
 
@@ -462,11 +536,12 @@ input[type='range'] {
   background: var(--hc-elevated);
 
   &.above {
-    background: rgba(155, 92, 255, 0.35);
+    background: linear-gradient(180deg, rgba(185, 140, 255, 0.7), rgba(116, 54, 255, 0.25));
   }
 
   &.peak {
-    background: var(--hc-purple);
+    background: linear-gradient(180deg, var(--hc-lime), rgba(198, 255, 61, 0.35));
+    box-shadow: 0 0 24px -2px rgba(198, 255, 61, 0.55);
   }
 }
 
@@ -529,11 +604,12 @@ input[type='range'] {
   height: 12px;
   border-radius: 3px;
   background: var(--brand);
+  box-shadow: 0 0 12px var(--brand);
 }
 
 /* ---------- clips ---------- */
 .clips {
-  background: var(--hc-bg-2);
+  background: linear-gradient(180deg, transparent, rgba(11, 8, 20, 0.7) 20%, rgba(11, 8, 20, 0.7) 80%, transparent);
 }
 
 .clip-ways {
@@ -551,8 +627,20 @@ input[type='range'] {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding-top: 1.5rem;
-  border-top: 2px solid var(--hc-text);
+  position: relative;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-radius: var(--hc-radius-lg);
+  border: 1px solid var(--hc-border);
+  background: rgba(20, 16, 36, 0.7);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1px 1.5rem auto;
+    height: 2px;
+    background: var(--hc-gradient-energy);
+    box-shadow: 0 0 14px rgba(155, 92, 255, 0.8);
+  }
 
   p {
     color: var(--hc-text-2);
@@ -564,6 +652,10 @@ input[type='range'] {
 .edge {
   .statement {
     max-width: 18ch;
+    background: linear-gradient(100deg, var(--hc-text) 30%, var(--hc-purple-bright) 70%, var(--hc-cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
     font-size: clamp(2.25rem, 4.6vw, 4rem);
 
     @media (max-width: 359px) {
@@ -615,7 +707,7 @@ input[type='range'] {
 
 /* ---------- close ---------- */
 .close {
-  border-top: 1px solid var(--hc-border);
+  background: radial-gradient(60% 80% at 80% 100%, rgba(116, 54, 255, 0.22), transparent 70%);
 }
 
 .close-grid {
@@ -648,6 +740,9 @@ input[type='range'] {
 
 /* ---------- footer ---------- */
 .footer {
+  position: relative;
+  z-index: 1;
+  background: rgba(7, 5, 13, 0.85);
   padding: 3rem 0 4rem;
   border-top: 1px solid var(--hc-border);
 
@@ -679,19 +774,37 @@ input[type='range'] {
 
 /* ---------- arrival: the hero settles, two later sections rise once ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-grid > h1,
-  .hero-grid > .lead,
-  .hero-grid > .hero-action {
+  .hero-copy > * {
     animation: hc-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .hero-grid > .lead {
-    animation-delay: 80ms;
-  }
+  .hero-copy > :nth-child(2) { animation-delay: 70ms; }
+  .hero-copy > :nth-child(3) { animation-delay: 140ms; }
+  .hero-copy > :nth-child(4) { animation-delay: 210ms; }
 
-  .hero-grid > .hero-action {
-    animation-delay: 160ms;
+  .hero-scene {
+    animation: hc-materialize 1400ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}
+
+@keyframes hc-materialize {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+    filter: blur(10px);
+  }
+}
+
+@keyframes hc-beat {
+  0% { box-shadow: 0 0 0 0 rgba(198, 255, 61, 0.7), 0 0 10px var(--hc-lime); }
+  40% { box-shadow: 0 0 0 10px rgba(198, 255, 61, 0), 0 0 10px var(--hc-lime); }
+  100% { box-shadow: 0 0 0 0 rgba(198, 255, 61, 0), 0 0 10px var(--hc-lime); }
 }
 
 @keyframes hc-rise {

@@ -1,5 +1,8 @@
 <a class="skip-link" href="#top">Skip to content</a>
 
+<!-- The arena: one particle field behind the whole page, reacting to the pointer, hue moving with scroll -->
+<hc-particle-field class="arena scroll-hue" [still]="still ? true : null" [trackScroll]="true" [seed]="20261218" />
+
 <header class="nav">
   <div class="wrap">
     <a class="brand" routerLink="/" rel="home" aria-label="HYPECUT homepage">HYPE<span>CUT</span></a>
@@ -16,15 +19,23 @@
   <!-- Opening: the offer, and the sample stream drawn in one stroke -->
   <section class="hero">
     <div class="wrap hero-grid">
-      <h1>Your chat knows when it's a clip.</h1>
-      <p class="lead">
-        HYPECUT reads the live chat of your Twitch, Kick and YouTube streams, scores the hype every 5 seconds and turns
-        the moments where it explodes into clips.
-      </p>
-      <div class="hero-action">
-        <a class="btn btn-primary btn-lg" routerLink="/app">Open the dashboard</a>
+      <div class="hero-copy">
+        <p class="hud-label hero-tag"><span class="live-dot" aria-hidden="true"></span>Live chat, scored every 5 seconds</p>
+        <h1>Your chat knows when it's a <span class="charged">clip</span>.</h1>
+        <p class="lead">
+          HYPECUT reads the live chat of your Twitch, Kick and YouTube streams, scores the hype every 5 seconds and turns
+          the moments where it explodes into clips.
+        </p>
+        <div class="hero-action">
+          <a class="btn btn-primary btn-lg" routerLink="/app">Open the dashboard</a>
+          <a class="btn btn-secondary btn-lg" href="#how">See how it works</a>
+        </div>
       </div>
-      <figure class="hero-work">
+      <hc-hero-scene class="hero-scene" [still]="still ? true : null" />
+      <figure class="hero-work hud">
+        <div class="readout hud-label" aria-hidden="true">
+          <span>signal · sample stream</span><span>peak 97 · 2:41:05</span>
+        </div>
         <hc-hype-line [still]="still" />
         <figcaption>Sample stream · 3 hours · {{ highlights.length }} highlights</figcaption>
       </figure>
@@ -36,7 +47,7 @@
     <div class="track-stage">
       <div class="wrap">
         <h2>Three hours. {{ highlights.length }} moments to post.</h2>
-        <div class="track-work">
+        <div class="track-work hud hud-cyan">
           <hc-hype-line [still]="true" [playhead]="progress()" />
           <p class="subtle small">Sample stream. The dots are the windows HYPECUT saves as highlights.</p>
         </div>
@@ -67,7 +78,7 @@
         </p>
       </div>
 
-      <div class="try-tool panel">
+      <div class="try-tool panel hud hud-lime">
         <p class="usual small">
           Usual for this channel: <strong>{{ usual.messages }} messages</strong> from
           <strong>{{ usual.chatters }} chatters</strong> every 5 seconds.
@@ -134,15 +145,15 @@
         <p class="lead">Each platform hands over its chat differently. The score and the clips work the same on all three.</p>
       </div>
       <dl class="records">
-        <div class="record">
+        <div class="record fx-lift">
           <dt><span class="mark" style="--brand: var(--hc-twitch)"></span>Twitch</dt>
           <dd>Joins the chat as an anonymous viewer and keeps the connection open. Nothing to set up.</dd>
         </div>
-        <div class="record">
+        <div class="record fx-lift">
           <dt><span class="mark" style="--brand: var(--hc-kick)"></span>Kick</dt>
           <dd>Kick sends every message to HYPECUT through its official webhooks, each one signature-checked. Needs a Kick app and a public address.</dd>
         </div>
-        <div class="record">
+        <div class="record fx-lift">
           <dt><span class="mark" style="--brand: var(--hc-youtube)"></span>YouTube</dt>
           <dd>Asks YouTube for new messages at the pace YouTube sets. Needs a YouTube Data API key.</dd>
         </div>
@@ -157,14 +168,14 @@
         <h2>Two ways to get the clip</h2>
       </div>
       <div class="clip-ways">
-        <div class="clip-way">
+        <div class="clip-way fx-lift">
           <h3>From your recording</h3>
           <p>
             Link your OBS recording to a stream. Each highlight cuts in one click, from 25 seconds before the moment to 5
             seconds after, with FFmpeg on your own computer.
           </p>
         </div>
-        <div class="clip-way">
+        <div class="clip-way fx-lift">
           <h3>As a Twitch clip, while you're live</h3>
           <p>
             Connect your Twitch account and turn on auto-clips. Every highlight on a live Twitch channel creates a real

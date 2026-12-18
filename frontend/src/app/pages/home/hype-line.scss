@@ -13,7 +13,7 @@ svg {
 }
 
 .area {
-  fill: rgba(155, 92, 255, 0.07);
+  fill: rgba(155, 92, 255, 0.08);
   stroke: none;
 }
 
@@ -24,21 +24,23 @@ svg {
   vector-effect: non-scaling-stroke;
 }
 
+/* stroke comes from the energy gradient (attribute); the glow is a soft drop shadow */
 .line {
   fill: none;
-  stroke: var(--hc-purple);
   stroke-width: 2;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px rgba(155, 92, 255, 0.85)) drop-shadow(0 0 12px rgba(116, 54, 255, 0.45));
 }
 
 .line.ahead {
   stroke: var(--hc-text-3);
-  opacity: 0.45;
+  opacity: 0.4;
+  filter: none;
 }
 
 .area.played {
-  fill: rgba(155, 92, 255, 0.16);
+  fill: rgba(155, 92, 255, 0.18);
 }
 
 /* One stroke, drawn left to right on arrival. */
@@ -67,9 +69,10 @@ svg[data-state='draw'] {
   position: absolute;
   top: -8px;
   bottom: -8px;
-  width: 1px;
-  background: var(--hc-text);
-  transform: translateX(-0.5px);
+  width: 2px;
+  background: linear-gradient(180deg, transparent, var(--hc-cyan) 15%, var(--hc-cyan) 85%, transparent);
+  box-shadow: 0 0 12px var(--hc-cyan);
+  transform: translateX(-1px);
 }
 
 .dot {
@@ -83,9 +86,26 @@ svg[data-state='draw'] {
   transition: background-color 300ms ease, border-color 300ms ease, transform 300ms ease;
 
   &.lit {
-    background: var(--hc-purple);
-    border-color: var(--hc-text);
+    background: var(--hc-lime);
+    border-color: var(--hc-bg);
+    box-shadow: 0 0 0 2px rgba(198, 255, 61, 0.35), 0 0 16px rgba(198, 255, 61, 0.75);
+
+    /* an energy pulse that rings out from each highlight */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      border: 2px solid var(--hc-lime);
+      animation: hc-ring 2.6s ease-out infinite;
+      animation-delay: calc(var(--i, 0) * 0.45s);
+    }
   }
+}
+
+@keyframes hc-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  70%, 100% { transform: scale(3.2); opacity: 0; }
 }
 
 svg[data-state='draw'] ~ .dot {
@@ -113,5 +133,10 @@ svg[data-state='draw'] ~ .dot {
     animation: none;
     stroke-dashoffset: 0;
     opacity: 1;
+  }
+
+  .dot.lit::after {
+    animation: none;
+    display: none;
   }
 }
