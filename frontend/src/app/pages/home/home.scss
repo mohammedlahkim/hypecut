@@ -260,10 +260,45 @@ h3 {
   filter: drop-shadow(0 0 22px rgba(155, 92, 255, 0.55));
 }
 
+/* the play button sits in a frosted glass tile: the arena behind it is blurred,
+   a violet → cyan → lime glow blooms behind the tile, and its edge catches the same gradient */
 .hero-scene {
   grid-area: scene;
-  width: min(100%, 520px);
+  width: min(100%, 480px);
   justify-self: center;
+  isolation: isolate;
+  border-radius: 36px;
+  background: linear-gradient(145deg, rgba(185, 140, 255, 0.1), rgba(20, 16, 36, 0.35) 45%, rgba(34, 225, 255, 0.06));
+  backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 40px 90px -40px rgba(116, 54, 255, 0.7);
+
+  /* the glow: a big blurred gradient behind the tile */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 8%;
+    z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(from 200deg, #7436ff, #22e1ff, #c6ff3d, #b98cff, #7436ff);
+    filter: blur(70px);
+    opacity: 0.5;
+    will-change: transform;
+    animation: hc-glow-turn 18s linear infinite;
+  }
+
+  /* the edge: a 1px gradient border drawn with a mask, so the corners stay round */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(185, 140, 255, 0.8), rgba(34, 225, 255, 0.25) 40%, transparent 60%, rgba(198, 255, 61, 0.6));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
 
   @media (max-width: 899px) {
     width: min(70vw, 340px);
@@ -789,6 +824,18 @@ input[type='range'] {
 
 @media (prefers-reduced-motion: reduce) {
   .live-dot {
+    animation: none;
+  }
+}
+
+@keyframes hc-glow-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scene::before {
     animation: none;
   }
 }

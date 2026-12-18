@@ -13,41 +13,20 @@ import {
 import { browserMotionEnv, shouldAnimate } from '../../core/fx/frame-gate';
 import { seeded } from '../../core/fx/random';
 
-type Vec3 = [number, number, number];
 type Mode = 'still' | 'loading' | '3d';
 
-/** The 12 corners of an icosahedron and its 30 edges (pairs of corners at the shortest distance). */
-function icosahedron(): { points: Vec3[]; edges: [number, number][] } {
-  const t = (1 + Math.sqrt(5)) / 2;
-  const points: Vec3[] = [
-    [-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0],
-    [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t],
-    [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1],
-  ];
-  const edges: [number, number][] = [];
-  for (let i = 0; i < points.length; i++) {
-    for (let j = i + 1; j < points.length; j++) {
-      const d = Math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1], points[i][2] - points[j][2]);
-      if (Math.abs(d - 2) < 1e-6) edges.push([i, j]);
-    }
-  }
-  return { points, edges };
-}
-
-/** Rotates around Y then X and projects to a 400x400 box: used for the still drawing. */
-function project([x, y, z]: Vec3, ry: number, rx: number): { x: number; y: number; z: number } {
-  const x1 = x * Math.cos(ry) + z * Math.sin(ry);
-  const z1 = -x * Math.sin(ry) + z * Math.cos(ry);
-  const y1 = y * Math.cos(rx) - z1 * Math.sin(rx);
-  const z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
-  const s = 300 / (6 - z2);
-  return { x: 200 + x1 * s * 1.25, y: 200 + y1 * s * 1.25, z: z2 };
-}
+/** Play triangle pointing right, centred on its visual middle (shifted right a little, like a real play icon). */
+const PLAY: [number, number][] = [
+  [-0.62, 0.78],
+  [-0.62, -0.78],
+  [0.86, 0],
+];
 
 /**
- * The homepage's opening object: a slowly turning wireframe icosahedron (the crowd's shape) inside a shell
- * of glowing particles. It tilts toward the pointer and turns faster as you scroll. Three.js is loaded only
- * here, lazily, and only when motion is allowed; otherwise a still SVG drawing of the same shape is shown.
+ * The homepage's opening object: a play button made of light. A glowing ring with a solid-edged play triangle
+ * inside, floating in a cloud of particles (the chat). It sways toward the pointer and swings wider as you scroll,
+ * but never turns far enough to stop reading as "play". Three.js is loaded only here, lazily, and only when
+ * motion is allowed; otherwise a still SVG drawing of the same play button is shown.
  */
 @Component({
   selector: 'hc-hero-scene',
@@ -60,13 +39,18 @@ function project([x, y, z]: Vec3, ry: number, rx: number): { x: number; y: numbe
           <stop offset="0" stop-color="#9b5cff" stop-opacity="0.35" />
           <stop offset="1" stop-color="#9b5cff" stop-opacity="0" />
         </radialGradient>
+        <linearGradient id="hs-play" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#b98cff" />
+          <stop offset="0.6" stop-color="#22e1ff" />
+          <stop offset="1" stop-color="#c6ff3d" />
+        </linearGradient>
       </defs>
       <circle cx="200" cy="200" r="190" fill="url(#hs-core)" />
-      @for (e of drawing.edges; track $index) {
-        <line [attr.x1]="e.x1" [attr.y1]="e.y1" [attr.x2]="e.x2" [attr.y2]="e.y2" [attr.stroke-opacity]="e.o" />
-      }
+      <circle class="ring" cx="200" cy="200" r="118" />
+      <circle class="ring thin" cx="200" cy="200" r="134" stroke-dasharray="3 9" />
+      <polygon class="play" [attr.points]="drawing.play" />
       @for (d of drawing.dust; track $index) {
-        <circle class="dust" [attr.cx]="d.x" [attr.cy]="d.y" [attr.r]="d.r" [attr.fill]="d.c" />
+        <circle [attr.cx]="d.x" [attr.cy]="d.y" [attr.r]="d.r" [attr.fill]="d.c" />
       }
     </svg>
     <div class="stage" #stage></div>
@@ -87,9 +71,23 @@ function project([x, y, z]: Vec3, ry: number, rx: number): { x: number; y: numbe
     }
     .fallback {
       transition: opacity 600ms var(--hc-ease);
-      line {
+      .ring {
+        fill: none;
         stroke: #b98cff;
-        stroke-width: 1.2;
+        stroke-width: 2;
+        filter: drop-shadow(0 0 6px rgba(155, 92, 255, 0.9));
+      }
+      .ring.thin {
+        stroke: #22e1ff;
+        stroke-width: 1;
+        stroke-opacity: 0.7;
+      }
+      .play {
+        fill: rgba(155, 92, 255, 0.22);
+        stroke: url(#hs-play);
+        stroke-width: 2.5;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 0 10px rgba(34, 225, 255, 0.6));
       }
     }
     :host(.ready) .fallback {
@@ -117,26 +115,15 @@ export class HeroScene {
       const animate = still === null ? !browserMotionEnv().reducedMotion : !still;
       if (!animate) return;
       this.mode.set('loading');
-      void this.start(destroyRef);
+      this.start(destroyRef).catch(() => this.mode.set('still')); // offline / stale chunk: keep the still drawing
     });
   }
 
   private buildDrawing() {
-    const { points, edges } = icosahedron();
-    const ry = 0.55;
-    const rx = -0.35;
-    const p = points.map((v) => project(v, ry, rx));
     const rand = seeded(11);
     const palette = ['#9b5cff', '#22e1ff', '#c6ff3d'];
     return {
-      edges: edges.map(([a, b]) => ({
-        x1: p[a].x.toFixed(1),
-        y1: p[a].y.toFixed(1),
-        x2: p[b].x.toFixed(1),
-        y2: p[b].y.toFixed(1),
-        // edges at the back are fainter, for depth
-        o: (0.35 + ((p[a].z + p[b].z) / 2 + 1.9) * 0.17).toFixed(2),
-      })),
+      play: PLAY.map(([x, y]) => `${(200 + x * 82).toFixed(1)},${(200 - y * 82).toFixed(1)}`).join(' '),
       dust: Array.from({ length: 70 }, (_, i) => {
         const a = rand() * Math.PI * 2;
         const r = 150 + rand() * 45;
@@ -173,23 +160,51 @@ export class HeroScene {
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
     camera.position.z = 6.2;
 
-    const group = new THREE.Group();
-    scene.add(group);
+    const button = new THREE.Group();
+    scene.add(button);
+    const disposables: { dispose(): void }[] = [];
+    const keep = <T extends { dispose(): void }>(x: T): T => (disposables.push(x), x);
 
-    // the crowd's shape: outer wireframe in violet, an inner counter-rotating core in cyan
-    const outerGeo = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.55, 1));
-    const outer = new THREE.LineSegments(
-      outerGeo,
-      new THREE.LineBasicMaterial({ color: 0xb98cff, transparent: true, opacity: 0.85 }),
+    // the ring: a solid glowing circle, a thin dashed cyan orbit, and a faint halo tube
+    const ringGeo = keep(new THREE.TorusGeometry(1.5, 0.035, 12, 128));
+    const ring = new THREE.Mesh(ringGeo, keep(new THREE.MeshBasicMaterial({ color: 0xb98cff })));
+    const haloGeo = keep(new THREE.TorusGeometry(1.5, 0.14, 12, 128));
+    const halo = new THREE.Mesh(
+      haloGeo,
+      keep(new THREE.MeshBasicMaterial({ color: 0x7436ff, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false })),
     );
-    const innerGeo = new THREE.EdgesGeometry(new THREE.OctahedronGeometry(0.72, 0));
-    const inner = new THREE.LineSegments(
-      innerGeo,
-      new THREE.LineBasicMaterial({ color: 0x22e1ff, transparent: true, opacity: 0.9 }),
+    const orbitPoints = Array.from({ length: 129 }, (_, i) => {
+      const a = (i / 128) * Math.PI * 2;
+      return new THREE.Vector3(Math.cos(a) * 1.72, Math.sin(a) * 1.72, 0);
+    });
+    const orbitGeo = keep(new THREE.BufferGeometry().setFromPoints(orbitPoints));
+    const orbit = new THREE.Line(
+      orbitGeo,
+      keep(new THREE.LineDashedMaterial({ color: 0x22e1ff, dashSize: 0.05, gapSize: 0.12, transparent: true, opacity: 0.75 })),
     );
-    group.add(outer, inner);
+    orbit.computeLineDistances();
 
-    // the voices: a shell of glowing points, a few burning acid lime
+    // the play triangle: a thick extruded shape, translucent violet faces with bright cyan edges
+    const shape = new THREE.Shape();
+    shape.moveTo(PLAY[0][0], PLAY[0][1]);
+    shape.lineTo(PLAY[1][0], PLAY[1][1]);
+    shape.lineTo(PLAY[2][0], PLAY[2][1]);
+    shape.closePath();
+    const playGeo = keep(
+      new THREE.ExtrudeGeometry(shape, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 2 }),
+    );
+    playGeo.translate(0, 0, -0.19);
+    const playFill = new THREE.Mesh(
+      playGeo,
+      keep(new THREE.MeshBasicMaterial({ color: 0x9b5cff, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false })),
+    );
+    const playEdgeGeo = keep(new THREE.EdgesGeometry(playGeo, 20));
+    const playEdges = new THREE.LineSegments(playEdgeGeo, keep(new THREE.LineBasicMaterial({ color: 0x22e1ff })));
+    const play = new THREE.Group();
+    play.add(playFill, playEdges);
+    button.add(halo, ring, orbit, play);
+
+    // the voices: a cloud of glowing points around the button, a few burning acid lime
     const small = innerWidth < 700;
     const count = small ? 700 : 1600;
     const rand = seeded(23);
@@ -207,18 +222,22 @@ export class HeroScene {
       const c = i % 23 === 0 ? lime : i % 4 === 0 ? cyan : violet;
       colors.set([c.r, c.g, c.b], i * 3);
     }
-    const dustGeo = new THREE.BufferGeometry();
+    const dustGeo = keep(new THREE.BufferGeometry());
     dustGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     dustGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const dustMat = new THREE.PointsMaterial({
-      size: small ? 0.045 : 0.035,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.9,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const dust = new THREE.Points(dustGeo, dustMat);
+    const dust = new THREE.Points(
+      dustGeo,
+      keep(
+        new THREE.PointsMaterial({
+          size: small ? 0.045 : 0.035,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.9,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        }),
+      ),
+    );
     scene.add(dust);
 
     const resize = () => {
@@ -232,43 +251,48 @@ export class HeroScene {
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
     ro?.observe(host);
 
-    // pointer tilts the object toward you; scroll spins it a little faster
+    // pointer tilts the button toward you; scroll makes it sway wider (never far enough to lose the play shape)
     let tx = 0;
     let ty = 0;
-    let spin = 0;
+    let swing = 0;
     const onMove = (e: PointerEvent) => {
-      tx = (e.clientX / innerWidth - 0.5) * 0.6;
-      ty = (e.clientY / innerHeight - 0.5) * 0.45;
+      tx = (e.clientX / innerWidth - 0.5) * 0.7;
+      ty = (e.clientY / innerHeight - 0.5) * 0.5;
     };
-    const onScroll = () => (spin = Math.min(scrollY / innerHeight, 2));
+    const onScroll = () => (swing = Math.min(scrollY / innerHeight, 1.5));
     addEventListener('pointermove', onMove, { passive: true });
     addEventListener('scroll', onScroll, { passive: true });
 
     let frame = 0;
+    let t = 0;
     let last = performance.now();
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       const dt = Math.min(now - last, 50) / 1000;
       last = now;
-      outer.rotation.y += dt * (0.18 + spin * 0.35);
-      outer.rotation.x += dt * 0.05;
-      inner.rotation.y -= dt * (0.4 + spin * 0.5);
-      inner.rotation.z += dt * 0.12;
+      t += dt;
+      // gentle sway plus pointer tilt, eased
+      const sway = Math.sin(t * 0.6) * (0.28 + swing * 0.25);
+      button.rotation.y += (tx + sway - button.rotation.y) * 0.05;
+      button.rotation.x += (ty + Math.sin(t * 0.45) * 0.08 - button.rotation.x) * 0.05;
+      orbit.rotation.z -= dt * 0.35;
+      // the triangle breathes on the chat's 5-second beat
+      const beat = 1 + Math.max(0, Math.cos((t * Math.PI * 2) / 5)) * 0.05;
+      play.scale.setScalar(beat);
+      play.position.z = 0.12 + Math.sin(t * 1.2) * 0.05;
       dust.rotation.y += dt * 0.03;
-      group.rotation.x += (ty - group.rotation.x) * 0.05;
-      group.rotation.y += (tx - group.rotation.y) * 0.05;
       dust.rotation.x += (ty * 0.5 - dust.rotation.x) * 0.03;
       renderer.render(scene, camera);
     };
-    const play = () => {
+    const playLoop = () => {
       cancelAnimationFrame(frame);
       if (shouldAnimate(browserMotionEnv())) {
         last = performance.now();
         frame = requestAnimationFrame(tick);
       }
     };
-    document.addEventListener('visibilitychange', play);
-    play();
+    document.addEventListener('visibilitychange', playLoop);
+    playLoop();
     renderer.render(scene, camera);
     this.mode.set('3d');
 
@@ -277,12 +301,10 @@ export class HeroScene {
       ro?.disconnect();
       removeEventListener('pointermove', onMove);
       removeEventListener('scroll', onScroll);
-      document.removeEventListener('visibilitychange', play);
-      outerGeo.dispose();
-      innerGeo.dispose();
-      dustGeo.dispose();
-      dustMat.dispose();
+      document.removeEventListener('visibilitychange', playLoop);
+      disposables.forEach((d) => d.dispose());
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     });
   }
