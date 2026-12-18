@@ -53,7 +53,7 @@
 }
 
 .n {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--hc-text-3);
   font-variant-numeric: tabular-nums;
 }
@@ -74,9 +74,9 @@
   }
 
   &.on {
-    --btn-bg: rgba(111, 125, 255, 0.1);
-    --btn-border: rgba(111, 125, 255, 0.4);
-    --btn-color: var(--hc-cyan);
+    --btn-bg: rgba(255, 91, 46, 0.1);
+    --btn-border: rgba(255, 91, 46, 0.45);
+    --btn-color: var(--hc-purple-bright);
   }
 }
 

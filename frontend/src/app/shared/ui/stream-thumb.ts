@@ -48,7 +48,7 @@ import { Icons } from './icons';
       color: rgba(var(--p), 0.85);
       background: var(--hc-bg-2);
     }
-    .k { font-size: 2rem; font-weight: 900; letter-spacing: -0.04em; }
+    .k { font-size: 2rem; font-weight: 700; }
     .overlay {
       position: absolute; inset: 0; padding: 0.5rem;
       display: flex; align-items: flex-start; justify-content: space-between; gap: 0.4rem;

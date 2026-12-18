@@ -5,15 +5,13 @@ import { CountUp } from './count-up';
 
 export type StatTone = 'purple' | 'cyan' | 'pink' | 'neutral';
 
-/** A KPI tile: icon, label, big animated number, optional hint. value = null shows a loading skeleton. */
+/** A figure: label, big animated number, optional hint. Sits in a .stats strip. value = null shows a loading skeleton.
+ *  tone is kept for old markup and no longer changes the colour. */
 @Component({
   selector: 'hc-stat-card',
   imports: [LucideAngularModule, CountUp],
   template: `
-    <div class="top">
-      <span class="label">{{ label() }}</span>
-      <span class="icon"><lucide-icon [img]="icon()" [size]="16" /></span>
-    </div>
+    <span class="label"><lucide-icon [img]="icon()" [size]="14" />{{ label() }}</span>
     @if (value() === null) {
       <div class="skeleton value-skeleton"></div>
     } @else {
@@ -30,29 +28,18 @@ export type StatTone = 'purple' | 'cyan' | 'pink' | 'neutral';
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      padding: 1rem 1.1rem;
-      border-radius: var(--hc-radius-lg);
-      background: var(--hc-card);
-      border: 1px solid var(--hc-border);
-      box-shadow: var(--hc-shadow);
-      transition: border-color var(--hc-base) var(--hc-ease), transform var(--hc-base) var(--hc-ease);
-      --tone: var(--hc-text-2);
-      --tone-bg: var(--hc-elevated);
+      padding: 1.1rem 1.25rem;
+      min-width: 0;
     }
-    :host([data-tone='purple']) { --tone: var(--hc-purple-bright); --tone-bg: rgba(255, 210, 63, 0.12); }
-    :host([data-tone='cyan']) { --tone: var(--hc-cyan); --tone-bg: rgba(111, 125, 255, 0.1); }
-    :host([data-tone='pink']) { --tone: #ff6fa8; --tone-bg: rgba(255, 61, 139, 0.12); }
-    :host(:hover) { border-color: var(--hc-border-strong); }
-    .top { display: flex; align-items: center; justify-content: space-between; }
-    .label { font-size: 0.8125rem; color: var(--hc-text-2); }
-    .icon {
-      display: grid; place-items: center; width: 30px; height: 30px;
-      border-radius: var(--hc-radius-sm); color: var(--tone); background: var(--tone-bg);
+    .label {
+      display: flex; align-items: center; gap: 0.45rem;
+      font-size: 0.8125rem; color: var(--hc-text-2);
+      lucide-icon { color: var(--hc-text-3); }
     }
-    .value { font-family: var(--hc-font-display); font-size: 2.25rem; font-weight: 700; font-stretch: 92%; letter-spacing: -0.03em; line-height: 1; }
+    .value { font-size: 2.25rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
     .suffix { margin-left: 0.2rem; font-size: 0.9rem; font-weight: 500; color: var(--hc-text-3); }
     .value-skeleton { height: 1.9rem; width: 60%; }
-    .hint { font-size: 0.75rem; color: var(--hc-text-3); }
+    .hint { font-size: 0.8125rem; color: var(--hc-text-3); }
   `,
   host: { '[attr.data-tone]': 'tone()' },
 })

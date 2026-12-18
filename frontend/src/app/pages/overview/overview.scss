@@ -4,40 +4,27 @@
   gap: 1.5rem;
 }
 
-/* ---------- hero ---------- */
-.hero {
-  overflow: hidden;
-  padding: 2.25rem 2rem;
-  background: var(--hc-card);
+/* ---------- start: paste a link, the page's main action ---------- */
+.start {
+  padding: 1.5rem 0 0.5rem;
 }
 
-.hero-content {
-  position: relative;
+.start-content {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  max-width: 760px;
+  gap: 0.75rem;
+  max-width: 860px;
+}
 
-  h1 {
-    max-width: 14ch;
-    font-size: clamp(2.4rem, 5.2vw, 4.25rem);
-    font-weight: 700;
-    font-stretch: 96%;
-    line-height: 0.98;
-    letter-spacing: -0.035em;
-    margin-bottom: 0.5rem;
-  }
-
-  > p {
-    max-width: 60ch;
-    font-size: 0.9375rem;
-  }
+.start-label {
+  font-size: 1.25rem;
+  font-weight: 560;
+  color: var(--hc-text);
 }
 
 .analyze {
   display: flex;
   gap: 0.6rem;
-  margin-top: 0.75rem;
 
   .grow {
     flex: 1;
@@ -49,11 +36,17 @@
   }
 }
 
-/* ---------- stats ---------- */
+/* ---------- stats: one strip, figures split by hairlines ---------- */
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+  border-radius: var(--hc-radius-lg);
+  background: var(--hc-card);
+  border: 1px solid var(--hc-border);
+
+  > * + * {
+    border-left: 1px solid var(--hc-border);
+  }
 }
 
 /* ---------- layout ---------- */
@@ -140,10 +133,9 @@
     border-color: var(--hc-border);
   }
 
-  /* viral moments get a soft pink edge */
+  /* viral moments get a faint red edge */
   &[data-viral] {
-    background: rgba(255, 71, 87, 0.05);
-    border-color: rgba(255, 71, 87, 0.18);
+    border-color: rgba(255, 59, 48, 0.22);
   }
 }
 
@@ -199,20 +191,20 @@
 @media (max-width: 900px) {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > :nth-child(3) {
+      border-left: 0;
+    }
+
+    > :nth-child(n + 3) {
+      border-top: 1px solid var(--hc-border);
+    }
   }
 }
 
 @media (max-width: 600px) {
-  .hero {
-    padding: 1.5rem 1.1rem;
-  }
-
   .analyze {
     flex-direction: column;
-  }
-
-  .stats {
-    gap: 0.6rem;
   }
 
   .stream-grid {

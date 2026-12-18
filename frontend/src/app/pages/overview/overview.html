@@ -1,16 +1,13 @@
-<!-- ============ HERO ============ -->
-<section class="hero card card-featured appear">
-  <div class="hero-content">
-    <h1><hc-wave-text text="Find the moments your chat explodes" /></h1>
-    <p class="muted">
-      HYPECUT reads the live chat of Twitch, Kick and YouTube streams, scores the hype every 5 seconds
-      and turns the best moments into clips.
-    </p>
+<!-- ============ START: the page's one main action ============ -->
+<section class="start appear">
+  <div class="start-content">
+    <label class="start-label" for="overview-url">Paste a Twitch, Kick or YouTube link to start reading its chat</label>
 
     <form class="analyze" (ngSubmit)="analyze()">
       <span class="input-icon grow">
         <lucide-icon [img]="icons.Link2" [size]="16" />
         <input
+          id="overview-url"
           class="input-lg"
           name="url"
           type="url"
@@ -28,7 +25,7 @@
         @if (submitting()) {
           <span class="spinner"></span> Adding…
         } @else {
-          <lucide-icon [img]="icons.Sparkles" [size]="17" /> Analyze a stream
+          Analyze
         }
       </button>
     </form>

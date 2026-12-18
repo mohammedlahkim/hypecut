@@ -116,7 +116,7 @@
   <hc-empty-state [icon]="icons.Clapperboard" title="No clip yet"
                   text="Link your recording on a stream page and click Clip next to a highlight, or cut one by hand.">
     @if (!formOpen()) {
-      <button (click)="formOpen.set(true)"><lucide-icon [img]="icons.Scissors" [size]="16" /> New clip</button>
+      <button class="btn-secondary" (click)="formOpen.set(true)"><lucide-icon [img]="icons.Scissors" [size]="16" /> New clip</button>
     }
   </hc-empty-state>
 } @else if (visible().length === 0) {

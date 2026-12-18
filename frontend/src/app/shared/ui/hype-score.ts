@@ -23,7 +23,7 @@ import { Icons } from './icons';
       height: 22px;
       padding: 0 0.5rem;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
       font-weight: 600;
       color: var(--level-color);
       background: var(--level-bg);

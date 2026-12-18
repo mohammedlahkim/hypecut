@@ -41,9 +41,9 @@ import { ConfirmService } from './confirm.service';
     .box { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.4rem; }
     .icon {
       display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 0.35rem;
-      border-radius: 12px; color: var(--hc-purple-bright); background: rgba(255, 210, 63, 0.14);
+      border-radius: var(--hc-radius-sm); color: var(--hc-text-2); background: var(--hc-elevated);
     }
-    .icon.danger { color: var(--hc-danger); background: rgba(239, 68, 68, 0.12); }
+    .icon.danger { color: var(--hc-danger); background: rgba(255, 106, 92, 0.12); }
     h3 { font-size: 1.05rem; }
     p { margin: 0; font-size: 0.9rem; }
     .actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }

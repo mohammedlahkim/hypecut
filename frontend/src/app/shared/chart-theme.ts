@@ -7,7 +7,7 @@ import { Chart, registerables } from 'chart.js';
 Chart.register(...registerables);
 
 Chart.defaults.font.family = "'Figtree Variable', 'Figtree', system-ui, sans-serif";
-Chart.defaults.font.size = 11;
+Chart.defaults.font.size = 12;
 Chart.defaults.color = '#a59f95';
 Chart.defaults.borderColor = 'rgba(245, 239, 232, 0.07)';
 Chart.defaults.plugins.legend.labels.boxWidth = 10;

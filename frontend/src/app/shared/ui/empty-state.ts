@@ -21,17 +21,13 @@ import { LucideAngularModule, LucideIconData } from 'lucide-angular';
       gap: 0.5rem;
       padding: 2rem 1.25rem;
       text-align: center;
-      border-radius: var(--hc-radius-lg);
+      border-radius: var(--hc-radius);
       border: 1px dashed var(--hc-border-strong);
     }
     :host([compact]) { padding: 1.25rem 1rem; }
-    .icon {
-      display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 0.25rem;
-      border-radius: 12px; color: var(--hc-purple-bright);
-      background: rgba(255, 210, 63, 0.1); border: 1px solid rgba(255, 210, 63, 0.25);
-    }
-    strong { font-size: 0.9375rem; font-weight: 600; }
-    p { max-width: 42ch; font-size: 0.8125rem; color: var(--hc-text-2); }
+    .icon { display: inline-flex; margin-bottom: 0.25rem; color: var(--hc-text-3); }
+    strong { font-size: 0.9375rem; font-weight: 560; }
+    p { max-width: 42ch; font-size: 0.875rem; color: var(--hc-text-2); }
     ::ng-deep > button, ::ng-deep > a { margin-top: 0.5rem; }
   `,
 })

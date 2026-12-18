@@ -30,7 +30,7 @@ import { PageHeader } from './page-header';
       <h1>{{ header.title() }}</h1>
     </div>
 
-    <button class="cta" (click)="analyze.emit()">
+    <button class="cta btn-secondary" (click)="analyze.emit()">
       <lucide-icon [img]="icons.Plus" [size]="16" [strokeWidth]="2.5" />
       <span>Analyze a stream</span>
     </button>
