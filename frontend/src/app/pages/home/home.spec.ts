@@ -47,6 +47,15 @@ describe('Home', () => {
     expect(page.querySelector('nav[aria-label="Homepage"] a[href="#wall"]')).not.toBeNull();
   });
 
+  it('explains auto-clip from OBS in three steps, with the clip window', () => {
+    const page = render();
+    const section = page.querySelector('#auto-clip')!;
+    expect(section.querySelector('h2')?.textContent).toContain('OBS');
+    expect(section.querySelectorAll('ol.ac-steps > li').length).toBe(3);
+    expect(section.querySelector('.ac-window')?.textContent).toContain('30');
+    expect(page.querySelector('nav[aria-label="Homepage"] a[href="#auto-clip"]')).not.toBeNull();
+  });
+
   it('names the three platforms', () => {
     const text = render().textContent ?? '';
     for (const platform of ['Twitch', 'Kick', 'YouTube']) expect(text).toContain(platform);

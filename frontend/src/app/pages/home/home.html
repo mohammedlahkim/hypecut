@@ -11,6 +11,7 @@
       <a href="#platforms">Platforms</a>
       <a href="#wall">Wall</a>
       <a href="#clips">Clips</a>
+      <a href="#auto-clip">Auto-clip</a>
       <a class="btn btn-secondary nav-action" routerLink="/app">Open the dashboard</a>
     </nav>
   </div>
@@ -247,7 +248,7 @@
           <h3>From your recording</h3>
           <p>
             Link your OBS recording to a stream. Each highlight cuts in one click, from 25 seconds before the moment to 5
-            seconds after, with FFmpeg on your own computer.
+            seconds after, with FFmpeg on your own computer. Or let it cut itself, live: see below.
           </p>
         </div>
         <div class="clip-way fx-lift">
@@ -258,6 +259,46 @@
           </p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Auto-clip from the OBS recording -->
+  <section id="auto-clip" class="auto-clip">
+    <div class="wrap ac-grid">
+      <div class="section-head">
+        <h2>Clips that cut themselves, from OBS</h2>
+        <p class="lead">
+          Stream and record with OBS as usual. When chat explodes, HYPECLUTCH cuts the moment out of the recording on its
+          own, on Twitch, Kick and YouTube. No clicks, nothing to upload.
+        </p>
+      </div>
+
+      <ol class="ac-steps">
+        <li>
+          <span class="ac-num hud-label">01</span>
+          <h3>OBS records into the videos folder</h3>
+          <p>Point the OBS recording path at HYPECLUTCH's videos folder and record in MKV, so the file can be read while it is still growing.</p>
+        </li>
+        <li>
+          <span class="ac-num hud-label">02</span>
+          <h3>Chat hits a highlight</h3>
+          <p>HYPECLUTCH finds the recording in progress by the date in its name, and links it to the stream for you.</p>
+        </li>
+        <li>
+          <span class="ac-num hud-label">03</span>
+          <h3>The clip is waiting</h3>
+          <p>About 30 seconds later, once OBS has written the moment to disk, the clip appears on the stream's page.</p>
+        </li>
+      </ol>
+
+      <figure class="ac-window" aria-label="The clip runs from 25 seconds before the highlight to 5 seconds after: 30 seconds in all">
+        <div class="ac-bar" aria-hidden="true">
+          <span class="ac-before">−25 s</span>
+          <span class="ac-moment">Highlight</span>
+          <span class="ac-after">+5 s</span>
+        </div>
+        <figcaption>Every clip: 30 seconds, the build-up and the moment itself</figcaption>
+      </figure>
     </div>
   </section>
 
