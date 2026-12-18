@@ -45,18 +45,17 @@ import { PageHeader } from './page-header';
       gap: 0.75rem;
       height: var(--hc-topbar);
       padding: 0 1.75rem;
-      background: rgba(9, 9, 15, 0.72);
-      backdrop-filter: blur(12px) saturate(1.4);
+      background: var(--hc-bg); /* opaque, no blur: the same bar at every scroll depth */
       border-bottom: 1px solid var(--hc-border);
     }
     .heading { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
     h1 {
-      font-size: 1rem; font-weight: 650; letter-spacing: -0.01em;
+      font-size: 1.0625rem; font-weight: 560;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .crumbs {
       display: flex; align-items: center; gap: 0.3rem;
-      font-size: 0.75rem; color: var(--hc-text-3); line-height: 1.2;
+      font-size: 0.8125rem; color: var(--hc-text-3); line-height: 1.2;
       lucide-icon:last-child { display: none; }
       a { color: var(--hc-text-3); }
       a:hover { color: var(--hc-text); }
