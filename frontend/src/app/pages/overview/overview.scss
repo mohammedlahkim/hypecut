@@ -41,8 +41,8 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-radius: var(--hc-radius-lg);
-  background: var(--hc-card);
   border: 1px solid var(--hc-border);
+  box-shadow: var(--hc-shadow);
 
   > * + * {
     border-left: 1px solid var(--hc-border);

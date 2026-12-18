@@ -1,4 +1,14 @@
+/* the ambient particle layer: fixed behind everything, dim so text stays the focus */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.55;
+}
+
 .shell {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: var(--hc-sidebar) minmax(0, 1fr);
   min-height: 100vh;

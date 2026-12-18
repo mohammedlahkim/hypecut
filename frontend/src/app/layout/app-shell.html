@@ -1,5 +1,8 @@
 <a class="skip-link" href="#main-content" (click)="skipToContent($event)">Skip to content</a>
 
+<!-- ambient arena: a sparse, dim particle field behind the whole app -->
+<hc-particle-field class="ambient" [density]="0.35" [seed]="42" />
+
 <div class="shell" [class.collapsed]="collapsed()" [class.menu-open]="mobileMenu()">
   <hc-sidebar
     class="sidebar"
