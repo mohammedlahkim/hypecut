@@ -79,7 +79,8 @@ export class HypeWaveform {
       untracked(() => {
         if (!firstScore) {
           this.pulses.update((n) => n + 1);
-          this.rings.push({ born: this.time, lime: false });
+          // pulses only exist in motion: in a still frame they could never fade out
+          if (this.frame) this.rings.push({ born: this.time, lime: false });
         }
         firstScore = false;
         if (score === null) return;
@@ -92,8 +93,10 @@ export class HypeWaveform {
       untracked(() => {
         if (lastHighlight !== undefined && at !== null && at !== lastHighlight) {
           this.bursts.update((n) => n + 1);
-          this.burstAt = this.time;
-          this.rings.push({ born: this.time, lime: true });
+          if (this.frame) {
+            this.burstAt = this.time;
+            this.rings.push({ born: this.time, lime: true });
+          }
         }
         lastHighlight = at;
       });
