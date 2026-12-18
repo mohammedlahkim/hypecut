@@ -39,9 +39,9 @@ export type StatTone = 'purple' | 'cyan' | 'pink' | 'neutral';
       --tone: var(--hc-text-2);
       --tone-bg: var(--hc-elevated);
     }
-    :host([data-tone='purple']) { --tone: var(--hc-purple-bright); --tone-bg: rgba(139, 92, 246, 0.12); }
-    :host([data-tone='cyan']) { --tone: var(--hc-cyan); --tone-bg: rgba(34, 211, 238, 0.1); }
-    :host([data-tone='pink']) { --tone: #f472b6; --tone-bg: rgba(236, 72, 153, 0.12); }
+    :host([data-tone='purple']) { --tone: var(--hc-purple-bright); --tone-bg: rgba(255, 210, 63, 0.12); }
+    :host([data-tone='cyan']) { --tone: var(--hc-cyan); --tone-bg: rgba(111, 125, 255, 0.1); }
+    :host([data-tone='pink']) { --tone: #ff6fa8; --tone-bg: rgba(255, 61, 139, 0.12); }
     :host(:hover) { border-color: var(--hc-border-strong); }
     .top { display: flex; align-items: center; justify-content: space-between; }
     .label { font-size: 0.8125rem; color: var(--hc-text-2); }
@@ -49,7 +49,7 @@ export type StatTone = 'purple' | 'cyan' | 'pink' | 'neutral';
       display: grid; place-items: center; width: 30px; height: 30px;
       border-radius: var(--hc-radius-sm); color: var(--tone); background: var(--tone-bg);
     }
-    .value { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+    .value { font-family: var(--hc-font-display); font-size: 2.25rem; font-weight: 700; font-stretch: 92%; letter-spacing: -0.03em; line-height: 1; }
     .suffix { margin-left: 0.2rem; font-size: 0.9rem; font-weight: 500; color: var(--hc-text-3); }
     .value-skeleton { height: 1.9rem; width: 60%; }
     .hint { font-size: 0.75rem; color: var(--hc-text-3); }

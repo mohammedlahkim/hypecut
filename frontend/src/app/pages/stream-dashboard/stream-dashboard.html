@@ -12,7 +12,7 @@
       <div class="title-row">
         <h2>{{ s.title ?? s.externalId }}</h2>
         @if (monitoring()) {
-          <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+          <span class="live-pill"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>LIVE</span>
         }
       </div>
       <div class="meta">
@@ -69,18 +69,37 @@
 
         <div class="meter-row">
           <!-- the big meter -->
-          <div class="meter">
+          <div class="meter" [style.--s]="(now?.score ?? 0) / 100">
+            <!-- the last few minutes, as an equalizer behind the number -->
+            <div class="heat-strip" aria-hidden="true">
+              @for (p of strip(); track $index) {
+                <i [style.height.%]="p.score < 4 ? 4 : p.score" [attr.data-level]="levelOf(p.score)"></i>
+              }
+            </div>
+
             <div class="meter-value">
-              <span class="num big">{{ now ? now.score : '–' }}</span>
+              <!-- re-created on every new score, so it "thumps" (harder when the chat is hot) -->
+              @for (tick of [points().length]; track tick) {
+                <span class="num big">{{ now ? now.score : '–' }}</span>
+              }
               <span class="of">/100</span>
             </div>
             <span class="level-label">{{ levelLabel() }}</span>
             <div class="bar" role="meter" aria-label="Hype score" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="now?.score ?? 0">
-              <div class="fill" [style.width.%]="now?.score ?? 0"></div>
+              <div class="cover" [style.left.%]="now?.score ?? 0"></div>
               <span class="tick" style="left: 25%"></span>
               <span class="tick" style="left: 50%"></span>
               <span class="tick" style="left: 75%"></span>
             </div>
+
+            <!-- a highlight was just detected: shards fly out of the meter -->
+            @for (b of bursts(); track b) {
+              <div class="burst" aria-hidden="true">
+                @for (shard of shards; track shard) {
+                  <i [style.--a.deg]="shard * 24" [style.--d]="shard % 3"></i>
+                }
+              </div>
+            }
           </div>
 
           <div class="mini-stats">

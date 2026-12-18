@@ -163,8 +163,8 @@
     height: 52px;
     padding-left: 3px;
     border-radius: 50%;
-    color: #fff;
-    background: rgba(139, 92, 246, 0.85);
+    color: var(--hc-on-accent);
+    background: rgba(255, 210, 63, 0.9);
     backdrop-filter: blur(6px);
     transform: scale(0.9);
     opacity: 0.9;
@@ -213,7 +213,7 @@
   bottom: 0;
   height: 3px;
   overflow: hidden;
-  background: rgba(34, 211, 238, 0.12);
+  background: rgba(111, 125, 255, 0.12);
 
   &::after {
     content: '';

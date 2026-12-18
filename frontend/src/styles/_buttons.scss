@@ -2,8 +2,8 @@
 button,
 .btn {
   --btn-bg: var(--hc-gradient-brand);
-  --btn-color: #fff;
-  --btn-border: rgba(167, 139, 250, 0.35);
+  --btn-color: var(--hc-on-accent);
+  --btn-border: rgba(255, 226, 122, 0.35);
 
   position: relative;
   display: inline-flex;
@@ -23,9 +23,13 @@ button,
   text-decoration: none;
   cursor: pointer;
   user-select: none;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset;
+  /* arcade key: a solid edge under the button that disappears when it is pressed */
+  --btn-edge: #b38f00;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 3px 0 var(--btn-edge);
+  font-family: var(--hc-font-display);
+  font-weight: 650;
   transition:
-    transform var(--hc-fast) var(--hc-ease),
+    transform 260ms var(--hc-spring),
     box-shadow var(--hc-base) var(--hc-ease),
     border-color var(--hc-base) var(--hc-ease),
     background-color var(--hc-base) var(--hc-ease),
@@ -38,7 +42,9 @@ button,
   }
 
   &:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: translateY(3px) scale(0.97);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 0 0 var(--btn-edge);
+    transition-duration: 60ms;
   }
 
   &:disabled {
@@ -54,12 +60,12 @@ button.ghost {
   --btn-bg: var(--hc-elevated);
   --btn-color: var(--hc-text);
   --btn-border: var(--hc-border-strong);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --btn-edge: #0b0820;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 3px 0 var(--btn-edge);
 
   &:hover:not(:disabled) {
     --btn-bg: var(--hc-hover);
-    --btn-border: rgba(167, 139, 250, 0.45);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    --btn-border: rgba(255, 226, 122, 0.45);
   }
 }
 
@@ -79,13 +85,13 @@ button.ghost {
 
 /* Live / "go" accent */
 .btn-cyan {
-  --btn-bg: rgba(34, 211, 238, 0.12);
+  --btn-bg: rgba(111, 125, 255, 0.12);
   --btn-color: var(--hc-cyan);
-  --btn-border: rgba(34, 211, 238, 0.4);
+  --btn-border: rgba(111, 125, 255, 0.4);
   box-shadow: none;
 
   &:hover:not(:disabled) {
-    --btn-bg: rgba(34, 211, 238, 0.2);
+    --btn-bg: rgba(111, 125, 255, 0.2);
     box-shadow: none;
   }
 }
@@ -93,8 +99,9 @@ button.ghost {
 /* Destructive: tinted red at rest, solid red on hover. */
 .btn-danger {
   --btn-bg: rgba(239, 68, 68, 0.14);
-  --btn-color: #fca5a5;
-  --btn-border: rgba(248, 113, 113, 0.4);
+  --btn-color: #ffa3ac;
+  --btn-border: rgba(255, 92, 108, 0.4);
+  --btn-edge: #5c1424;
 
   &:hover:not(:disabled) {
     --btn-bg: #dc2626;

@@ -134,28 +134,62 @@
 }
 
 .meter {
+  --s: 0; /* score from 0 to 1, set from the template */
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   padding: 1rem 1.1rem;
   border-radius: var(--hc-radius);
   background: var(--hc-bg-2);
-  border: 1px solid color-mix(in srgb, var(--meter) 30%, var(--hc-border));
-  transition: border-color var(--hc-slow) var(--hc-ease), background var(--hc-slow) var(--hc-ease);
+  border: 1px solid color-mix(in srgb, var(--meter) 35%, var(--hc-border));
+  transition: border-color var(--hc-slow) var(--hc-ease);
+}
+
+/* equalizer of the last scores, behind everything */
+.heat-strip {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 70%;
+  padding: 0 0.5rem;
+  opacity: 0.32;
+  overflow: hidden;
+  border-radius: 0 0 var(--hc-radius) var(--hc-radius);
+  mask-image: linear-gradient(90deg, transparent, #000 40%);
+
+  i {
+    flex: 1 0 4px;
+    max-width: 8px;
+    border-radius: 2px 2px 0 0;
+    background: var(--level-color, var(--hc-text-3));
+    transition: height 400ms var(--hc-ease);
+  }
 }
 
 .meter-value {
   display: flex;
   align-items: baseline;
-  gap: 0.25rem;
+  gap: 0.3rem;
+  min-height: 4.5rem;
 
+  /* the number gets heavier and wider as the hype rises */
   .big {
-    font-size: 2.75rem;
-    font-weight: 600;
+    display: inline-block;
+    font-family: var(--hc-font-display);
+    font-size: 4.5rem;
+    font-weight: calc(300 + 500 * var(--s));
+    font-stretch: calc(75% + 25% * var(--s));
     line-height: 1;
     letter-spacing: -0.04em;
     color: var(--meter);
+    transform-origin: left bottom;
     transition: color var(--hc-slow) var(--hc-ease);
+    animation: meter-thump 520ms var(--hc-spring);
   }
 
   .of {
@@ -164,35 +198,70 @@
   }
 }
 
+/* one beat per new score: barely visible when calm, a real kick when viral */
+@keyframes meter-thump {
+  0% { transform: scale(calc(1 + 0.18 * var(--s))) rotate(calc(-2deg * var(--s))); }
+  100% { transform: none; }
+}
+
 .level-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0;
+  font-family: var(--hc-font-display);
+  font-size: 0.875rem;
+  font-weight: 650;
   color: var(--meter);
 }
 
+/* the full heat scale, uncovered up to the score */
 .bar {
   position: relative;
-  height: 8px;
+  height: 10px;
   margin-top: 0.4rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--hc-gradient-hype);
   overflow: hidden;
 
-  .fill {
-    height: 100%;
-    border-radius: inherit;
-    background: var(--meter);
-    transition: width 600ms var(--hc-ease);
+  .cover {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: #2a2458;
+    transition: left 600ms var(--hc-spring);
   }
 
   .tick {
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 1px;
-    background: rgba(255, 255, 255, 0.12);
+    width: 2px;
+    background: var(--hc-bg-2);
   }
+}
+
+/* shards that fly out when a highlight is detected */
+.burst {
+  position: absolute;
+  left: 3.5rem;
+  top: 2.75rem;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    width: 10px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--hc-purple);
+    transform: rotate(var(--a));
+    animation: shard 1s var(--hc-ease) forwards;
+
+    &:nth-child(3n + 1) { background: var(--hc-pink); }
+    &:nth-child(3n + 2) { background: var(--hc-violet); }
+  }
+}
+
+@keyframes shard {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scaleX(1.6); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(90px + var(--d) * 30px)) scaleX(0.4); }
 }
 
 .mini-stats {
@@ -299,7 +368,7 @@
   height: 38px;
   border-radius: 10px;
   color: var(--hc-cyan);
-  background: rgba(34, 211, 238, 0.1);
+  background: rgba(111, 125, 255, 0.1);
   flex-shrink: 0;
 }
 
@@ -371,9 +440,9 @@
   }
 
   &[data-viral] .node {
-    border-color: #f43f5e;
-    background: #f43f5e;
-    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18);
+    border-color: #ff4757;
+    background: #ff4757;
+    box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.18);
   }
 }
 

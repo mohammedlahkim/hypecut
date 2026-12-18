@@ -18,6 +18,7 @@ import { Icons } from '../../shared/ui/icons';
 import { PlatformBadge } from '../../shared/ui/platform-badge';
 import { StatCard } from '../../shared/ui/stat-card';
 import { StreamCard } from '../../shared/ui/stream-card';
+import { WaveText } from '../../shared/ui/wave-text';
 
 /** Home page: what HYPECUT does, the numbers, recent streams, hype activity and the latest moments. */
 @Component({
@@ -28,6 +29,7 @@ import { StreamCard } from '../../shared/ui/stream-card';
     DecimalPipe,
     LucideAngularModule,
     StatCard,
+    WaveText,
     EmptyState,
     HypeScore,
     PlatformBadge,

@@ -41,7 +41,7 @@ import { ConfirmService } from './confirm.service';
     .box { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.4rem; }
     .icon {
       display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 0.35rem;
-      border-radius: 12px; color: var(--hc-purple-bright); background: rgba(139, 92, 246, 0.14);
+      border-radius: 12px; color: var(--hc-purple-bright); background: rgba(255, 210, 63, 0.14);
     }
     .icon.danger { color: var(--hc-danger); background: rgba(239, 68, 68, 0.12); }
     h3 { font-size: 1.05rem; }

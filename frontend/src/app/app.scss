@@ -88,12 +88,12 @@
   padding: 0.55rem 0.9rem;
   border-radius: var(--hc-radius);
   background: var(--hc-purple);
-  color: #fff;
+  color: var(--hc-on-accent);
   font-weight: 600;
 
   &:focus {
     top: 0.75rem;
-    color: #fff;
+    color: var(--hc-on-accent);
   }
 }
 

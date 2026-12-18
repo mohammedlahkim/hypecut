@@ -1,38 +1,42 @@
 /* ==========================================================================
    HYPECUT design tokens — the only place colors, radii, shadows and timings live.
-   Purple = identity. Cyan = active / live / primary action accents. Pink = hype & viral moments.
+   Direction "crowd heat": the app is a thermal camera pointed at a chat.
+   Surfaces are midnight indigo; the heat scale goes cold blue → violet → hot pink → lemon,
+   and lemon (the hottest point) is also the primary action. Red is kept for LIVE and errors.
    ========================================================================== */
 :root {
   color-scheme: dark;
 
   /* Surfaces, from the deepest to the most elevated */
-  --hc-bg: #09090f;
-  --hc-bg-2: #0e0d17;
-  --hc-card: #13131d;
-  --hc-elevated: #1a1926;
-  --hc-hover: #211f30;
+  --hc-bg: #120f2e;
+  --hc-bg-2: #0d0a24;
+  --hc-card: #1b1742;
+  --hc-elevated: #252055;
+  --hc-hover: #2e2866;
 
-  /* Brand */
-  --hc-purple: #8b5cf6;
-  --hc-purple-bright: #a78bfa;
-  --hc-purple-deep: #6d28d9;
-  --hc-cyan: #22d3ee;
-  --hc-pink: #ec4899;
-  --hc-viral: #f43f5e;
+  /* Heat scale + accent (old variable names kept so every page follows) */
+  --hc-purple: #ffd23f; /* lemon: primary action, selection, peak */
+  --hc-purple-bright: #ffe27a;
+  --hc-purple-deep: #e0b000;
+  --hc-on-accent: #1a1340; /* text on lemon (12:1) */
+  --hc-cyan: #6f7dff; /* cold */
+  --hc-violet: #c45cff; /* warming up */
+  --hc-pink: #ff3d8b; /* hot */
+  --hc-viral: #ff4757; /* live / viral red */
 
   /* Text */
-  --hc-text: #f8fafc;
-  --hc-text-2: #a1a1aa;
-  --hc-text-3: #85858f; /* brief: #71717a, lightened to pass WCAG AA (4.5:1) on cards */
+  --hc-text: #f4f1ff;
+  --hc-text-2: #b8b1df;
+  --hc-text-3: #8f88bf; /* muted: 4.8:1 on cards */
 
   /* Lines */
-  --hc-border: rgba(255, 255, 255, 0.07);
-  --hc-border-strong: rgba(255, 255, 255, 0.12);
+  --hc-border: rgba(196, 188, 255, 0.10);
+  --hc-border-strong: rgba(196, 188, 255, 0.18);
 
   /* Status */
-  --hc-success: #34d399;
+  --hc-success: #3ddc97;
   --hc-warning: #fbbf24;
-  --hc-danger: #f87171;
+  --hc-danger: #ff5c6c;
 
   /* Platforms (official brand colors) */
   --hc-twitch: #9146ff;
@@ -40,27 +44,29 @@
   --hc-youtube: #ff0033;
 
   /* Shape */
-  --hc-radius-sm: 6px;
-  --hc-radius: 10px;
-  --hc-radius-lg: 14px;
+  --hc-radius-sm: 8px;
+  --hc-radius: 12px;
+  --hc-radius-lg: 20px;
 
   /* Depth */
-  --hc-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-  --hc-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -16px rgba(0, 0, 0, 0.8);
-  --hc-glow-purple: 0 0 0 1px rgba(139, 92, 246, 0.35); /* a ring, no blur: nothing glows */
-  --hc-glow-cyan: 0 0 0 1px rgba(34, 211, 238, 0.35);
-  --hc-glow-pink: 0 0 0 1px rgba(236, 72, 153, 0.4);
+  --hc-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px -18px rgba(4, 2, 20, 0.9);
+  --hc-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 20px 48px -20px rgba(4, 2, 20, 0.95);
+  --hc-glow-purple: 0 0 0 1px rgba(245, 165, 36, 0.35); /* a ring, no blur: nothing glows */
+  --hc-glow-cyan: 0 0 0 1px rgba(161, 161, 166, 0.35);
+  --hc-glow-pink: 0 0 0 1px rgba(249, 115, 22, 0.4);
 
   /* Gradients: used sparingly (primary buttons, brand, hype) */
-  --hc-gradient-brand: #7c3aed; /* brand violet as a flat fill (white text: 5.7:1) */
-  --hc-gradient-hype: linear-gradient(90deg, #8b5cf6 0%, #22d3ee 50%, #ec4899 100%);
+  --hc-gradient-brand: #ffd23f; /* lemon fill, dark text on it */
+  --hc-gradient-hype: linear-gradient(90deg, #6f7dff, #c45cff 40%, #ff3d8b 70%, #ffd23f); /* the heat scale, for the meter only */
 
   /* Typography */
-  --hc-font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --hc-font: 'Figtree Variable', 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hc-font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
   --hc-font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
 
   /* Motion */
   --hc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --hc-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* small overshoot, for reactions only */
   --hc-fast: 120ms;
   --hc-base: 200ms;
   --hc-slow: 400ms;

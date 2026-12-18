@@ -35,7 +35,7 @@ textarea,
     outline: none;
     border-color: var(--hc-purple);
     background: var(--hc-card);
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    box-shadow: 0 0 0 3px rgba(255, 210, 63, 0.2);
   }
 
   &:disabled {
@@ -132,7 +132,7 @@ select {
   }
 
   input:checked + span {
-    background: rgba(139, 92, 246, 0.35);
+    background: rgba(255, 210, 63, 0.35);
     border-color: var(--hc-purple);
 
     &::after {

@@ -16,7 +16,7 @@ import { StreamThumb } from './stream-thumb';
     <a class="card-interactive" [routerLink]="['/streams', s.stream.id]">
       <hc-stream-thumb [stream]="s.stream" [live]="s.watching">
         @if (s.watching) {
-          <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+          <span class="live-pill"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>LIVE</span>
         } @else {
           <span></span>
         }

@@ -94,6 +94,14 @@ export class StreamDashboard implements OnInit {
     const list = this.highlights();
     return list.length ? Math.max(...list.map((h) => h.hypeScore)) : null;
   });
+  /** Last scores, drawn as an equalizer behind the big number. */
+  protected readonly strip = computed(() => this.points().slice(-36));
+  protected readonly levelOf = hypeLevel;
+  /** One entry per highlight burst on screen (15 shards each, removed after the animation). */
+  protected readonly bursts = signal<number[]>([]);
+  protected readonly shards = Array.from({ length: 15 }, (_, i) => i);
+  private burstId = 0;
+
   /** Peak of what is on the chart (last 10 minutes). */
   protected readonly peak = computed(() => {
     const points = this.points();
@@ -137,6 +145,7 @@ export class StreamDashboard implements OnInit {
           this.points.update((points) => [...points, event.result].slice(-MAX_POINTS));
           if (event.result.highlight) {
             this.toast.success(`New highlight: hype ${event.result.score}/100`);
+            this.celebrate();
             this.loadHighlights(); // the backend saved it before pushing the event
             setTimeout(() => this.loadHighlights(), 4000); // again a bit later: the Twitch clip link arrives after
           }
@@ -302,5 +311,13 @@ export class StreamDashboard implements OnInit {
     if (working) {
       this.clipPoll = setTimeout(() => this.loadClips(), 1000);
     }
+  }
+
+  /** Shards burst out of the meter for a new highlight (skipped when the user asks for reduced motion). */
+  private celebrate(): void {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = ++this.burstId;
+    this.bursts.update((list) => [...list, id]);
+    setTimeout(() => this.bursts.update((list) => list.filter((b) => b !== id)), 1200);
   }
 }

@@ -19,13 +19,13 @@
   max-width: 760px;
 
   h1 {
-    font-size: clamp(1.6rem, 3vw, 2.25rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-  }
-
-  .accent {
-    color: var(--hc-purple-bright);
+    max-width: 14ch;
+    font-size: clamp(2.4rem, 5.2vw, 4.25rem);
+    font-weight: 700;
+    font-stretch: 96%;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    margin-bottom: 0.5rem;
   }
 
   > p {
@@ -142,8 +142,8 @@
 
   /* viral moments get a soft pink edge */
   &[data-viral] {
-    background: rgba(244, 63, 94, 0.05);
-    border-color: rgba(244, 63, 94, 0.18);
+    background: rgba(255, 71, 87, 0.05);
+    border-color: rgba(255, 71, 87, 0.18);
   }
 }
 

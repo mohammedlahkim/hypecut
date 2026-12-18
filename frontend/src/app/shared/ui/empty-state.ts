@@ -28,7 +28,7 @@ import { LucideAngularModule, LucideIconData } from 'lucide-angular';
     .icon {
       display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 0.25rem;
       border-radius: 12px; color: var(--hc-purple-bright);
-      background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.25);
+      background: rgba(255, 210, 63, 0.1); border: 1px solid rgba(255, 210, 63, 0.25);
     }
     strong { font-size: 0.9375rem; font-weight: 600; }
     p { max-width: 42ch; font-size: 0.8125rem; color: var(--hc-text-2); }

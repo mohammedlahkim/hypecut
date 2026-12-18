@@ -34,7 +34,7 @@ import { Icons } from './icons';
       overflow: hidden;
       border-radius: var(--hc-radius);
       background: var(--hc-bg-2);
-      --p: 139, 92, 246;
+      --p: 255, 210, 63;
     }
     :host([data-platform='TWITCH']) { --p: 145, 70, 255; }
     :host([data-platform='KICK']) { --p: 83, 252, 24; }
