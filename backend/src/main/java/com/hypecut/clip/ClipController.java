@@ -1,5 +1,8 @@
 package com.hypecut.clip;
 
+import com.hypecut.account.AccountPrincipal;
+import com.hypecut.hype.HighlightService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.hypecut.stream.StreamResponse;
 import com.hypecut.stream.StreamService;
 import jakarta.validation.Valid;
@@ -29,11 +32,13 @@ public class ClipController {
     private final ClipService service;
     private final VideoLibrary videos;
     private final StreamService streams;
+    private final HighlightService highlights;
 
-    public ClipController(ClipService service, VideoLibrary videos, StreamService streams) {
+    public ClipController(ClipService service, VideoLibrary videos, StreamService streams, HighlightService highlights) {
         this.service = service;
         this.videos = videos;
         this.streams = streams;
+        this.highlights = highlights;
     }
 
     /** GET /api/videos → the videos you can clip (files in the videos folder). */
@@ -44,44 +49,55 @@ public class ClipController {
 
     /** POST /api/clips → 202 Accepted: "I took your request, it is being processed". Poll GET /api/clips/{id}. */
     @PostMapping("/api/clips")
-    public ResponseEntity<ClipResponse> create(@Valid @RequestBody CreateClipRequest request) {
-        ClipResponse clip = service.create(request);
+    public ResponseEntity<ClipResponse> create(@AuthenticationPrincipal AccountPrincipal me,
+                                               @Valid @RequestBody CreateClipRequest request) {
+        ClipResponse clip = service.create(me.id(), request);
         return ResponseEntity.accepted().location(URI.create("/api/clips/" + clip.id())).body(clip);
     }
 
     /** GET /api/clips (all) or GET /api/clips?streamId=... (clips of that stream's highlights). */
     @GetMapping("/api/clips")
-    public List<ClipResponse> list(@RequestParam(required = false) UUID streamId) {
-        return streamId == null ? service.list() : service.listForStream(streamId);
+    public List<ClipResponse> list(@AuthenticationPrincipal AccountPrincipal me, @RequestParam(required = false) UUID streamId) {
+        if (streamId == null) {
+            return service.list(me.id());
+        }
+        streams.requireOwned(me.id(), streamId);
+        return service.listForStream(streamId);
     }
 
     /** POST /api/highlights/{id}/clip → cuts that moment out of the stream's recording (202, like POST /api/clips). */
     @PostMapping("/api/highlights/{highlightId}/clip")
-    public ResponseEntity<ClipResponse> clipHighlight(@PathVariable UUID highlightId) {
+    public ResponseEntity<ClipResponse> clipHighlight(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID highlightId) {
+        streams.requireOwned(me.id(), highlights.get(highlightId).streamId());
         ClipResponse clip = service.createForHighlight(highlightId);
         return ResponseEntity.accepted().location(URI.create("/api/clips/" + clip.id())).body(clip);
     }
 
     @DeleteMapping("/api/clips/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    public ResponseEntity<Void> delete(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        service.requireOwned(me.id(), id);
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     /** PUT /api/streams/{id}/recording → "this video file is my recording of this stream, it started at...". */
     @PutMapping("/api/streams/{streamId}/recording")
-    public StreamResponse attachRecording(@PathVariable UUID streamId, @Valid @RequestBody RecordingRequest request) {
+    public StreamResponse attachRecording(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID streamId,
+                                          @Valid @RequestBody RecordingRequest request) {
+        streams.requireOwned(me.id(), streamId);
         videos.resolve(request.video()); // 400 if not a video of the folder
         return streams.attachRecording(streamId, request.video(), request.startedAt());
     }
 
     @DeleteMapping("/api/streams/{streamId}/recording")
-    public StreamResponse detachRecording(@PathVariable UUID streamId) {
+    public StreamResponse detachRecording(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID streamId) {
+        streams.requireOwned(me.id(), streamId);
         return streams.detachRecording(streamId);
     }
 
     @GetMapping("/api/clips/{id}")
-    public ClipResponse get(@PathVariable UUID id) {
+    public ClipResponse get(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        service.requireOwned(me.id(), id);
         return service.get(id);
     }
 
@@ -90,7 +106,9 @@ public class ClipController {
      * Returning a Resource lets Spring answer "Range" requests: the video player can jump anywhere in the clip.
      */
     @GetMapping("/api/clips/{id}/file")
-    public ResponseEntity<Resource> file(@PathVariable UUID id, @RequestParam(defaultValue = "false") boolean download) {
+    public ResponseEntity<Resource> file(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
+                                         @RequestParam(defaultValue = "false") boolean download) {
+        service.requireOwned(me.id(), id);
         Path file = service.file(id);
         ContentDisposition disposition = (download ? ContentDisposition.attachment() : ContentDisposition.inline())
                 .filename("hypecut-" + id + ".mp4")

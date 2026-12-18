@@ -19,3 +19,6 @@ databaseChangeLog:
   - include:
       file: changes/006-obs-auto-clip.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/007-accounts-and-plans.yaml
+      relativeToChangelogFile: true

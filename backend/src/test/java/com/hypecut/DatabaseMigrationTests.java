@@ -51,7 +51,7 @@ class DatabaseMigrationTests {
 
         assertThatThrownBy(() -> insertStream("TWITCH", "LIVE", "some_channel"))
                 .isInstanceOf(DataIntegrityViolationException.class)
-                .hasMessageContaining("uk_streams_platform_source_external_id");
+                .hasMessageContaining("uk_streams_owner_platform_source_external_id");
     }
 
     @Test

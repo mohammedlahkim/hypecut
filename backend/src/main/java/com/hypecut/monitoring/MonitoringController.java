@@ -1,5 +1,8 @@
 package com.hypecut.monitoring;
 
+import com.hypecut.account.AccountPrincipal;
+import com.hypecut.stream.StreamService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,23 +18,28 @@ import java.util.UUID;
 public class MonitoringController {
 
     private final ChatMonitoringService service;
+    private final StreamService streams;
 
-    public MonitoringController(ChatMonitoringService service) {
+    public MonitoringController(ChatMonitoringService service, StreamService streams) {
         this.service = service;
+        this.streams = streams;
     }
 
     @PostMapping
-    public MonitoringStatus start(@PathVariable UUID streamId) {
-        return service.start(streamId);
+    public MonitoringStatus start(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID streamId) {
+        streams.requireOwned(me.id(), streamId);
+        return service.start(streamId, me.id());
     }
 
     @DeleteMapping
-    public MonitoringStatus stop(@PathVariable UUID streamId) {
+    public MonitoringStatus stop(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID streamId) {
+        streams.requireOwned(me.id(), streamId);
         return service.stop(streamId);
     }
 
     @GetMapping
-    public MonitoringStatus status(@PathVariable UUID streamId) {
+    public MonitoringStatus status(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID streamId) {
+        streams.requireOwned(me.id(), streamId);
         return service.status(streamId);
     }
 }

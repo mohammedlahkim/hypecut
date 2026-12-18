@@ -1,5 +1,8 @@
 package com.hypecut.clip;
 
+import com.hypecut.SignedInTestAccount;
+import com.hypecut.account.AccountService;
+import com.hypecut.stream.CreateStreamRequest;
 import com.hypecut.TestcontainersConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,7 +40,7 @@ import static org.mockito.Mockito.doAnswer;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, SignedInTestAccount.class})
 class ClipApiIntegrationTests {
 
     @TempDir
@@ -131,7 +134,7 @@ class ClipApiIntegrationTests {
     @Test
     void cutsAHighlightOutOfTheLinkedRecording() throws Exception {
         Instant recordingStart = Instant.parse("2026-12-16T18:00:00Z");
-        UUID streamId = streams.registerIfAbsent(Platform.KICK, SourceType.LIVE, "rec_" + UUID.randomUUID().toString().substring(0, 8));
+        UUID streamId = ownedStream("rec_");
         UUID highlightId = highlight(streamId, recordingStart.plusSeconds(100)); // 1:40 into the recording
 
         // no recording linked yet → clear 400
@@ -170,7 +173,7 @@ class ClipApiIntegrationTests {
 
     @Test
     void deletingAStreamKeepsItsClipsButUnlinksThem() throws Exception {
-        UUID streamId = streams.registerIfAbsent(Platform.KICK, SourceType.LIVE, "del_" + UUID.randomUUID().toString().substring(0, 8));
+        UUID streamId = ownedStream("del_");
         streams.attachRecording(streamId, "my-stream.mp4", Instant.parse("2026-12-16T18:00:00Z"));
         UUID highlightId = highlight(streamId, Instant.parse("2026-12-16T18:01:00Z"));
         String location = mvc.post().uri("/api/highlights/{id}/clip", highlightId).exchange().getResponse().getHeader("Location");
@@ -180,6 +183,16 @@ class ClipApiIntegrationTests {
 
         assertThat(mvc.get().uri("/api/streams/{id}", streamId)).hasStatus(404);
         assertThat(mvc.get().uri(location)).hasStatusOk().bodyJson().extractingPath("$.highlightId").isNull();
+    }
+
+    @Autowired
+    private AccountService accounts;
+
+    /** A stream of the signed-in test account (the API only shows an account its own streams). */
+    private UUID ownedStream(String prefix) {
+        UUID owner = SignedInTestAccount.findOrCreate(accounts).id();
+        String channel = prefix + UUID.randomUUID().toString().substring(0, 8);
+        return streams.create(owner, new CreateStreamRequest(Platform.KICK, SourceType.LIVE, channel, null)).id();
     }
 
     private UUID highlight(UUID streamId, Instant at) {

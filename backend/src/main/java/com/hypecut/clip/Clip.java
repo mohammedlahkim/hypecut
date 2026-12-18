@@ -31,6 +31,10 @@ public class Clip {
     @Column(name = "duration_seconds", nullable = false, updatable = false)
     private double durationSeconds;
 
+    /** The account the clip belongs to (users.id). */
+    @Column(name = "owner_id", updatable = false)
+    private UUID ownerId;
+
     /** The highlight this clip was cut for (null for a clip made by hand). */
     @Column(name = "highlight_id", updatable = false)
     private UUID highlightId;
@@ -56,16 +60,21 @@ public class Clip {
     protected Clip() {
     }
 
-    public Clip(String sourceVideo, double startSeconds, double durationSeconds) {
-        this(sourceVideo, startSeconds, durationSeconds, null);
+    public Clip(UUID ownerId, String sourceVideo, double startSeconds, double durationSeconds) {
+        this(ownerId, sourceVideo, startSeconds, durationSeconds, null);
     }
 
-    public Clip(String sourceVideo, double startSeconds, double durationSeconds, UUID highlightId) {
+    public Clip(UUID ownerId, String sourceVideo, double startSeconds, double durationSeconds, UUID highlightId) {
+        this.ownerId = ownerId;
         this.highlightId = highlightId;
         this.sourceVideo = sourceVideo;
         this.startSeconds = startSeconds;
         this.durationSeconds = durationSeconds;
         this.status = ClipStatus.PENDING;
+    }
+
+    public UUID getOwnerId() {
+        return ownerId;
     }
 
     // ---- state changes: the only way to modify a clip ----

@@ -1,6 +1,8 @@
 package com.hypecut.monitoring;
 
+import com.hypecut.account.AccountService;
 import com.hypecut.chat.ChatActivityAggregator;
+import com.hypecut.shared.error.PaymentRequiredException;
 import com.hypecut.chat.ChatActivityAggregator.StreamActivity;
 import com.hypecut.chat.ChatMessage;
 import com.hypecut.chat.ChatSource;
@@ -20,7 +22,11 @@ import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /** Uses a fake Twitch chat: we push messages by hand instead of connecting to Twitch. */
@@ -30,7 +36,10 @@ class ChatMonitoringServiceTests {
     private static final UUID VOD_ID = UUID.randomUUID();
     private static final UUID KICK_ID = UUID.randomUUID();
 
+    private static final UUID OWNER = UUID.randomUUID();
+
     private final StreamService streamService = mock(StreamService.class);
+    private final AccountService accounts = mock(AccountService.class);
     private final ChatActivityAggregator aggregator = new ChatActivityAggregator();
     private final FakeTwitchChat twitch = new FakeTwitchChat();
     private ChatMonitoringService service;
@@ -40,12 +49,12 @@ class ChatMonitoringServiceTests {
         when(streamService.get(LIVE_ID)).thenReturn(stream(LIVE_ID, Platform.TWITCH, SourceType.LIVE));
         when(streamService.get(VOD_ID)).thenReturn(stream(VOD_ID, Platform.TWITCH, SourceType.VOD));
         when(streamService.get(KICK_ID)).thenReturn(stream(KICK_ID, Platform.KICK, SourceType.LIVE));
-        service = new ChatMonitoringService(streamService, aggregator, List.of(twitch));
+        service = new ChatMonitoringService(streamService, aggregator, List.of(twitch), accounts);
     }
 
     @Test
     void messagesOfAMonitoredStreamAreCountedUnderItsId() {
-        service.start(LIVE_ID);
+        service.start(LIVE_ID, OWNER);
         twitch.say("alice");
         twitch.say("bob");
 
@@ -55,15 +64,15 @@ class ChatMonitoringServiceTests {
 
     @Test
     void startingTwiceOpensOnlyOneConnection() {
-        service.start(LIVE_ID);
-        service.start(LIVE_ID);
+        service.start(LIVE_ID, OWNER);
+        service.start(LIVE_ID, OWNER);
 
         assertThat(twitch.connections).isEqualTo(1);
     }
 
     @Test
     void stopClosesTheConnection() {
-        service.start(LIVE_ID);
+        service.start(LIVE_ID, OWNER);
 
         assertThat(service.stop(LIVE_ID).active()).isFalse();
         assertThat(twitch.closed).isTrue();
@@ -71,15 +80,39 @@ class ChatMonitoringServiceTests {
     }
 
     @Test
+    void watchingANewStreamCostsOneTryButWatchingItAgainDoesNot() {
+        service.start(LIVE_ID, OWNER);
+        service.start(LIVE_ID, OWNER);
+
+        verify(accounts, times(1)).useTry(OWNER);
+    }
+
+    @Test
+    void withoutTriesOrPlanTheChatIsNotOpened() {
+        doThrow(new PaymentRequiredException("no tries")).when(accounts).useTry(OWNER);
+
+        assertThatThrownBy(() -> service.start(LIVE_ID, OWNER)).isInstanceOf(PaymentRequiredException.class);
+        assertThat(service.status(LIVE_ID).active()).isFalse();
+        assertThat(twitch.connections).isZero();
+    }
+
+    @Test
+    void aStreamThatCannotBeWatchedCostsNoTry() {
+        assertThatThrownBy(() -> service.start(VOD_ID, OWNER)).isInstanceOf(BadRequestException.class);
+
+        verifyNoInteractions(accounts);
+    }
+
+    @Test
     void aVodHasNoLiveChat() {
-        assertThatThrownBy(() -> service.start(VOD_ID))
+        assertThatThrownBy(() -> service.start(VOD_ID, OWNER))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("LIVE");
     }
 
     @Test
     void aPlatformWithoutChatSourceIsRefusedClearly() {
-        assertThatThrownBy(() -> service.start(KICK_ID))
+        assertThatThrownBy(() -> service.start(KICK_ID, OWNER))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("KICK");
     }

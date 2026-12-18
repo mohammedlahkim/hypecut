@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.util.UUID;
+
 /**
  * When a highlight is detected on a live Twitch channel, asks Twitch for a clip RIGHT AWAY:
  * a Twitch clip captures the last seconds of the live broadcast, so it must happen while the moment is fresh.
@@ -40,11 +42,12 @@ class TwitchAutoClipper {
     @TransactionalEventListener(fallbackExecution = true)
     void onHighlight(HighlightDetectedEvent event) {
         StreamResponse stream = streams.get(event.streamId());
-        if (stream.platform() != Platform.TWITCH || stream.sourceType() != SourceType.LIVE || !accounts.autoClipEnabled()) {
+        UUID owner = streams.ownerOf(event.streamId()); // clipped with the Twitch account of whoever watches it
+        if (stream.platform() != Platform.TWITCH || stream.sourceType() != SourceType.LIVE || !accounts.autoClipEnabled(owner)) {
             return;
         }
         try {
-            String url = clips.clip(stream.externalId());
+            String url = clips.clip(owner, stream.externalId());
             highlights.attachTwitchClip(event.highlightId(), url);
             log.info("Twitch clip of #{}: {}", stream.externalId(), url);
         } catch (RestClientResponseException e) {

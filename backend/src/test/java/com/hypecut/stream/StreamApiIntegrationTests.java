@@ -1,5 +1,6 @@
 package com.hypecut.stream;
 
+import com.hypecut.SignedInTestAccount;
 import com.hypecut.TestcontainersConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** End-to-end through every layer: HTTP -> controller -> service -> repository -> real PostgreSQL. */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, SignedInTestAccount.class})
 class StreamApiIntegrationTests {
 
     @Autowired

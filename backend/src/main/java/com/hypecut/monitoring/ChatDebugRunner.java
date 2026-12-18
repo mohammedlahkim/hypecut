@@ -35,6 +35,6 @@ class ChatDebugRunner implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         UUID streamId = streamService.registerIfAbsent(Platform.TWITCH, SourceType.LIVE, channel.toLowerCase(Locale.ROOT));
-        monitoringService.start(streamId);
+        monitoringService.start(streamId, null);
     }
 }

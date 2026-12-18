@@ -2,6 +2,9 @@ package com.hypecut.hype;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.hypecut.stream.StreamDeletedEvent;
+import com.hypecut.stream.StreamService;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -9,6 +12,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -31,8 +35,20 @@ public class HypeLiveFeed {
     /** Open browser connections, per stream. Thread-safe: HTTP threads add, the scheduler thread sends. */
     private final Map<UUID, List<SseEmitter>> subscribers = new ConcurrentHashMap<>();
 
-    /** Open browser connections that want EVERY stream (the multi-stream wall): one connection for all tiles. */
-    private final List<SseEmitter> allStreams = new CopyOnWriteArrayList<>();
+    /**
+     * Open browser connections that want EVERY stream of their account (the multi-stream wall): one connection for
+     * all tiles. Keyed by account: a wall only ever receives its own account's streams.
+     */
+    private final Map<UUID, List<SseEmitter>> allStreams = new ConcurrentHashMap<>();
+
+    /** stream → owning account, remembered so the 5-second loop does not ask the database each time. */
+    private final Map<UUID, Optional<UUID>> owners = new ConcurrentHashMap<>();
+
+    private final StreamService streams;
+
+    public HypeLiveFeed(StreamService streams) {
+        this.streams = streams;
+    }
 
     /** Called when a browser opens the dashboard of a stream. */
     public SseEmitter subscribe(UUID streamId) {
@@ -43,8 +59,8 @@ public class HypeLiveFeed {
      * Called when a browser opens the multi-stream wall. Browsers allow about 6 open connections per server,
      * so a wall of many streams must share ONE connection instead of one per stream.
      */
-    public SseEmitter subscribeAll() {
-        return open(allStreams, "all");
+    public SseEmitter subscribeAll(UUID ownerId) {
+        return open(allStreams.computeIfAbsent(ownerId, id -> new CopyOnWriteArrayList<>()), "all");
     }
 
     private SseEmitter open(List<SseEmitter> emitters, Object label) {
@@ -67,7 +83,16 @@ public class HypeLiveFeed {
     /** Called every 5 s for each scored window. */
     public void publish(HypeResult result) {
         send(subscribers.getOrDefault(result.streamId(), List.of()), result);
-        send(allStreams, result);
+        if (!allStreams.isEmpty()) {
+            owners.computeIfAbsent(result.streamId(), id -> Optional.ofNullable(streams.ownerOf(id)))
+                    .map(owner -> allStreams.getOrDefault(owner, List.of()))
+                    .ifPresent(walls -> send(walls, result));
+        }
+    }
+
+    @EventListener
+    void onStreamDeleted(StreamDeletedEvent event) {
+        owners.remove(event.streamId());
     }
 
     private void send(List<SseEmitter> emitters, HypeResult result) {

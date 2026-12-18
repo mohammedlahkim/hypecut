@@ -31,6 +31,8 @@ class StreamServiceTests {
 
     private StreamService service;
 
+    private static final UUID OWNER = UUID.randomUUID();
+
     private final CreateStreamRequest request =
             new CreateStreamRequest(Platform.TWITCH, SourceType.LIVE, "some_channel", "Title");
 
@@ -41,11 +43,11 @@ class StreamServiceTests {
 
     @Test
     void createSavesANewStreamBuiltFromTheRequest() {
-        when(repository.findByPlatformAndSourceTypeAndExternalId(Platform.TWITCH, SourceType.LIVE, "some_channel"))
+        when(repository.findByOwnerIdAndPlatformAndSourceTypeAndExternalId(OWNER, Platform.TWITCH, SourceType.LIVE, "some_channel"))
                 .thenReturn(Optional.empty());
         when(repository.saveAndFlush(any(Stream.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        StreamResponse response = service.create(request);
+        StreamResponse response = service.create(OWNER, request);
 
         ArgumentCaptor<Stream> saved = ArgumentCaptor.forClass(Stream.class);
         verify(repository).saveAndFlush(saved.capture());
@@ -56,10 +58,10 @@ class StreamServiceTests {
 
     @Test
     void createRejectsAnAlreadyRegisteredStreamWithoutSaving() {
-        when(repository.findByPlatformAndSourceTypeAndExternalId(any(), any(), any()))
+        when(repository.findByOwnerIdAndPlatformAndSourceTypeAndExternalId(any(), any(), any(), any()))
                 .thenReturn(Optional.of(new Stream(Platform.TWITCH, SourceType.LIVE, "some_channel", null)));
 
-        assertThatThrownBy(() -> service.create(request))
+        assertThatThrownBy(() -> service.create(OWNER, request))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("some_channel");
         verify(repository, never()).saveAndFlush(any());
@@ -67,20 +69,20 @@ class StreamServiceTests {
 
     @Test
     void createTranslatesAConcurrentDuplicateInsertIntoAConflict() {
-        when(repository.findByPlatformAndSourceTypeAndExternalId(any(), any(), any())).thenReturn(Optional.empty());
+        when(repository.findByOwnerIdAndPlatformAndSourceTypeAndExternalId(any(), any(), any(), any())).thenReturn(Optional.empty());
         when(repository.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("duplicate key"));
 
-        assertThatThrownBy(() -> service.create(request))
+        assertThatThrownBy(() -> service.create(OWNER, request))
                 .isInstanceOf(ConflictException.class)
                 .hasCauseInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     void createFromUrlSavesTheStreamDeducedFromTheUrl() {
-        when(repository.findByPlatformAndSourceTypeAndExternalId(any(), any(), any())).thenReturn(Optional.empty());
+        when(repository.findByOwnerIdAndPlatformAndSourceTypeAndExternalId(any(), any(), any(), any())).thenReturn(Optional.empty());
         when(repository.saveAndFlush(any(Stream.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        StreamResponse response = service.createFromUrl(
+        StreamResponse response = service.createFromUrl(OWNER,
                 new CreateStreamFromUrlRequest("https://www.twitch.tv/videos/123456", "Finale"));
 
         assertThat(response.platform()).isEqualTo(Platform.TWITCH);
@@ -91,9 +93,33 @@ class StreamServiceTests {
 
     @Test
     void createFromUrlRejectsUnsupportedUrlWithoutTouchingTheDatabase() {
-        assertThatThrownBy(() -> service.createFromUrl(new CreateStreamFromUrlRequest("https://dailymotion.com/x", null)))
+        assertThatThrownBy(() -> service.createFromUrl(OWNER, new CreateStreamFromUrlRequest("https://dailymotion.com/x", null)))
                 .isInstanceOf(BadRequestException.class);
         verifyNoInteractions(repository);
+    }
+
+    @Test
+    void anotherAccountsStreamLooksLikeAnUnknownOne() {
+        Stream alices = new Stream(OWNER, Platform.TWITCH, SourceType.LIVE, "alice_channel", null);
+        UUID id = UUID.randomUUID();
+        when(repository.findById(id)).thenReturn(Optional.of(alices));
+
+        assertThat(service.requireOwned(OWNER, id).externalId()).isEqualTo("alice_channel");
+        assertThatThrownBy(() -> service.requireOwned(UUID.randomUUID(), id))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessageContaining(id.toString());
+    }
+
+    @Test
+    void createKeepsTheOwner() {
+        when(repository.findByOwnerIdAndPlatformAndSourceTypeAndExternalId(any(), any(), any(), any())).thenReturn(Optional.empty());
+        when(repository.saveAndFlush(any(Stream.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.create(OWNER, request);
+
+        ArgumentCaptor<Stream> saved = ArgumentCaptor.forClass(Stream.class);
+        verify(repository).saveAndFlush(saved.capture());
+        assertThat(saved.getValue().getOwnerId()).isEqualTo(OWNER);
     }
 
     @Test

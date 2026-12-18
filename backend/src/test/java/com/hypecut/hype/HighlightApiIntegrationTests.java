@@ -1,5 +1,8 @@
 package com.hypecut.hype;
 
+import com.hypecut.SignedInTestAccount;
+import com.hypecut.account.AccountService;
+import com.hypecut.stream.CreateStreamRequest;
 import com.hypecut.TestcontainersConfiguration;
 import com.hypecut.stream.Platform;
 import com.hypecut.stream.SourceType;
@@ -19,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Full path: a detected highlight is saved in PostgreSQL, then read back through the REST API. */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, SignedInTestAccount.class})
 class HighlightApiIntegrationTests {
 
     @Autowired
@@ -57,9 +60,14 @@ class HighlightApiIntegrationTests {
         assertThat(mvc.get().uri("/api/streams/{id}/hype/live", UUID.randomUUID())).hasStatus(404);
     }
 
+    @Autowired
+    private AccountService accounts;
+
+    /** A stream of the signed-in test account (the API only shows an account its own streams). */
     private UUID newStream() {
-        return streamService.registerIfAbsent(Platform.TWITCH, SourceType.LIVE,
-                "channel_" + UUID.randomUUID().toString().substring(0, 8));
+        UUID owner = SignedInTestAccount.findOrCreate(accounts).id();
+        return streamService.create(owner, new CreateStreamRequest(Platform.TWITCH, SourceType.LIVE,
+                "channel_" + UUID.randomUUID().toString().substring(0, 8), null)).id();
     }
 
     private static HypeResult highlight(UUID streamId, Instant at, int score) {

@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface ClipRepository extends JpaRepository<Clip, UUID> {
 
-    List<Clip> findAllByOrderByCreatedAtDesc();
+    List<Clip> findByOwnerIdOrderByCreatedAtDesc(UUID ownerId);
 
     List<Clip> findByHighlightIdInOrderByCreatedAtDesc(Collection<UUID> highlightIds);
 

@@ -1,6 +1,8 @@
 package com.hypecut.twitch;
 
+import com.hypecut.account.AccountPrincipal;
 import com.hypecut.shared.error.BadRequestException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,14 +29,14 @@ public class TwitchController {
     }
 
     @GetMapping
-    public TwitchAccountService.Status status() {
-        return accounts.status();
+    public TwitchAccountService.Status status(@AuthenticationPrincipal AccountPrincipal me) {
+        return accounts.status(me.id());
     }
 
     /** Opened by the "Connect Twitch" button: 302 to Twitch's consent page. */
     @GetMapping("/login")
-    public ResponseEntity<Void> login() {
-        return redirect(URI.create(accounts.startLogin()));
+    public ResponseEntity<Void> login(@AuthenticationPrincipal AccountPrincipal me) {
+        return redirect(URI.create(accounts.startLogin(me.id())));
     }
 
     /** Twitch sends the browser back here; we finish the login and go back to the settings page. */
@@ -42,7 +44,7 @@ public class TwitchController {
     public ResponseEntity<Void> callback(@RequestParam(required = false) String code,
                                          @RequestParam(required = false) String state,
                                          @RequestParam(required = false) String error) {
-        UriComponentsBuilder back = UriComponentsBuilder.fromUriString(properties.frontendUrl()).path("/settings");
+        UriComponentsBuilder back = UriComponentsBuilder.fromUriString(properties.frontendUrl()).path("/app/settings");
         if (error != null || code == null) {
             back.queryParam("twitch", "error").queryParam("reason", error == null ? "no code" : error);
         } else {
@@ -62,13 +64,13 @@ public class TwitchController {
     }
 
     @PutMapping("/auto-clip")
-    public TwitchAccountService.Status autoClip(@RequestBody AutoClipRequest request) {
-        return accounts.setAutoClip(request.enabled());
+    public TwitchAccountService.Status autoClip(@AuthenticationPrincipal AccountPrincipal me, @RequestBody AutoClipRequest request) {
+        return accounts.setAutoClip(me.id(), request.enabled());
     }
 
     @DeleteMapping("/connection")
-    public TwitchAccountService.Status disconnect() {
-        return accounts.disconnect();
+    public TwitchAccountService.Status disconnect(@AuthenticationPrincipal AccountPrincipal me) {
+        return accounts.disconnect(me.id());
     }
 
     private static ResponseEntity<Void> redirect(URI location) {

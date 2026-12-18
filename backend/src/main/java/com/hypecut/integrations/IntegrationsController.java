@@ -1,5 +1,7 @@
 package com.hypecut.integrations;
 
+import com.hypecut.account.AccountPrincipal;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.hypecut.chat.kick.KickApiClient;
 import com.hypecut.chat.youtube.YouTubeApiClient;
 import com.hypecut.clip.FfmpegClipper;
@@ -32,7 +34,7 @@ public class IntegrationsController {
     }
 
     @GetMapping("/api/integrations")
-    public Integrations integrations() {
-        return new Integrations(true, twitch.status(), kick.configured(), youtube.configured(), ffmpeg.available());
+    public Integrations integrations(@AuthenticationPrincipal AccountPrincipal me) {
+        return new Integrations(true, twitch.status(me.id()), kick.configured(), youtube.configured(), ffmpeg.available());
     }
 }

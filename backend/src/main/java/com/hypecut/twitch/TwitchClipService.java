@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Creates an official Twitch clip of a live channel, with the connected account. */
@@ -22,11 +23,11 @@ public class TwitchClipService {
     }
 
     /** Returns the public URL of the new clip. */
-    public String clip(String channel) {
+    public String clip(UUID ownerId, String channel) {
         try {
-            return create(channel, accounts.accessToken(false));
+            return create(channel, accounts.accessToken(ownerId, false));
         } catch (HttpClientErrorException.Unauthorized e) {
-            return create(channel, accounts.accessToken(true)); // token revoked early: refresh once and retry
+            return create(channel, accounts.accessToken(ownerId, true)); // token revoked early: refresh once and retry
         }
     }
 

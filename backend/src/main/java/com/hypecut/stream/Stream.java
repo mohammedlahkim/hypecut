@@ -42,6 +42,10 @@ public class Stream {
     @Column(length = 255)
     private String title;
 
+    /** The account that follows this stream (users.id). Null only for streams created by the debug runner. */
+    @Column(name = "owner_id", updatable = false)
+    private UUID ownerId;
+
     /** The user's own recording of this stream (a file of the videos folder), to cut highlights from. */
     @Column(name = "recording_video")
     private String recordingVideo;
@@ -67,6 +71,11 @@ public class Stream {
     }
 
     public Stream(Platform platform, SourceType sourceType, String externalId, String title) {
+        this(null, platform, sourceType, externalId, title);
+    }
+
+    public Stream(UUID ownerId, Platform platform, SourceType sourceType, String externalId, String title) {
+        this.ownerId = ownerId;
         this.platform = Objects.requireNonNull(platform, "platform");
         this.sourceType = Objects.requireNonNull(sourceType, "sourceType");
         this.externalId = Objects.requireNonNull(externalId, "externalId");
@@ -102,6 +111,10 @@ public class Stream {
 
     public Instant getRecordingStartedAt() {
         return recordingStartedAt;
+    }
+
+    public UUID getOwnerId() {
+        return ownerId;
     }
 
     public UUID getId() {

@@ -7,19 +7,20 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
+import java.util.UUID;
 
 /**
- * The Twitch account connected to HYPECUT (a single row, id = 1).
- * The tokens let HYPECUT create clips in the name of that account: they stay in the local database only.
+ * The Twitch account a HYPECLUTCH account connected (at most one per HYPECLUTCH account).
+ * The tokens let HYPECLUTCH create clips in the name of that Twitch account: they never leave the server.
  */
 @Entity
-@Table(name = "twitch_account")
+@Table(name = "twitch_accounts")
 public class TwitchAccount {
 
-    static final short SINGLE_ID = 1;
-
+    /** The HYPECLUTCH account (users.id) this connection belongs to. */
     @Id
-    private Short id;
+    @Column(name = "owner_id")
+    private UUID ownerId;
 
     @Column(name = "user_id", nullable = false)
     private String userId;
@@ -46,8 +47,8 @@ public class TwitchAccount {
     protected TwitchAccount() {
     }
 
-    TwitchAccount(String userId, String login) {
-        this.id = SINGLE_ID;
+    TwitchAccount(UUID ownerId, String userId, String login) {
+        this.ownerId = ownerId;
         this.userId = userId;
         this.login = login;
     }
@@ -60,6 +61,10 @@ public class TwitchAccount {
 
     void setAutoClip(boolean autoClip) {
         this.autoClip = autoClip;
+    }
+
+    UUID getOwnerId() {
+        return ownerId;
     }
 
     String getUserId() {

@@ -46,9 +46,9 @@ class StreamRepositoryTests {
         repository.save(new Stream(Platform.YOUTUBE, SourceType.VOD, "dQw4w9WgXcQ", null));
         flushAndClear();
 
-        assertThat(repository.findByPlatformAndSourceTypeAndExternalId(Platform.YOUTUBE, SourceType.VOD, "dQw4w9WgXcQ"))
+        assertThat(repository.findByOwnerIdIsNullAndPlatformAndSourceTypeAndExternalId(Platform.YOUTUBE, SourceType.VOD, "dQw4w9WgXcQ"))
                 .isPresent();
-        assertThat(repository.findByPlatformAndSourceTypeAndExternalId(Platform.YOUTUBE, SourceType.LIVE, "dQw4w9WgXcQ"))
+        assertThat(repository.findByOwnerIdIsNullAndPlatformAndSourceTypeAndExternalId(Platform.YOUTUBE, SourceType.LIVE, "dQw4w9WgXcQ"))
                 .as("same external id but different source type")
                 .isEmpty();
     }

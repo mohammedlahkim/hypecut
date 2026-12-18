@@ -25,10 +25,11 @@ public class StreamService {
         this.events = events;
     }
 
+    /** Adds a stream to an account's list. The same channel can be followed by several accounts, once each. */
     @Transactional
-    public StreamResponse create(CreateStreamRequest request) {
+    public StreamResponse create(UUID ownerId, CreateStreamRequest request) {
         // Fast path: a clear 409 without hitting a DB error in the common case.
-        repository.findByPlatformAndSourceTypeAndExternalId(request.platform(), request.sourceType(), request.externalId())
+        repository.findByOwnerIdAndPlatformAndSourceTypeAndExternalId(ownerId, request.platform(), request.sourceType(), request.externalId())
                 .ifPresent(existing -> {
                     throw alreadyExists(request);
                 });
@@ -37,7 +38,7 @@ public class StreamService {
             // saveAndFlush forces the INSERT now, so a unique-constraint violation is raised HERE
             // (where we can translate it) rather than at commit time, after this method has returned.
             Stream saved = repository.saveAndFlush(
-                    new Stream(request.platform(), request.sourceType(), request.externalId(), request.title()));
+                    new Stream(ownerId, request.platform(), request.sourceType(), request.externalId(), request.title()));
             return StreamResponse.from(saved);
         } catch (DataIntegrityViolationException e) {
             // Race condition: another request inserted the same stream between our check and our insert.
@@ -47,9 +48,9 @@ public class StreamService {
 
     /** Same as {@link #create}, but the platform, type and id are deduced from a pasted URL. */
     @Transactional
-    public StreamResponse createFromUrl(CreateStreamFromUrlRequest request) {
+    public StreamResponse createFromUrl(UUID ownerId, CreateStreamFromUrlRequest request) {
         StreamUrlParser.ParsedStreamUrl parsed = StreamUrlParser.parse(request.url());
-        return create(new CreateStreamRequest(parsed.platform(), parsed.sourceType(), parsed.externalId(), request.title()));
+        return create(ownerId, new CreateStreamRequest(parsed.platform(), parsed.sourceType(), parsed.externalId(), request.title()));
     }
 
     /**
@@ -58,7 +59,7 @@ public class StreamService {
      */
     @Transactional
     public UUID registerIfAbsent(Platform platform, SourceType sourceType, String externalId) {
-        return repository.findByPlatformAndSourceTypeAndExternalId(platform, sourceType, externalId)
+        return repository.findByOwnerIdIsNullAndPlatformAndSourceTypeAndExternalId(platform, sourceType, externalId)
                 .map(Stream::getId)
                 .orElseGet(() -> repository.saveAndFlush(new Stream(platform, sourceType, externalId, null)).getId());
     }
@@ -69,8 +70,25 @@ public class StreamService {
                 .orElseThrow(() -> new NotFoundException("Stream %s not found".formatted(id)));
     }
 
-    public Page<StreamResponse> list(Pageable pageable) {
-        return repository.findAll(pageable).map(StreamResponse::from);
+    public Page<StreamResponse> list(UUID ownerId, Pageable pageable) {
+        return repository.findByOwnerId(ownerId, pageable).map(StreamResponse::from);
+    }
+
+    /**
+     * Checks that the stream belongs to this account. Another account's stream answers 404, exactly like a
+     * stream that does not exist: nobody learns which ids are in use.
+     */
+    public StreamResponse requireOwned(UUID ownerId, UUID id) {
+        Stream stream = find(id);
+        if (ownerId == null || !ownerId.equals(stream.getOwnerId())) {
+            throw notFound(id);
+        }
+        return StreamResponse.from(stream);
+    }
+
+    /** The account following this stream, or null (unknown stream, or one nobody owns). */
+    public UUID ownerOf(UUID id) {
+        return repository.findById(id).map(Stream::getOwnerId).orElse(null);
     }
 
     /** Links the user's own recording of this stream (the video name must have been checked by the caller). */
@@ -108,7 +126,11 @@ public class StreamService {
     }
 
     private Stream find(UUID id) {
-        return repository.findById(id).orElseThrow(() -> new NotFoundException("Stream %s not found".formatted(id)));
+        return repository.findById(id).orElseThrow(() -> notFound(id));
+    }
+
+    private static NotFoundException notFound(UUID id) {
+        return new NotFoundException("Stream %s not found".formatted(id));
     }
 
     private static ConflictException alreadyExists(CreateStreamRequest request) {

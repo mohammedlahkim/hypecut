@@ -56,8 +56,8 @@ public class ClipService {
      * Records the clip as PENDING and hands it to the background worker. Returns immediately.
      * Not @Transactional on purpose: saveAndFlush commits first, so the worker thread can already read the row.
      */
-    public ClipResponse create(CreateClipRequest request) {
-        return start(new Clip(request.video(), request.startSeconds(), request.durationSeconds()));
+    public ClipResponse create(UUID ownerId, CreateClipRequest request) {
+        return start(new Clip(ownerId, request.video(), request.startSeconds(), request.durationSeconds()));
     }
 
     /** Cuts the moment of a highlight out of the stream's recording. Asking twice returns the existing clip. */
@@ -78,11 +78,12 @@ public class ClipService {
         }
         double start = Math.max(0, offset - SECONDS_BEFORE_HIGHLIGHT);
         double end = offset + SECONDS_AFTER_HIGHLIGHT;
-        return start(new Clip(stream.recordingVideo(), start, end - start, highlightId));
+        // the clip belongs to whoever follows the stream (works the same from a click and from the OBS auto-clip)
+        return start(new Clip(streams.ownerOf(stream.id()), stream.recordingVideo(), start, end - start, highlightId));
     }
 
-    public List<ClipResponse> list() {
-        return repository.findAllByOrderByCreatedAtDesc().stream().map(ClipResponse::from).toList();
+    public List<ClipResponse> list(UUID ownerId) {
+        return repository.findByOwnerIdOrderByCreatedAtDesc(ownerId).stream().map(ClipResponse::from).toList();
     }
 
     /** Clips cut from the highlights of one stream. */
@@ -92,6 +93,13 @@ public class ClipService {
             return List.of();
         }
         return repository.findByHighlightIdInOrderByCreatedAtDesc(ids).stream().map(ClipResponse::from).toList();
+    }
+
+    /** 404 for a clip of another account, like for a clip that does not exist. */
+    public void requireOwned(UUID ownerId, UUID id) {
+        if (ownerId == null || !ownerId.equals(find(id).getOwnerId())) {
+            throw new NotFoundException("Clip %s not found".formatted(id));
+        }
     }
 
     public ClipResponse get(UUID id) {

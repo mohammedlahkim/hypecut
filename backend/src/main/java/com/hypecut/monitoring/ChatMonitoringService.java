@@ -1,5 +1,6 @@
 package com.hypecut.monitoring;
 
+import com.hypecut.account.AccountService;
 import com.hypecut.chat.ChatActivityAggregator;
 import com.hypecut.chat.ChatSource;
 import com.hypecut.chat.ChatSource.ChatSubscription;
@@ -34,20 +35,27 @@ public class ChatMonitoringService {
 
     private final StreamService streamService;
     private final ChatActivityAggregator aggregator;
+    private final AccountService accounts;
     private final Map<Platform, ChatSource> sources = new EnumMap<>(Platform.class);
 
     /** Streams being watched right now. Concurrent: HTTP requests may start/stop streams at the same time. */
     private final Map<UUID, ChatSubscription> active = new ConcurrentHashMap<>();
 
     // Spring injects EVERY bean implementing ChatSource (Twitch today, Kick tomorrow) in this list.
-    public ChatMonitoringService(StreamService streamService, ChatActivityAggregator aggregator, List<ChatSource> sources) {
+    public ChatMonitoringService(StreamService streamService, ChatActivityAggregator aggregator, List<ChatSource> sources,
+                                 AccountService accounts) {
         this.streamService = streamService;
+        this.accounts = accounts;
         this.aggregator = aggregator;
         sources.forEach(source -> this.sources.put(source.platform(), source));
     }
 
-    /** Starts watching a stream's chat. Does nothing if it is already watched. */
-    public MonitoringStatus start(UUID streamId) {
+    /**
+     * Starts watching a stream's chat. Does nothing if it is already watched.
+     * Opening a new chat costs one free try of {@code chargedTo} (nothing with a plan); null = an internal start
+     * that costs nothing (the debug runner).
+     */
+    public MonitoringStatus start(UUID streamId, UUID chargedTo) {
         StreamResponse stream = streamService.get(streamId); // 404 if unknown
         // A YouTube "watch?v=" link looks like a VOD but may be live: the YouTube source checks it for real.
         if (stream.sourceType() != SourceType.LIVE && stream.platform() != Platform.YOUTUBE) {
@@ -59,6 +67,9 @@ public class ChatMonitoringService {
             throw new BadRequestException("Live chat monitoring is not available for %s yet".formatted(stream.platform()));
         }
         active.computeIfAbsent(streamId, id -> {
+            if (chargedTo != null) {
+                accounts.useTry(chargedTo); // 402 when the free tries are used and there is no plan
+            }
             log.info("Start monitoring {} chat #{}", stream.platform(), stream.externalId());
             return source.subscribe(stream.externalId(), message -> aggregator.record(id, message));
         });

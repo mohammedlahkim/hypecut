@@ -1,6 +1,8 @@
 package com.hypecut.stream;
 
+import com.hypecut.account.AccountPrincipal;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -31,24 +33,28 @@ public class StreamController {
     }
 
     @PostMapping
-    public ResponseEntity<StreamResponse> create(@Valid @RequestBody CreateStreamRequest request) {
-        return created(service.create(request));
+    public ResponseEntity<StreamResponse> create(@AuthenticationPrincipal AccountPrincipal me,
+                                                 @Valid @RequestBody CreateStreamRequest request) {
+        return created(service.create(me.id(), request));
     }
 
     /** POST /api/streams/from-url {"url":"https://twitch.tv/some_channel"} */
     @PostMapping("/from-url")
-    public ResponseEntity<StreamResponse> createFromUrl(@Valid @RequestBody CreateStreamFromUrlRequest request) {
-        return created(service.createFromUrl(request));
+    public ResponseEntity<StreamResponse> createFromUrl(@AuthenticationPrincipal AccountPrincipal me,
+                                                        @Valid @RequestBody CreateStreamFromUrlRequest request) {
+        return created(service.createFromUrl(me.id(), request));
     }
 
     @GetMapping("/{id}")
-    public StreamResponse get(@PathVariable UUID id) {
-        return service.get(id);
+    public StreamResponse get(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        return service.requireOwned(me.id(), id);
     }
 
     /** PUT /api/streams/{id}/obs-auto-clip {"enabled": true} → cut every highlight from the OBS recording. */
     @PutMapping("/{id}/obs-auto-clip")
-    public StreamResponse setObsAutoClip(@PathVariable UUID id, @RequestBody ObsAutoClipRequest request) {
+    public StreamResponse setObsAutoClip(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
+                                         @RequestBody ObsAutoClipRequest request) {
+        service.requireOwned(me.id(), id);
         return service.setObsAutoClip(id, request.enabled());
     }
 
@@ -57,7 +63,8 @@ public class StreamController {
 
     /** DELETE /api/streams/{id} → 204. Also deletes its highlights. */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    public ResponseEntity<Void> delete(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        service.requireOwned(me.id(), id);
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
@@ -65,9 +72,10 @@ public class StreamController {
     /** GET /api/streams?page=0&size=20&sort=createdAt,desc */
     @GetMapping
     public PagedModel<StreamResponse> list(
+            @AuthenticationPrincipal AccountPrincipal me,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         // PagedModel gives a stable JSON shape ({content, page:{...}}) instead of serializing Spring's internal PageImpl.
-        return new PagedModel<>(service.list(pageable));
+        return new PagedModel<>(service.list(me.id(), pageable));
     }
 
     private static ResponseEntity<StreamResponse> created(StreamResponse stream) {

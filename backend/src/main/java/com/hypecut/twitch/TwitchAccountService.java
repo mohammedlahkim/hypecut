@@ -14,6 +14,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -38,8 +39,12 @@ public class TwitchAccountService {
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
-    /** state → when it was issued. In memory: a login started before a restart simply has to be redone. */
-    private final Map<String, Instant> pendingStates = new ConcurrentHashMap<>();
+    /** A login in progress: who started it, and when. */
+    private record PendingLogin(UUID ownerId, Instant issued) {
+    }
+
+    /** state → login. In memory: a login started before a restart simply has to be redone. */
+    private final Map<String, PendingLogin> pendingStates = new ConcurrentHashMap<>();
 
     @Autowired
     public TwitchAccountService(TwitchAccountRepository repository, TwitchApiClient api, TwitchProperties properties) {
@@ -57,30 +62,33 @@ public class TwitchAccountService {
     }
 
     @Transactional(readOnly = true)
-    public Status status() {
-        return repository.current()
+    public Status status(UUID ownerId) {
+        return repository.findById(ownerId)
                 .map(account -> new Status(properties.configured(), true, account.getLogin(), account.isAutoClip()))
                 .orElse(new Status(properties.configured(), false, null, false));
     }
 
     /** Step 1: the URL of Twitch's "authorize" page. */
-    public String startLogin() {
+    public String startLogin(UUID ownerId) {
         requireConfigured();
         Instant now = clock.instant();
-        pendingStates.values().removeIf(issued -> issued.plus(STATE_LIFETIME).isBefore(now)); // forget old ones
+        pendingStates.values().removeIf(login -> login.issued().plus(STATE_LIFETIME).isBefore(now)); // forget old ones
         byte[] bytes = new byte[16];
         random.nextBytes(bytes);
         String state = HexFormat.of().formatHex(bytes);
-        pendingStates.put(state, now);
+        pendingStates.put(state, new PendingLogin(ownerId, now));
         return api.authorizeUrl(state);
     }
 
-    /** Step 3: Twitch came back with a code. */
+    /**
+     * Step 3: Twitch came back with a code. The state says which HYPECLUTCH account started the login.
+     * @return that account's id
+     */
     @Transactional
-    public Status finishLogin(String code, String state) {
+    public UUID finishLogin(String code, String state) {
         requireConfigured();
-        Instant issued = state == null ? null : pendingStates.remove(state); // usable once
-        if (issued == null || issued.plus(STATE_LIFETIME).isBefore(clock.instant())) {
+        PendingLogin login = state == null ? null : pendingStates.remove(state); // usable once
+        if (login == null || login.issued().plus(STATE_LIFETIME).isBefore(clock.instant())) {
             throw new BadRequestException("Twitch login expired or was not started here, try again");
         }
         TwitchApiClient.Tokens tokens = api.exchangeCode(code);
@@ -88,29 +96,30 @@ public class TwitchAccountService {
         if (who.scopes() == null || !who.scopes().contains(TwitchApiClient.SCOPE)) {
             throw new BadRequestException("Twitch did not grant the permission to create clips");
         }
-        TwitchAccount account = repository.current()
+        UUID ownerId = login.ownerId();
+        TwitchAccount account = repository.findById(ownerId)
                 .filter(existing -> existing.getUserId().equals(who.userId()))
                 .orElseGet(() -> {
-                    repository.deleteAll(); // another account was connected: replace it
+                    repository.deleteById(ownerId); // another Twitch account was connected: replace it
                     repository.flush();
-                    return new TwitchAccount(who.userId(), who.login());
+                    return new TwitchAccount(ownerId, who.userId(), who.login());
                 });
         account.updateTokens(tokens.accessToken(), tokens.refreshToken(), expiry(tokens));
         repository.save(account);
         log.info("Twitch account {} connected", who.login());
-        return status();
+        return ownerId;
     }
 
     @Transactional
-    public Status setAutoClip(boolean enabled) {
-        TwitchAccount account = repository.current().orElseThrow(() -> new BadRequestException("Connect a Twitch account first"));
+    public Status setAutoClip(UUID ownerId, boolean enabled) {
+        TwitchAccount account = repository.findById(ownerId).orElseThrow(() -> new BadRequestException("Connect a Twitch account first"));
         account.setAutoClip(enabled);
-        return status();
+        return status(ownerId);
     }
 
     @Transactional
-    public Status disconnect() {
-        repository.current().ifPresent(account -> {
+    public Status disconnect(UUID ownerId) {
+        repository.findById(ownerId).ifPresent(account -> {
             try {
                 api.revoke(account.getAccessToken()); // tell Twitch to forget the token too
             } catch (RuntimeException e) {
@@ -118,19 +127,19 @@ public class TwitchAccountService {
             }
             repository.delete(account);
         });
-        return status();
+        return status(ownerId);
     }
 
     /** True when highlights of live Twitch streams should be clipped automatically. */
     @Transactional(readOnly = true)
-    public boolean autoClipEnabled() {
-        return properties.configured() && repository.current().map(TwitchAccount::isAutoClip).orElse(false);
+    public boolean autoClipEnabled(UUID ownerId) {
+        return properties.configured() && ownerId != null && repository.findById(ownerId).map(TwitchAccount::isAutoClip).orElse(false);
     }
 
     /** A valid access token, refreshed when it is (almost) expired. {@code force} = refresh even if it looks valid. */
     @Transactional(noRollbackFor = BadRequestException.class) // the delete below must stay deleted
-    public synchronized String accessToken(boolean force) {
-        TwitchAccount account = repository.current().orElseThrow(() -> new BadRequestException("No Twitch account connected"));
+    public synchronized String accessToken(UUID ownerId, boolean force) {
+        TwitchAccount account = repository.findById(ownerId).orElseThrow(() -> new BadRequestException("No Twitch account connected"));
         if (!force && account.getExpiresAt().isAfter(clock.instant().plus(REFRESH_MARGIN))) {
             return account.getAccessToken();
         }
