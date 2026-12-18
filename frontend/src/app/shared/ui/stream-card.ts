@@ -56,7 +56,7 @@ import { StreamThumb } from './stream-thumb';
     .row { justify-content: space-between; gap: 0.5rem; }
     strong { font-size: 0.9375rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .meta { font-size: 0.8125rem; color: var(--hc-text-3); }
-    .watching { color: var(--hc-cyan); }
+    .watching { color: var(--hc-success); }
     @media (max-width: 600px) {
       .row { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
     }

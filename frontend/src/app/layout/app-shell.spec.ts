@@ -51,4 +51,17 @@ describe('AppShell', () => {
     expect(status.getAttribute('data-state')).toBe('down');
     expect(status.textContent).toContain('Unreachable');
   });
+
+  it('skip link moves focus to the page content instead of leaving the dashboard', async () => {
+    const page = await renderWithBackendResponse((req) => req.flush({ status: 'UP' }));
+    document.body.appendChild(page);
+    const skip = page.querySelector<HTMLAnchorElement>('.skip-link')!;
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+    skip.dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBe(true); // "#main-content" would resolve against <base href="/"> = the homepage
+    expect(document.activeElement?.id).toBe('main-content');
+    page.remove();
+  });
 });

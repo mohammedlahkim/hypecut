@@ -36,6 +36,12 @@ export class AppShell {
     localStorage.setItem(COLLAPSED_KEY, String(this.collapsed()));
   }
 
+  /** A bare "#main-content" resolves against <base href="/"> and would open the homepage: focus the content here. */
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    document.getElementById('main-content')?.focus();
+  }
+
   protected openAnalyze(): void {
     this.analyzeDialog().open();
   }

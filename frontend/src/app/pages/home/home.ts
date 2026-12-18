@@ -10,7 +10,7 @@ import { clock, findHighlights, SAMPLE_STREAM } from './sample-stream';
 const USUAL = { messages: 20, chatters: 8 } as const;
 const TRY_START = { messages: 30, chatters: 10 } as const;
 /** Same query as .track.held in home.scss: where the four-moments stage is pinned and scrolled through. */
-const HELD_MEDIA = '(min-width: 900px) and (min-height: 600px)';
+const HELD_MEDIA = '(min-width: 900px) and (min-height: 760px)';
 
 /** Public homepage: what HYPECUT does, shown on a sample stream, ending in "Open the dashboard". Calls no API. */
 @Component({
@@ -99,7 +99,7 @@ export class Home {
         if (!el) return;
         const rect = el.getBoundingClientRect();
         const travel = rect.height - window.innerHeight;
-        if (!matchMedia(HELD_MEDIA).matches || travel <= 0) {
+        if (typeof matchMedia !== 'function' || !matchMedia(HELD_MEDIA).matches || travel <= 0) {
           this.progress.set(null); // stage not held (phones, short screens): show it complete
           return;
         }
