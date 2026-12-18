@@ -144,20 +144,32 @@
         <h2>Three platforms, one reader</h2>
         <p class="lead">Each platform hands over its chat differently. The score and the clips work the same on all three.</p>
       </div>
-      <dl class="records">
-        <div class="record fx-lift">
-          <dt><span class="mark" style="--brand: var(--hc-twitch)"></span>Twitch</dt>
-          <dd>Joins the chat as an anonymous viewer and keeps the connection open. Nothing to set up.</dd>
-        </div>
-        <div class="record fx-lift">
-          <dt><span class="mark" style="--brand: var(--hc-kick)"></span>Kick</dt>
-          <dd>Kick sends every message to HYPECUT through its official webhooks, each one signature-checked. Needs a Kick app and a public address.</dd>
-        </div>
-        <div class="record fx-lift">
-          <dt><span class="mark" style="--brand: var(--hc-youtube)"></span>YouTube</dt>
-          <dd>Asks YouTube for new messages at the pace YouTube sets. Needs a YouTube Data API key.</dd>
-        </div>
-      </dl>
+      <ul class="platform-cards">
+        <li class="platform fx-lift" style="--brand: var(--hc-twitch)">
+          <img src="art/streamer-twitch-900.webp" srcset="art/streamer-twitch-480.webp 480w, art/streamer-twitch-900.webp 900w"
+               sizes="(max-width: 760px) 92vw, 30vw" alt="" loading="lazy" decoding="async" />
+          <div class="platform-text">
+            <h3><span class="mark"></span>Twitch</h3>
+            <p>Joins the chat as an anonymous viewer and keeps the connection open. Nothing to set up.</p>
+          </div>
+        </li>
+        <li class="platform fx-lift" style="--brand: var(--hc-kick)">
+          <img src="art/streamer-kick-900.webp" srcset="art/streamer-kick-480.webp 480w, art/streamer-kick-900.webp 900w"
+               sizes="(max-width: 760px) 92vw, 30vw" alt="" loading="lazy" decoding="async" />
+          <div class="platform-text">
+            <h3><span class="mark"></span>Kick</h3>
+            <p>Kick sends every message to HYPECUT through its official webhooks, each one signature-checked. Needs a Kick app and a public address.</p>
+          </div>
+        </li>
+        <li class="platform fx-lift" style="--brand: var(--hc-youtube)">
+          <img src="art/streamer-youtube-900.webp" srcset="art/streamer-youtube-480.webp 480w, art/streamer-youtube-900.webp 900w"
+               sizes="(max-width: 760px) 92vw, 30vw" alt="" loading="lazy" decoding="async" />
+          <div class="platform-text">
+            <h3><span class="mark"></span>YouTube</h3>
+            <p>Asks YouTube for new messages at the pace YouTube sets. Needs a YouTube Data API key.</p>
+          </div>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -217,6 +229,7 @@
 
   <!-- Close -->
   <section class="close">
+    <img class="close-art" src="art/streamer-twitch-900.webp" alt="" loading="lazy" decoding="async" />
     <div class="wrap close-grid">
       <h2>See what your chat already knows.</h2>
       <div class="close-action">

@@ -75,7 +75,7 @@ const PLAY: [number, number][] = [
         fill: none;
         stroke: #b98cff;
         stroke-width: 2;
-        filter: drop-shadow(0 0 6px rgba(155, 92, 255, 0.9));
+        stroke-opacity: 0.8;
       }
       .ring.thin {
         stroke: #22e1ff;
@@ -83,11 +83,11 @@ const PLAY: [number, number][] = [
         stroke-opacity: 0.7;
       }
       .play {
-        fill: rgba(155, 92, 255, 0.22);
+        fill: rgba(155, 92, 255, 0.1);
         stroke: url(#hs-play);
         stroke-width: 2.5;
         stroke-linejoin: round;
-        filter: drop-shadow(0 0 10px rgba(34, 225, 255, 0.6));
+
       }
     }
     :host(.ready) .fallback {
@@ -167,11 +167,11 @@ export class HeroScene {
 
     // the ring: a solid glowing circle, a thin dashed cyan orbit, and a faint halo tube
     const ringGeo = keep(new THREE.TorusGeometry(1.5, 0.035, 12, 128));
-    const ring = new THREE.Mesh(ringGeo, keep(new THREE.MeshBasicMaterial({ color: 0xb98cff })));
+    const ring = new THREE.Mesh(ringGeo, keep(new THREE.MeshBasicMaterial({ color: 0x9a78e0, transparent: true, opacity: 0.85 })));
     const haloGeo = keep(new THREE.TorusGeometry(1.5, 0.14, 12, 128));
     const halo = new THREE.Mesh(
       haloGeo,
-      keep(new THREE.MeshBasicMaterial({ color: 0x7436ff, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false })),
+      keep(new THREE.MeshBasicMaterial({ color: 0x7436ff, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false })),
     );
     const orbitPoints = Array.from({ length: 129 }, (_, i) => {
       const a = (i / 128) * Math.PI * 2;
@@ -180,7 +180,7 @@ export class HeroScene {
     const orbitGeo = keep(new THREE.BufferGeometry().setFromPoints(orbitPoints));
     const orbit = new THREE.Line(
       orbitGeo,
-      keep(new THREE.LineDashedMaterial({ color: 0x22e1ff, dashSize: 0.05, gapSize: 0.12, transparent: true, opacity: 0.75 })),
+      keep(new THREE.LineDashedMaterial({ color: 0x22e1ff, dashSize: 0.05, gapSize: 0.12, transparent: true, opacity: 0.4 })),
     );
     orbit.computeLineDistances();
 
@@ -196,10 +196,10 @@ export class HeroScene {
     playGeo.translate(0, 0, -0.19);
     const playFill = new THREE.Mesh(
       playGeo,
-      keep(new THREE.MeshBasicMaterial({ color: 0x9b5cff, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false })),
+      keep(new THREE.MeshBasicMaterial({ color: 0x9b5cff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false })),
     );
     const playEdgeGeo = keep(new THREE.EdgesGeometry(playGeo, 20));
-    const playEdges = new THREE.LineSegments(playEdgeGeo, keep(new THREE.LineBasicMaterial({ color: 0x22e1ff })));
+    const playEdges = new THREE.LineSegments(playEdgeGeo, keep(new THREE.LineBasicMaterial({ color: 0x7fd8ea, transparent: true, opacity: 0.8 })));
     const play = new THREE.Group();
     play.add(playFill, playEdges);
     button.add(halo, ring, orbit, play);
@@ -232,7 +232,7 @@ export class HeroScene {
           size: small ? 0.045 : 0.035,
           vertexColors: true,
           transparent: true,
-          opacity: 0.9,
+          opacity: 0.6,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         }),
