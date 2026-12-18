@@ -20,6 +20,7 @@ import { HYPE_LEVEL_LABEL, hypeLevel } from '../../core/hype/hype-level';
 import { timeAgo } from '../../core/time/time';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { HypeScore } from '../../shared/ui/hype-score';
+import { HypeWaveform } from '../../shared/fx/hype-waveform';
 import { Icons } from '../../shared/ui/icons';
 import { PlatformBadge } from '../../shared/ui/platform-badge';
 
@@ -34,7 +35,7 @@ type FeedState = 'connecting' | 'connected' | 'reconnecting';
  */
 @Component({
   selector: 'app-stream-dashboard',
-  imports: [HypeChart, FormsModule, DecimalPipe, DatePipe, LucideAngularModule, EmptyState, HypeScore, PlatformBadge],
+  imports: [HypeChart, FormsModule, DecimalPipe, DatePipe, LucideAngularModule, EmptyState, HypeScore, PlatformBadge, HypeWaveform],
   templateUrl: './stream-dashboard.html',
   styleUrl: './stream-dashboard.scss',
 })
@@ -72,6 +73,12 @@ export class StreamDashboard implements OnInit {
   protected recordingStart = '';
 
   protected readonly latest = computed(() => this.points().at(-1) ?? null);
+  /** Time of the newest live highlight: the waveform flashes when it changes. */
+  protected readonly lastHighlightAt = computed(() => {
+    const points = this.points();
+    for (let i = points.length - 1; i >= 0; i--) if (points[i].highlight) return points[i].at;
+    return null;
+  });
   /** A YouTube "watch?v=" link is stored as VOD but may be live: let the backend check. */
   protected readonly canMonitor = computed(() => {
     const stream = this.stream();

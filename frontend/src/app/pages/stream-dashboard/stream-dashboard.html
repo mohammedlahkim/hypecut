@@ -58,7 +58,7 @@
 
       <!-- ============ LIVE HYPE ============ -->
       @let now = latest();
-      <section class="card live appear" [attr.data-level]="level()">
+      <section class="card live hud appear" [attr.data-level]="level()">
         <div class="card-header">
           <h3><lucide-icon [img]="icons.Gauge" [size]="16" /> Live hype</h3>
           <span class="feed" [attr.data-state]="monitoring() ? feed() : 'idle'">
@@ -132,6 +132,8 @@
         <div class="chart-wrap">
           <app-hype-chart [points]="points()" />
         </div>
+        <!-- the chat as an oscilloscope: swing = live score, a pulse per score, lime flash per highlight -->
+        <hc-hype-waveform class="wave" [score]="now?.score ?? null" [highlightAt]="lastHighlightAt()" />
       </section>
 
       <!-- ============ RECORDING ============ -->

@@ -22,7 +22,11 @@
   letter-spacing: 0.01em;
 
   span span {
-    color: var(--hc-purple);
+    /* energy gradient on the light end of the palette: 6:1 or more on the sidebar */
+    background: linear-gradient(90deg, var(--hc-purple-bright), var(--hc-cyan) 60%, var(--hc-lime));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   &:hover {

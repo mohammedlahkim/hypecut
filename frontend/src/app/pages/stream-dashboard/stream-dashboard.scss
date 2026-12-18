@@ -518,3 +518,11 @@
     font-size: 1.4rem;
   }
 }
+
+/* the live waveform sits under the meter, across the whole card */
+.wave {
+  margin: 1rem -0.25rem 0;
+  height: 96px;
+  border-top: 1px solid var(--hc-border);
+  background: linear-gradient(180deg, rgba(116, 54, 255, 0.06), transparent 70%);
+}
