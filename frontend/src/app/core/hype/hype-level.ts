@@ -1,6 +1,6 @@
 /**
  * The 4 visual levels of a hype score (0-100), used everywhere for colors:
- * Heat scale, like embers: ash = normal chat, amber = warming up, ember = highlight territory, red = viral.
+ * Energy scale: cold blue = normal chat, cyan = warming up, violet = highlight territory, acid lime = viral.
  * 50 is the backend's highlight threshold, so "high" and "viral" are always highlights.
  */
 export type HypeLevel = 'calm' | 'rising' | 'high' | 'viral';
@@ -21,8 +21,8 @@ export const HYPE_LEVEL_LABEL: Record<HypeLevel, string> = {
 
 /** Same colors as the CSS tokens, for Chart.js (which cannot read CSS variables). */
 export const HYPE_LEVEL_COLOR: Record<HypeLevel, string> = {
-  calm: '#a59f95',
-  rising: '#f2a93b',
-  high: '#ff8a64',
-  viral: '#ff6a5c',
+  calm: '#7383ff',
+  rising: '#22e1ff',
+  high: '#c06bff',
+  viral: '#c6ff3d',
 };

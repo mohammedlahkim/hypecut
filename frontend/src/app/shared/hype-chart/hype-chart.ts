@@ -4,8 +4,8 @@ import { Chart } from '../chart-theme';
 import { HypeResult } from '../../core/api/models';
 import { HYPE_LEVEL_COLOR, hypeLevel } from '../../core/hype/hype-level';
 
-const HYPE_COLOR = '#ff5b2e';
-const MESSAGES_COLOR = '#a59f95';
+const HYPE_COLOR = '#b98cff';
+const MESSAGES_COLOR = '#22e1ff';
 
 /**
  * Live line chart: hype score (0-100, left axis) and messages per window (right axis).
@@ -40,15 +40,15 @@ export class HypeChart implements OnDestroy {
               // soft purple glow under the curve, fading to nothing at the bottom
               backgroundColor: (ctx) => {
                 const area = ctx.chart.chartArea;
-                if (!area) return 'rgba(255, 91, 46, 0.12)';
+                if (!area) return 'rgba(155, 92, 255, 0.14)';
                 const g = ctx.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-                g.addColorStop(0, 'rgba(255, 91, 46, 0.28)');
-                g.addColorStop(1, 'rgba(255, 91, 46, 0)');
+                g.addColorStop(0, 'rgba(155, 92, 255, 0.38)');
+                g.addColorStop(1, 'rgba(155, 92, 255, 0)');
                 return g;
               },
               fill: true,
               tension: 0.35,
-              pointBorderColor: '#2d2822',
+              pointBorderColor: '#141024',
             },
             {
               label: 'Messages / 5 s',

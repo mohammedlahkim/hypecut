@@ -48,13 +48,13 @@
   color: var(--hc-text-2);
   border: 1px solid var(--hc-border);
 
-  &[data-tone='success'] { color: var(--hc-success); background: rgba(92, 201, 138, 0.1); border-color: rgba(92, 201, 138, 0.28); }
-  &[data-tone='warning'] { color: var(--hc-warning); background: rgba(242, 169, 59, 0.1); border-color: rgba(242, 169, 59, 0.28); }
-  &[data-tone='danger'] { color: var(--hc-danger); background: rgba(255, 106, 92, 0.1); border-color: rgba(255, 106, 92, 0.28); }
+  &[data-tone='success'] { color: var(--hc-success); background: rgba(61, 255, 168, 0.1); border-color: rgba(61, 255, 168, 0.28); }
+  &[data-tone='warning'] { color: var(--hc-warning); background: rgba(255, 197, 61, 0.1); border-color: rgba(255, 197, 61, 0.28); }
+  &[data-tone='danger'] { color: var(--hc-danger); background: rgba(255, 92, 122, 0.1); border-color: rgba(255, 92, 122, 0.28); }
   &[data-tone='info'],
   &[data-tone='live'] { color: var(--hc-text-2); background: var(--hc-elevated); border-color: var(--hc-border-strong); }
-  &[data-tone='purple'] { color: var(--hc-purple-bright); background: rgba(255, 91, 46, 0.1); border-color: rgba(255, 91, 46, 0.32); }
-  &[data-tone='pink'] { color: var(--hc-purple-bright); background: rgba(255, 91, 46, 0.1); border-color: rgba(255, 91, 46, 0.32); }
+  &[data-tone='purple'] { color: var(--hc-purple-bright); background: rgba(155, 92, 255, 0.12); border-color: rgba(155, 92, 255, 0.36); }
+  &[data-tone='pink'] { color: var(--hc-lime); background: rgba(198, 255, 61, 0.08); border-color: rgba(198, 255, 61, 0.3); }
 }
 
 /* Pulsing dot for LIVE / connected states */
@@ -86,8 +86,9 @@
   border-radius: var(--hc-radius-sm);
   font-size: 0.8125rem;
   font-weight: 650;
-  color: var(--hc-on-accent);
+  color: var(--hc-bg); /* 5.8:1 on live red */
   background: var(--hc-viral);
+  box-shadow: 0 0 14px -2px rgba(255, 59, 92, 0.7);
 }
 
 /* Equalizer bars: the "something is live" signature, used only where a chat is really being read */
@@ -116,8 +117,8 @@
 }
 
 /* Hype levels: data-level="calm|rising|high|viral" (see core/hype/hype-level.ts) */
-/* heat scale, like embers: ash when chat is calm, amber, ember, then live red at the peak */
-[data-level='calm'] { --level-color: #a59f95; --level-bg: rgba(245, 239, 232, 0.07); }
-[data-level='rising'] { --level-color: #f2a93b; --level-bg: rgba(242, 169, 59, 0.12); }
-[data-level='high'] { --level-color: #ff8a64; --level-bg: rgba(255, 91, 46, 0.14); }
-[data-level='viral'] { --level-color: #ff6a5c; --level-bg: rgba(255, 59, 48, 0.16); }
+/* energy scale: cold blue when chat is calm, cyan, violet, then acid lime at the peak */
+[data-level='calm'] { --level-color: #7383ff; --level-bg: rgba(115, 131, 255, 0.1); }
+[data-level='rising'] { --level-color: #22e1ff; --level-bg: rgba(34, 225, 255, 0.1); }
+[data-level='high'] { --level-color: #c06bff; --level-bg: rgba(192, 107, 255, 0.14); }
+[data-level='viral'] { --level-color: #c6ff3d; --level-bg: rgba(198, 255, 61, 0.14); }

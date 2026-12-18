@@ -1,11 +1,14 @@
-/* Buttons. A plain <button> is primary (the one ember fill in a view); add .btn-secondary, .btn-ghost, .btn-danger, .btn-sm, .btn-icon. */
+/* Buttons. A plain <button> is primary (the violet energy fill); add .btn-secondary, .btn-ghost, .btn-danger, .btn-sm, .btn-icon. */
 button,
 .btn {
-  --btn-bg: var(--hc-purple);
+  --btn-bg: var(--hc-gradient-brand);
   --btn-color: var(--hc-on-accent);
-  --btn-border: var(--hc-purple);
+  --btn-border: rgba(185, 140, 255, 0.55);
+  --btn-glow: 0 0 0 0 transparent;
 
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -16,6 +19,7 @@ button,
   border-radius: var(--hc-radius-sm);
   background: var(--btn-bg);
   color: var(--btn-color);
+  box-shadow: var(--btn-glow);
   font: inherit;
   font-size: 0.875rem;
   font-weight: 600;
@@ -23,24 +27,40 @@ button,
   text-decoration: none;
   cursor: pointer;
   user-select: none;
-  /* flat: no edge, no glow, no gradient. Hover lightens the fill, press nudges it down 1px. */
   transition:
-    transform var(--hc-fast) var(--hc-ease),
+    transform var(--hc-base) var(--hc-spring),
+    box-shadow var(--hc-base) var(--hc-ease),
     border-color var(--hc-base) var(--hc-ease),
     background-color var(--hc-base) var(--hc-ease),
     color var(--hc-base) var(--hc-ease),
     opacity var(--hc-base) var(--hc-ease);
 
+  /* a thin sheen that sweeps across the fill on hover */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+
   &:hover:not(:disabled) {
-    --btn-bg: #ff7247;
-    --btn-border: #ff7247;
+    --btn-glow: 0 0 0 1px rgba(185, 140, 255, 0.5), 0 8px 28px -8px rgba(116, 54, 255, 0.8);
     color: var(--btn-color);
     text-decoration: none;
+    transform: translateY(-1px);
+
+    &::after {
+      transform: translateX(120%);
+      transition: transform 650ms var(--hc-ease);
+    }
   }
 
   &:active:not(:disabled) {
-    transform: translateY(1px);
-    transition-duration: 60ms;
+    transform: translateY(1px) scale(0.97);
+    transition-duration: 80ms;
   }
 
   &:disabled {
@@ -49,7 +69,7 @@ button,
   }
 }
 
-/* Quiet button: a 1px line in the ink, no fill */
+/* Quiet button: a 1px violet line, no fill, no sheen */
 .btn-secondary,
 button.ghost {
   --btn-bg: transparent;
@@ -58,8 +78,32 @@ button.ghost {
 
   &:hover:not(:disabled) {
     --btn-bg: var(--hc-elevated);
-    --btn-border: rgba(245, 239, 232, 0.3);
+    --btn-border: rgba(210, 190, 255, 0.3);
   }
+}
+
+/* Only the primary gets the sheen and the violet glow */
+.btn-secondary,
+.btn-ghost,
+.btn-cyan,
+.btn-danger,
+button.ghost {
+  &::after { display: none; }
+
+  &:hover:not(:disabled) {
+    --btn-glow: 0 0 0 0 transparent;
+    transform: none;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+.btn-secondary:hover:not(:disabled),
+.btn-cyan:hover:not(:disabled) {
+  --btn-border: rgba(185, 140, 255, 0.55);
+  --btn-glow: 0 0 18px -8px rgba(155, 92, 255, 0.9);
 }
 
 /* Text-only button, for icons and toolbars */
@@ -83,7 +127,7 @@ button.ghost {
 
   &:hover:not(:disabled) {
     --btn-bg: var(--hc-elevated);
-    --btn-border: rgba(245, 239, 232, 0.3);
+    --btn-border: rgba(210, 190, 255, 0.3);
   }
 }
 
@@ -91,20 +135,20 @@ button.ghost {
 .btn-danger {
   --btn-bg: transparent;
   --btn-color: var(--hc-danger);
-  --btn-border: rgba(255, 106, 92, 0.45);
+  --btn-border: rgba(255, 92, 122, 0.45);
 
   &:hover:not(:disabled) {
     --btn-bg: var(--hc-viral);
-    --btn-color: var(--hc-on-accent);
+    --btn-color: var(--hc-bg);
     --btn-border: var(--hc-viral);
   }
 }
 
 button.ghost.danger {
   &:hover:not(:disabled) {
-    --btn-bg: rgba(255, 106, 92, 0.12);
+    --btn-bg: rgba(255, 92, 122, 0.12);
     --btn-color: var(--hc-danger);
-    --btn-border: rgba(255, 106, 92, 0.45);
+    --btn-border: rgba(255, 92, 122, 0.45);
   }
 }
 

@@ -7,15 +7,15 @@
   padding: 0.75rem 1rem;
   border-radius: var(--hc-radius);
   font-size: 0.875rem;
-  background: rgba(255, 106, 92, 0.08);
-  border: 1px solid rgba(255, 106, 92, 0.3);
+  background: rgba(255, 92, 122, 0.08);
+  border: 1px solid rgba(255, 92, 122, 0.3);
   color: #ffc4bc;
   animation: hc-fade-up var(--hc-base) var(--hc-ease);
 }
 
 .alert-success {
-  background: rgba(92, 201, 138, 0.08);
-  border-color: rgba(92, 201, 138, 0.3);
+  background: rgba(61, 255, 168, 0.08);
+  border-color: rgba(61, 255, 168, 0.3);
   color: #b6ecc9;
 }
 

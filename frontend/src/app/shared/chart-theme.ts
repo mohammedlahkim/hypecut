@@ -8,18 +8,18 @@ Chart.register(...registerables);
 
 Chart.defaults.font.family = "'Figtree Variable', 'Figtree', system-ui, sans-serif";
 Chart.defaults.font.size = 12;
-Chart.defaults.color = '#a59f95';
-Chart.defaults.borderColor = 'rgba(245, 239, 232, 0.07)';
+Chart.defaults.color = '#9a92bd';
+Chart.defaults.borderColor = 'rgba(185, 140, 255, 0.08)';
 Chart.defaults.plugins.legend.labels.boxWidth = 10;
 Chart.defaults.plugins.legend.labels.boxHeight = 10;
 Chart.defaults.plugins.legend.labels.usePointStyle = true;
-Chart.defaults.plugins.legend.labels.color = '#c4beb5';
+Chart.defaults.plugins.legend.labels.color = '#c3bce0';
 Object.assign(Chart.defaults.plugins.tooltip, {
-  backgroundColor: '#38322b',
-  borderColor: 'rgba(245, 239, 232, 0.16)',
+  backgroundColor: '#1c1631',
+  borderColor: 'rgba(185, 140, 255, 0.3)',
   borderWidth: 1,
-  titleColor: '#f5efe8',
-  bodyColor: '#c4beb5',
+  titleColor: '#f2efff',
+  bodyColor: '#c3bce0',
   padding: 10,
   cornerRadius: 6,
   displayColors: true,

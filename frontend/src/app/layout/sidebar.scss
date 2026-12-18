@@ -77,7 +77,7 @@ nav {
     &:hover {
       color: var(--hc-text);
       text-decoration: none;
-      background: rgba(245, 239, 232, 0.04);
+      background: rgba(210, 190, 255, 0.04);
     }
 
     &.active {
@@ -169,9 +169,9 @@ nav {
   text-align: left;
 
   &:hover:not(:disabled) {
-    --btn-bg: rgba(245, 239, 232, 0.04);
+    --btn-bg: rgba(210, 190, 255, 0.04);
     --btn-color: var(--hc-text);
-    background: rgba(245, 239, 232, 0.04);
+    background: rgba(210, 190, 255, 0.04);
     color: var(--hc-text);
     text-decoration: none;
   }

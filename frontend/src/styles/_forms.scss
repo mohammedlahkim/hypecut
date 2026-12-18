@@ -28,14 +28,14 @@ textarea,
   }
 
   &:hover:not(:disabled) {
-    border-color: rgba(245, 239, 232, 0.26);
+    border-color: rgba(210, 190, 255, 0.26);
   }
 
   &:focus {
     outline: none;
     border-color: var(--hc-purple);
     background: var(--hc-card);
-    box-shadow: 0 0 0 3px rgba(255, 91, 46, 0.22);
+    box-shadow: 0 0 0 3px rgba(155, 92, 255, 0.22);
   }
 
   &:disabled {
