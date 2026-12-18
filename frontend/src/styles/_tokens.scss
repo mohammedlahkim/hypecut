@@ -1,78 +1,82 @@
 /* ==========================================================================
    HYPECUT design tokens — the only place colors, radii, shadows and timings live.
-   Direction "signal": a dark arena at night. Deep black-purple grounds, electric violet as the
-   action colour, cyan and acid lime as energy. Hype heats from cold blue to cyan, violet, then
-   acid lime at the peak. Glow is allowed, but soft and only on energy (actions, live, peaks).
+   Direction "Underground Arena": an esports operations center. Graphite and charcoal surfaces,
+   acid green as the one action colour, orange and red only for alerts. Hype heats from steel
+   to acid green, orange, then a red alert at the peak. No glow: light comes from contrast.
    ========================================================================== */
 :root {
   color-scheme: dark;
 
-  /* Surfaces, from the deepest to the most elevated */
-  --hc-bg: #07050d;
-  --hc-bg-2: #0b0814;
-  --hc-card: #141024;
-  --hc-elevated: #1c1631;
-  --hc-hover: #251d40;
+  /* Surfaces: graphite, from the deepest to the most raised */
+  --hc-bg: #0b0c0b;
+  --hc-bg-2: #080908;
+  --hc-card: #151816;
+  --hc-elevated: #1d211e;
+  --hc-hover: #262b27;
 
-  /* Accent + energy (old variable names kept so every page follows) */
-  --hc-purple: #7436ff; /* electric violet: action fill (white text 5.6:1) */
-  --hc-purple-bright: #b98cff; /* violet on text, links, focus: 6.2:1 or more */
-  --hc-purple-deep: #5a22d6;
-  --hc-on-accent: #ffffff;
-  --hc-cyan: #22e1ff; /* signal cyan */
-  --hc-violet: #c06bff;
-  --hc-pink: #c06bff;
-  --hc-lime: #c6ff3d; /* acid lime: the peak, highlights */
-  --hc-viral: #ff3b5c; /* live red */
+  /* Accent and alerts (old variable names kept so every page follows) */
+  --hc-purple: #b4ff1f; /* acid green: action fill, dark text on it 16:1 */
+  --hc-purple-bright: #c8ff5a; /* acid green on text, links, focus */
+  --hc-purple-deep: #7fbf00;
+  --hc-on-accent: #0b0c0b;
+  --hc-acid: #b4ff1f;
+  --hc-orange: #ff7a1a; /* alert */
+  --hc-cyan: #9aa39a; /* steel */
+  --hc-violet: #ff7a1a;
+  --hc-pink: #ffc229;
+  --hc-lime: #b4ff1f;
+  --hc-viral: #ff3d33; /* red alert */
 
   /* Text */
-  --hc-text: #f2efff;
-  --hc-text-2: #c3bce0; /* 8.7:1 or more */
-  --hc-text-3: #9a92bd; /* muted: 5.4:1 or more on every surface */
+  --hc-text: #eef2ea;
+  --hc-text-2: #b8beb3; /* 7.6:1 or more */
+  --hc-text-3: #8d9489; /* muted: 4.6:1 or more on every surface */
 
-  /* Lines */
-  --hc-border: rgba(185, 140, 255, 0.12);
-  --hc-border-strong: rgba(185, 140, 255, 0.24);
+  /* Lines: hairlines in steel */
+  --hc-border: rgba(214, 224, 208, 0.1);
+  --hc-border-strong: rgba(214, 224, 208, 0.2);
 
   /* Status */
-  --hc-success: #3dffa8;
-  --hc-warning: #ffc53d;
-  --hc-danger: #ff5c7a;
+  --hc-success: #3ee07f;
+  --hc-warning: #ffc229;
+  --hc-danger: #ff5d52;
 
   /* Platforms (official brand colors) */
   --hc-twitch: #9146ff;
   --hc-kick: #53fc18;
   --hc-youtube: #ff0033;
 
-  /* Shape: sharp-ish, like a HUD */
-  --hc-radius-sm: 6px;
-  --hc-radius: 10px;
-  --hc-radius-lg: 16px;
+  /* Shape: sharp, machined. --hc-cut is the corner chamfer used by .cut shapes */
+  --hc-radius-sm: 2px;
+  --hc-radius: 3px;
+  --hc-radius-lg: 4px;
+  --hc-cut: 10px;
 
-  /* Depth (no glow: legacy glow names now resolve to plain outlines) */
-  --hc-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.9);
-  --hc-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 50px -28px rgba(0, 0, 0, 0.9);
-  --hc-glow-purple: 0 0 0 1px rgba(185, 140, 255, 0.4);
-  --hc-glow-cyan: 0 0 0 1px rgba(34, 225, 255, 0.35);
-  --hc-glow-pink: 0 0 0 1px rgba(198, 255, 61, 0.35);
-  --hc-glow-lime: var(--hc-glow-pink);
+  /* Depth (no glow: legacy glow names resolve to plain outlines) */
+  --hc-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 40px -24px rgba(0, 0, 0, 0.95);
+  --hc-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 22px 50px -26px rgba(0, 0, 0, 1);
+  --hc-glow-purple: 0 0 0 1px rgba(180, 255, 31, 0.45);
+  --hc-glow-cyan: 0 0 0 1px rgba(154, 163, 154, 0.45);
+  --hc-glow-pink: 0 0 0 1px rgba(255, 122, 26, 0.5);
+  --hc-glow-lime: var(--hc-glow-purple);
 
-  /* Fills */
-  --hc-gradient-brand: linear-gradient(135deg, #8a4dff, #6a2cff 55%, #5420e0);
-  --hc-gradient-energy: linear-gradient(90deg, #22e1ff, #9b5cff 50%, #c6ff3d);
-  --hc-gradient-hype: linear-gradient(90deg, #7383ff, #22e1ff 35%, #c06bff 65%, #c6ff3d);
+  /* Fills: flat, no decorative gradients. The hype scale is the one gradient, and it is data. */
+  --hc-gradient-brand: var(--hc-purple);
+  --hc-gradient-energy: var(--hc-purple);
+  --hc-gradient-hype: linear-gradient(90deg, #9aa39a, #b4ff1f 40%, #ff7a1a 70%, #ff3d33);
 
-  /* Typography */
+  /* Typography: condensed display for headings and numbers, mono for readouts */
   --hc-font: 'Figtree Variable', 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --hc-font-display: 'Space Grotesk Variable', 'Space Grotesk', var(--hc-font);
-  --hc-font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  --hc-font-display: 'Oswald Variable', 'Oswald', 'Arial Narrow', var(--hc-font);
+  --hc-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
-  /* Motion */
+  /* Motion: mechanical. --hc-mech is a short snap with no overshoot */
   --hc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --hc-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --hc-spring: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --hc-mech: cubic-bezier(0.7, 0, 0.2, 1);
   --hc-fast: 120ms;
-  --hc-base: 200ms;
-  --hc-slow: 400ms;
+  --hc-base: 180ms;
+  --hc-slow: 360ms;
 
   /* Layout */
   --hc-sidebar: 232px;

@@ -12,7 +12,7 @@ describe('hypeLevel', () => {
     expect(hypeLevel(100)).toBe('viral');
   });
 
-  it('colours the levels from cold blue to acid lime at the peak', () => {
-    expect(HYPE_LEVEL_COLOR).toEqual({ calm: '#7383ff', rising: '#22e1ff', high: '#c06bff', viral: '#c6ff3d' });
+  it('colours the levels from steel to a red alert at the peak', () => {
+    expect(HYPE_LEVEL_COLOR).toEqual({ calm: '#9aa39a', rising: '#b4ff1f', high: '#ff7a1a', viral: '#ff3d33' });
   });
 });

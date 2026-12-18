@@ -37,18 +37,18 @@ export class DesignSystem {
   }
   protected readonly sample = signal(1280);
   protected readonly colors = [
-    ['--hc-bg', '#07050D'],
-    ['--hc-bg-2', '#0B0814'],
-    ['--hc-card', '#141024'],
-    ['--hc-elevated', '#1C1631'],
-    ['--hc-purple', '#7436FF'],
-    ['--hc-purple-bright', '#B98CFF'],
-    ['--hc-cyan', '#22E1FF'],
-    ['--hc-lime', '#C6FF3D'],
-    ['--hc-viral', '#FF3B5C'],
-    ['--hc-text', '#F2EFFF'],
-    ['--hc-text-2', '#C3BCE0'],
-    ['--hc-text-3', '#9A92BD'],
+    ['--hc-bg', '#0B0C0B'],
+    ['--hc-bg-2', '#080908'],
+    ['--hc-card', '#151816'],
+    ['--hc-elevated', '#1D211E'],
+    ['--hc-purple', '#7FBF00'],
+    ['--hc-purple-bright', '#C8FF5A'],
+    ['--hc-cyan', '#9AA39A'],
+    ['--hc-lime', '#B4FF1F'],
+    ['--hc-viral', '#FF3D33'],
+    ['--hc-text', '#EEF2EA'],
+    ['--hc-text-2', '#B8BEB3'],
+    ['--hc-text-3', '#8D9489'],
   ];
 
   protected reroll(): void {

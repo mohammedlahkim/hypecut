@@ -17,12 +17,12 @@ const H = 300;
     <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" preserveAspectRatio="none" [attr.data-state]="still() ? 'still' : 'draw'"
          role="img" [attr.aria-label]="label()">
       <defs>
-        <!-- the energy line: cold violet at calm heights, cyan, then acid lime at the peaks -->
+        <!-- the signal: steel at calm heights, acid green above, orange then red alert at the peaks -->
         <linearGradient [attr.id]="gradId" gradientUnits="userSpaceOnUse" x1="0" [attr.y1]="H" x2="0" y2="0">
-          <stop offset="0" stop-color="#7436ff" />
-          <stop offset="0.45" stop-color="#b98cff" />
-          <stop offset="0.7" stop-color="#22e1ff" />
-          <stop offset="1" stop-color="#c6ff3d" />
+          <stop offset="0" stop-color="#7d857b" />
+          <stop offset="0.42" stop-color="#b4ff1f" />
+          <stop offset="0.66" stop-color="#ff7a1a" />
+          <stop offset="1" stop-color="#ff3d33" />
         </linearGradient>
       </defs>
       <path class="area" [attr.d]="area()" />

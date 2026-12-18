@@ -31,7 +31,8 @@
             ],
             "styles": [
               "node_modules/@fontsource-variable/figtree/index.css",
-              "node_modules/@fontsource-variable/space-grotesk/index.css",
+              "node_modules/@fontsource-variable/oswald/index.css",
+              "node_modules/@fontsource-variable/jetbrains-mono/index.css",
               "src/styles.scss"
             ]
           },

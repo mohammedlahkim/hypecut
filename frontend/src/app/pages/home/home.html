@@ -1,7 +1,7 @@
 <a class="skip-link" href="#top">Skip to content</a>
 
-<!-- Calm light behind the whole page: a few soft spots in the platforms' colours, drifting slowly -->
-<hc-particle-field class="arena" [still]="still ? true : null" [seed]="20261218" />
+<!-- The arena: a target sweep behind the whole page; the pointer is the operator's crosshair -->
+<hc-scan-field class="arena" [still]="still ? true : null" [seed]="20261218" />
 
 <header class="nav">
   <div class="wrap">
@@ -18,13 +18,22 @@
 <main id="top" tabindex="-1">
   <!-- Opening: the offer, and the sample stream drawn in one stroke -->
   <section class="hero">
-    <!-- the face of HYPECUT: the streamer, fading into the page on the left and at the bottom -->
-    <img class="hero-art" src="art/streamer-twitch-1200.webp"
-         srcset="art/streamer-twitch-480.webp 480w, art/streamer-twitch-900.webp 900w, art/streamer-twitch-1200.webp 1212w"
-         sizes="(max-width: 899px) 100vw, 55vw" alt="" fetchpriority="high" decoding="async" />
+    <!-- the face of HYPECUT: one swappable file, public/art/hero-character-*.webp, held in a target lock -->
+    <div class="hero-figure" aria-hidden="true">
+      <div class="hero-frame">
+        <img class="hero-art" src="art/hero-character-960.webp"
+             srcset="art/hero-character-560.webp 560w, art/hero-character-960.webp 960w"
+             sizes="(max-width: 899px) 100vw, 58vw" alt="" fetchpriority="high" decoding="async" />
+        <div class="lock">
+          <i></i><i></i><i></i><i></i>
+          <span class="lock-tag hud-label">Target locked · hype 97</span>
+        </div>
+        <div class="scanline"></div>
+      </div>
+    </div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="hud-label hero-tag"><span class="live-dot" aria-hidden="true"></span>Live chat, scored every 5 seconds</p>
+        <p class="hud-label hero-tag"><span class="live-dot" aria-hidden="true"></span>Live · chat scored every 5 seconds</p>
         <h1>Your chat knows when it's a <span class="charged">clip</span>.</h1>
         <p class="lead">
           HYPECUT reads the live chat of your Twitch, Kick and YouTube streams, scores the hype every 5 seconds and turns
@@ -34,6 +43,13 @@
           <a class="btn btn-primary btn-lg" routerLink="/app">Open the dashboard</a>
           <a class="btn btn-secondary btn-lg" href="#how">See how it works</a>
         </div>
+        <!-- broadcast strip: the detector's numbers, oversized -->
+        <dl class="specs">
+          <div><dt>Window</dt><dd><span class="num">5</span>s</dd></div>
+          <div><dt>Cooldown</dt><dd><span class="num">30</span>s</dd></div>
+          <div><dt>Highlight at</dt><dd><span class="num">50</span></dd></div>
+          <div><dt>Platforms</dt><dd><span class="num">3</span></dd></div>
+        </dl>
       </div>
       <figure class="hero-work hud">
         <div class="readout hud-label" aria-hidden="true">
@@ -149,25 +165,22 @@
       </div>
       <ul class="platform-cards">
         <li class="platform fx-lift" style="--brand: var(--hc-twitch)">
-          <img src="art/streamer-twitch-900.webp" srcset="art/streamer-twitch-480.webp 480w, art/streamer-twitch-900.webp 900w"
-               sizes="(max-width: 760px) 92vw, 30vw" alt="" loading="lazy" decoding="async" />
           <div class="platform-text">
+            <span class="platform-num hud-label">01 · Source</span>
             <h3><span class="mark"></span>Twitch</h3>
             <p>Joins the chat as an anonymous viewer and keeps the connection open. Nothing to set up.</p>
           </div>
         </li>
         <li class="platform fx-lift" style="--brand: var(--hc-kick)">
-          <img src="art/streamer-kick-900.webp" srcset="art/streamer-kick-480.webp 480w, art/streamer-kick-900.webp 900w"
-               sizes="(max-width: 760px) 92vw, 30vw" alt="" loading="lazy" decoding="async" />
           <div class="platform-text">
+            <span class="platform-num hud-label">02 · Source</span>
             <h3><span class="mark"></span>Kick</h3>
             <p>Kick sends every message to HYPECUT through its official webhooks, each one signature-checked. Needs a Kick app and a public address.</p>
           </div>
         </li>
         <li class="platform fx-lift" style="--brand: var(--hc-youtube)">
-          <img src="art/streamer-youtube-900.webp" srcset="art/streamer-youtube-480.webp 480w, art/streamer-youtube-900.webp 900w"
-               sizes="(max-width: 760px) 92vw, 30vw" alt="" loading="lazy" decoding="async" />
           <div class="platform-text">
+            <span class="platform-num hud-label">03 · Source</span>
             <h3><span class="mark"></span>YouTube</h3>
             <p>Asks YouTube for new messages at the pace YouTube sets. Needs a YouTube Data API key.</p>
           </div>
@@ -232,7 +245,6 @@
 
   <!-- Close -->
   <section class="close">
-    <img class="close-art" src="art/streamer-kick-900.webp" alt="" loading="lazy" decoding="async" />
     <div class="wrap close-grid">
       <h2>See what your chat already knows.</h2>
       <div class="close-action">

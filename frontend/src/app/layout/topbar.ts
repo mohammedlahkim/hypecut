@@ -45,7 +45,7 @@ import { PageHeader } from './page-header';
       gap: 0.75rem;
       height: var(--hc-topbar);
       padding: 0 1.75rem;
-      background: rgba(7, 5, 13, 0.8); /* glass: the arena shows through, blurred */
+      background: rgba(11, 12, 11, 0.8); /* glass: the arena shows through, blurred */
       backdrop-filter: blur(14px) saturate(140%);
       border-bottom: 1px solid var(--hc-border);
     }

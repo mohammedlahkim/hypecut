@@ -221,7 +221,7 @@
     top: 0;
     right: 0;
     bottom: 0;
-    background: #2a2458;
+    background: #262b27;
     transition: left 600ms var(--hc-spring);
   }
 
@@ -524,5 +524,5 @@
   margin: 1rem -0.25rem 0;
   height: 96px;
   border-top: 1px solid var(--hc-border);
-  background: linear-gradient(180deg, rgba(116, 54, 255, 0.06), transparent 70%);
+  background: linear-gradient(180deg, rgba(180, 255, 31, 0.06), transparent 70%);
 }

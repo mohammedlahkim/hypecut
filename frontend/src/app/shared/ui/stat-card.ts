@@ -51,7 +51,7 @@ export type StatTone = 'purple' | 'cyan' | 'pink' | 'neutral';
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, transparent 40%, rgba(198, 255, 61, 0.55) 50%, transparent 60%);
+      background: linear-gradient(180deg, transparent 40%, rgba(180, 255, 31, 0.55) 50%, transparent 60%);
       background-size: 100% 220%;
       mix-blend-mode: screen;
       pointer-events: none;

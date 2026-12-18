@@ -43,7 +43,7 @@ import { ConfirmService } from './confirm.service';
       display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 0.35rem;
       border-radius: var(--hc-radius-sm); color: var(--hc-text-2); background: var(--hc-elevated);
     }
-    .icon.danger { color: var(--hc-danger); background: rgba(255, 92, 122, 0.12); }
+    .icon.danger { color: var(--hc-danger); background: rgba(255, 93, 82, 0.12); }
     h3 { font-size: 1.05rem; }
     p { margin: 0; font-size: 0.9rem; }
     .actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }

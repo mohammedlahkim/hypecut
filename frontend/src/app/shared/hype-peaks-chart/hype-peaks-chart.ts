@@ -41,8 +41,8 @@ export class HypePeaksChart implements OnDestroy {
               label: 'Highlights',
               data: [],
               yAxisID: 'count',
-              backgroundColor: 'rgba(155, 92, 255, 0.55)',
-              hoverBackgroundColor: '#b98cff',
+              backgroundColor: 'rgba(180, 255, 31, 0.55)',
+              hoverBackgroundColor: '#c8ff5a',
               borderRadius: 5,
               borderSkipped: false,
               maxBarThickness: 26,
@@ -53,13 +53,13 @@ export class HypePeaksChart implements OnDestroy {
               label: 'Best hype',
               data: [],
               yAxisID: 'score',
-              borderColor: 'rgba(34, 225, 255, 0.6)',
+              borderColor: 'rgba(154, 163, 154, 0.6)',
               borderWidth: 1.5,
               borderDash: [4, 4],
               pointRadius: 5,
               pointHoverRadius: 7,
               pointBorderWidth: 2,
-              pointBorderColor: '#141024',
+              pointBorderColor: '#151816',
               spanGaps: true,
               tension: 0.35,
               order: 1,
@@ -96,7 +96,7 @@ export class HypePeaksChart implements OnDestroy {
     this.chart.data.labels = days.map((d) => d.label);
     bars.data = days.map((d) => d.highlights);
     (bars as { backgroundColor?: string[] }).backgroundColor = days.map((_, i) =>
-      i === days.length - 1 ? '#c6ff3d' : 'rgba(155, 92, 255, 0.55)',
+      i === days.length - 1 ? '#b4ff1f' : 'rgba(180, 255, 31, 0.55)',
     );
     line.data = days.map((d) => d.best);
     (line as { pointBackgroundColor?: string[] }).pointBackgroundColor = days.map((d) =>

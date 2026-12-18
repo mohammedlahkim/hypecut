@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { ParticleField } from './particle-field';
+import { ScanField } from './scan-field';
 
 /** A fake 2D context that records how often the field was drawn. */
 function fakeContext() {
-  const calls = { arc: 0, clearRect: 0 };
+  const calls = { fillRect: 0, clearRect: 0 };
   const ctx = new Proxy(
     {},
     {
@@ -23,15 +23,15 @@ function fakeContext() {
   return { ctx, calls };
 }
 
-describe('ParticleField', () => {
-  let fixture: ComponentFixture<ParticleField>;
+describe('ScanField', () => {
+  let fixture: ComponentFixture<ScanField>;
   let fake: ReturnType<typeof fakeContext>;
 
   beforeEach(async () => {
     fake = fakeContext();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fake.ctx as never);
-    await TestBed.configureTestingModule({ imports: [ParticleField] }).compileComponents();
-    fixture = TestBed.createComponent(ParticleField);
+    await TestBed.configureTestingModule({ imports: [ScanField] }).compileComponents();
+    fixture = TestBed.createComponent(ScanField);
     // give the host a size, jsdom has no layout
     Object.defineProperty(fixture.nativeElement, 'clientWidth', { value: 800 });
     Object.defineProperty(fixture.nativeElement, 'clientHeight', { value: 600 });
@@ -57,7 +57,7 @@ describe('ParticleField', () => {
     fixture.componentRef.setInput('still', true);
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(fake.calls.arc).toBeGreaterThan(0);
+    expect(fake.calls.fillRect).toBeGreaterThan(0); // the targets are drawn
     expect(fixture.componentInstance.animating()).toBe(false);
   });
 

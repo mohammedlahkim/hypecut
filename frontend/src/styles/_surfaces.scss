@@ -4,31 +4,31 @@
   position: relative;
   padding: 1.25rem;
   border-radius: var(--hc-radius-lg);
-  /* glass: a faint violet light from the top, the arena shows through a little */
+  /* machined metal: a brushed top edge on graphite */
   background:
-    linear-gradient(180deg, rgba(185, 140, 255, 0.05), transparent 40%),
-    rgba(20, 16, 36, 0.86);
+    linear-gradient(180deg, rgba(214, 224, 208, 0.045), transparent 28%),
+    rgba(21, 24, 22, 0.94);
   border: 1px solid var(--hc-border);
   box-shadow: var(--hc-shadow);
 }
 
-/* A card that reacts to the pointer (clickable): springs up, edge lights violet */
+/* A card that reacts to the pointer (clickable): a mechanical lift, the edge arms in acid green */
 .card-interactive,
 .fx-lift {
   transition:
-    transform var(--hc-slow) var(--hc-spring),
+    transform var(--hc-base) var(--hc-mech),
     border-color var(--hc-base) var(--hc-ease),
     box-shadow var(--hc-base) var(--hc-ease),
     background-color var(--hc-base) var(--hc-ease);
 
   &:hover {
-    transform: translateY(-3px);
-    border-color: rgba(185, 140, 255, 0.34);
+    transform: translate(2px, -2px);
+    border-color: rgba(180, 255, 31, 0.55);
     box-shadow: var(--hc-shadow-lift);
   }
 
   &:active {
-    transform: translateY(-1px) scale(0.995);
+    transform: translate(0, 0);
     transition-duration: 90ms;
   }
 }
@@ -37,15 +37,15 @@
 .card-featured::before {
   content: '';
   position: absolute;
-  inset: 0 12% auto;
-  height: 1px;
-  background: var(--hc-purple-bright);
-  opacity: 0.7;
+  inset: -1px auto auto -1px;
+  width: 48px;
+  height: 2px;
+  background: var(--hc-purple);
 }
 
 /* HUD frame: four corner brackets drawn with gradients, no extra markup */
 .hud {
-  --hud-color: rgba(185, 140, 255, 0.7);
+  --hud-color: rgba(214, 224, 208, 0.7);
   --hud-size: 12px;
 
   background-image:
@@ -53,7 +53,7 @@
     linear-gradient(var(--hud-color), var(--hud-color)), linear-gradient(var(--hud-color), var(--hud-color)),
     linear-gradient(var(--hud-color), var(--hud-color)), linear-gradient(var(--hud-color), var(--hud-color)),
     linear-gradient(var(--hud-color), var(--hud-color)), linear-gradient(var(--hud-color), var(--hud-color)),
-    linear-gradient(180deg, rgba(185, 140, 255, 0.05), transparent 40%);
+    linear-gradient(180deg, rgba(214, 224, 208, 0.05), transparent 40%);
   background-repeat: no-repeat;
   background-size:
     var(--hud-size) 1px, 1px var(--hud-size), var(--hud-size) 1px, 1px var(--hud-size),
@@ -63,16 +63,18 @@
     top left, top left, top right, top right,
     bottom left, bottom left, bottom right, bottom right,
     0 0;
-  background-color: rgba(20, 16, 36, 0.86);
+  background-color: rgba(21, 24, 22, 0.86);
 }
 
-.hud-lime { --hud-color: rgba(198, 255, 61, 0.75); }
-.hud-cyan { --hud-color: rgba(34, 225, 255, 0.7); }
+.hud-lime { --hud-color: rgba(180, 255, 31, 0.75); }
+.hud-cyan { --hud-color: rgba(154, 163, 154, 0.7); }
 
-/* Small mono label for HUD read-outs (e.g. "LIVE · 05s"): sentence case text, mono digits */
+/* Small mono label for HUD read-outs (e.g. "LIVE · 05S"): uppercase, tracked, mono digits */
 .hud-label {
   font-family: var(--hc-font-mono);
   font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--hc-text-3);
   font-variant-numeric: tabular-nums;
 }

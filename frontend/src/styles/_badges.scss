@@ -48,13 +48,13 @@
   color: var(--hc-text-2);
   border: 1px solid var(--hc-border);
 
-  &[data-tone='success'] { color: var(--hc-success); background: rgba(61, 255, 168, 0.1); border-color: rgba(61, 255, 168, 0.28); }
-  &[data-tone='warning'] { color: var(--hc-warning); background: rgba(255, 197, 61, 0.1); border-color: rgba(255, 197, 61, 0.28); }
-  &[data-tone='danger'] { color: var(--hc-danger); background: rgba(255, 92, 122, 0.1); border-color: rgba(255, 92, 122, 0.28); }
+  &[data-tone='success'] { color: var(--hc-success); background: rgba(62, 224, 127, 0.1); border-color: rgba(62, 224, 127, 0.28); }
+  &[data-tone='warning'] { color: var(--hc-warning); background: rgba(255, 194, 41, 0.1); border-color: rgba(255, 194, 41, 0.28); }
+  &[data-tone='danger'] { color: var(--hc-danger); background: rgba(255, 93, 82, 0.1); border-color: rgba(255, 93, 82, 0.28); }
   &[data-tone='info'],
   &[data-tone='live'] { color: var(--hc-text-2); background: var(--hc-elevated); border-color: var(--hc-border-strong); }
-  &[data-tone='purple'] { color: var(--hc-purple-bright); background: rgba(155, 92, 255, 0.12); border-color: rgba(155, 92, 255, 0.36); }
-  &[data-tone='pink'] { color: var(--hc-lime); background: rgba(198, 255, 61, 0.08); border-color: rgba(198, 255, 61, 0.3); }
+  &[data-tone='purple'] { color: var(--hc-purple-bright); background: rgba(180, 255, 31, 0.12); border-color: rgba(180, 255, 31, 0.36); }
+  &[data-tone='pink'] { color: var(--hc-lime); background: rgba(180, 255, 31, 0.08); border-color: rgba(180, 255, 31, 0.3); }
 }
 
 /* Pulsing dot for LIVE / connected states */
@@ -117,7 +117,7 @@
 
 /* Hype levels: data-level="calm|rising|high|viral" (see core/hype/hype-level.ts) */
 /* energy scale: cold blue when chat is calm, cyan, violet, then acid lime at the peak */
-[data-level='calm'] { --level-color: #7383ff; --level-bg: rgba(115, 131, 255, 0.1); }
-[data-level='rising'] { --level-color: #22e1ff; --level-bg: rgba(34, 225, 255, 0.1); }
-[data-level='high'] { --level-color: #c06bff; --level-bg: rgba(192, 107, 255, 0.14); }
-[data-level='viral'] { --level-color: #c6ff3d; --level-bg: rgba(198, 255, 61, 0.14); }
+[data-level='calm'] { --level-color: #9aa39a; --level-bg: rgba(154, 163, 154, 0.1); }
+[data-level='rising'] { --level-color: #9aa39a; --level-bg: rgba(154, 163, 154, 0.1); }
+[data-level='high'] { --level-color: #ff7a1a; --level-bg: rgba(255, 122, 26, 0.14); }
+[data-level='viral'] { --level-color: #b4ff1f; --level-bg: rgba(180, 255, 31, 0.14); }

@@ -1,9 +1,8 @@
-/* the ambient particle layer: fixed behind everything, dim so text stays the focus */
+/* the ambient target sweep: fixed behind everything, dim so the data stays the focus */
 .ambient {
   position: fixed;
   inset: 0;
   z-index: 0;
-  opacity: 0.55;
 }
 
 .shell {

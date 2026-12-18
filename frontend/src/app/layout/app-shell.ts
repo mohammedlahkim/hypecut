@@ -1,4 +1,4 @@
-import { ParticleField } from '../shared/fx/particle-field';
+import { ScanField } from '../shared/fx/scan-field';
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterOutlet } from '@angular/router';
@@ -15,7 +15,7 @@ const COLLAPSED_KEY = 'hypecut.sidebar.collapsed';
 /** Dashboard layout: sidebar + top bar + the routed dashboard page. Lives at /app. */
 @Component({
   selector: 'hc-app-shell',
-  imports: [RouterOutlet, Sidebar, Topbar, AnalyzeDialog, ParticleField],
+  imports: [RouterOutlet, Sidebar, Topbar, AnalyzeDialog, ScanField],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss',
 })
