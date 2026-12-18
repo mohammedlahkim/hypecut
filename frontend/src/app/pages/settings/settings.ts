@@ -67,7 +67,7 @@ export class Settings implements OnInit {
   protected async disconnect(): Promise<void> {
     const ok = await this.confirm.ask({
       title: 'Disconnect Twitch?',
-      message: 'HYPECUT forgets your Twitch account and stops creating Twitch clips. You can connect again at any time.',
+      message: 'HYPECLUTCH forgets your Twitch account and stops creating Twitch clips. You can connect again at any time.',
       confirmLabel: 'Disconnect',
       danger: true,
     });

@@ -42,7 +42,7 @@ import {
 } from 'lucide-angular';
 
 /**
- * Every icon used by HYPECUT, in one place. Components expose it as `protected readonly icons = Icons`
+ * Every icon used by HYPECLUTCH, in one place. Components expose it as `protected readonly icons = Icons`
  * and write <lucide-icon [img]="icons.Flame" [size]="16" />. Only imported icons end up in the bundle.
  */
 export const Icons = {

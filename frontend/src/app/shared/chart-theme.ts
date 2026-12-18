@@ -1,7 +1,7 @@
 import { Chart, registerables } from 'chart.js';
 
 /**
- * Chart.js defaults matching the HYPECUT design system. Imported by every chart component,
+ * Chart.js defaults matching the HYPECLUTCH design system. Imported by every chart component,
  * so all charts share fonts, colors, grid and tooltip style.
  */
 Chart.register(...registerables);

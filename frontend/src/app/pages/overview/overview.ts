@@ -19,7 +19,7 @@ import { PlatformBadge } from '../../shared/ui/platform-badge';
 import { StatCard } from '../../shared/ui/stat-card';
 import { StreamCard } from '../../shared/ui/stream-card';
 
-/** Home page: what HYPECUT does, the numbers, recent streams, hype activity and the latest moments. */
+/** Home page: what HYPECLUTCH does, the numbers, recent streams, hype activity and the latest moments. */
 @Component({
   selector: 'app-overview',
   imports: [

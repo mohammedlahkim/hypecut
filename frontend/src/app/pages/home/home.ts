@@ -13,7 +13,7 @@ const TRY_START = { messages: 30, chatters: 10 } as const;
 /** Same query as .track.held in home.scss: where the four-moments stage is pinned and scrolled through. */
 const HELD_MEDIA = '(min-width: 900px) and (min-height: 760px)';
 
-/** Public homepage: what HYPECUT does, shown on a sample stream, ending in "Open the dashboard". Calls no API. */
+/** Public homepage: what HYPECLUTCH does, shown on a sample stream, ending in "Open the dashboard". Calls no API. */
 @Component({
   selector: 'hc-home',
   imports: [RouterLink, HypeLine, ScanField],

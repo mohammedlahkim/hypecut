@@ -1,4 +1,4 @@
-/** Shapes of the JSON returned by the HYPECUT backend (mirrors the Java records). */
+/** Shapes of the JSON returned by the HYPECLUTCH backend (mirrors the Java records). */
 
 export type Platform = 'TWITCH' | 'YOUTUBE' | 'KICK';
 export type SourceType = 'LIVE' | 'VOD';

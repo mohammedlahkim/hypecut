@@ -31,7 +31,7 @@ describe('AppShell', () => {
   it('renders the brand and the main navigation', async () => {
     const page = await renderWithBackendResponse((req) => req.flush({ status: 'UP' }));
 
-    expect(page.querySelector('.wordmark')?.textContent).toBe('HYPECUT');
+    expect(page.querySelector('.wordmark')?.textContent).toBe('HYPECLUTCH');
     const links = [...page.querySelectorAll('nav[aria-label="Main"] a')].map((a) => a.textContent?.trim());
     expect(links).toEqual(['Overview', 'Streams', 'Wall', 'Clips', 'Settings']);
   });

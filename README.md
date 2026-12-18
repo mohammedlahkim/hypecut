@@ -1,8 +1,8 @@
-# HYPECUT
+# HYPECLUTCH
 
 **Find the best moments of a live stream by watching its chat — then clip them.**
 
-HYPECUT reads the live chat of **Twitch, Kick and YouTube** streams, scores how "hyped" the chat is every 5 seconds,
+HYPECLUTCH reads the live chat of **Twitch, Kick and YouTube** streams, scores how "hyped" the chat is every 5 seconds,
 flags the moments where it explodes as **highlights**, and turns them into **clips**: cut with **FFmpeg** from your own
 recording, or created as **official Twitch clips** automatically while the stream is live.
 
@@ -128,7 +128,7 @@ The **Settings** page of the site shows what is set up.
 
 ## Responsible use
 
-HYPECUT only uses **official, public APIs** and reads chats the way a viewer does. FFmpeg clips are made **only from
+HYPECLUTCH only uses **official, public APIs** and reads chats the way a viewer does. FFmpeg clips are made **only from
 videos you put in the `videos/` folder**. Use your own recordings or content you have the rights to. Twitch clips are
 created through Twitch's own clip feature, which streamers can disable.
 
