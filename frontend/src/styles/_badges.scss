@@ -7,9 +7,8 @@
   height: 20px;
   padding: 0 0.5rem;
   border-radius: var(--hc-radius-sm);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 0.75rem;
+  font-weight: 560;
   line-height: 1;
   background: var(--hc-elevated);
   color: var(--hc-text-2);
@@ -17,8 +16,8 @@
 
   &[data-platform='TWITCH'] {
     background: rgba(145, 70, 255, 0.16);
-    border-color: rgba(145, 70, 255, 0.4);
-    color: #c4a2ff;
+    border-color: rgba(145, 70, 255, 0.45);
+    color: #cdb3ff;
   }
 
   &[data-platform='KICK'] {
@@ -49,13 +48,13 @@
   color: var(--hc-text-2);
   border: 1px solid var(--hc-border);
 
-  &[data-tone='success'] { color: var(--hc-success); background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.25); }
-  &[data-tone='warning'] { color: var(--hc-warning); background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.25); }
-  &[data-tone='danger'] { color: var(--hc-danger); background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.25); }
+  &[data-tone='success'] { color: var(--hc-success); background: rgba(92, 201, 138, 0.1); border-color: rgba(92, 201, 138, 0.28); }
+  &[data-tone='warning'] { color: var(--hc-warning); background: rgba(242, 169, 59, 0.1); border-color: rgba(242, 169, 59, 0.28); }
+  &[data-tone='danger'] { color: var(--hc-danger); background: rgba(255, 106, 92, 0.1); border-color: rgba(255, 106, 92, 0.28); }
   &[data-tone='info'],
-  &[data-tone='live'] { color: var(--hc-cyan); background: rgba(111, 125, 255, 0.1); border-color: rgba(111, 125, 255, 0.25); }
-  &[data-tone='purple'] { color: var(--hc-purple-bright); background: rgba(255, 210, 63, 0.12); border-color: rgba(255, 210, 63, 0.3); }
-  &[data-tone='pink'] { color: #f9a8d4; background: rgba(255, 61, 139, 0.12); border-color: rgba(255, 61, 139, 0.3); }
+  &[data-tone='live'] { color: var(--hc-text-2); background: var(--hc-elevated); border-color: var(--hc-border-strong); }
+  &[data-tone='purple'] { color: var(--hc-purple-bright); background: rgba(255, 91, 46, 0.1); border-color: rgba(255, 91, 46, 0.32); }
+  &[data-tone='pink'] { color: var(--hc-purple-bright); background: rgba(255, 91, 46, 0.1); border-color: rgba(255, 91, 46, 0.32); }
 }
 
 /* Pulsing dot for LIVE / connected states */
@@ -85,10 +84,9 @@
   height: 22px;
   padding: 0 0.55rem;
   border-radius: var(--hc-radius-sm);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--hc-on-accent);
   background: var(--hc-viral);
 }
 
@@ -118,8 +116,8 @@
 }
 
 /* Hype levels: data-level="calm|rising|high|viral" (see core/hype/hype-level.ts) */
-/* heat scale, like a thermal camera: cold blue, violet, hot pink, lemon at the peak */
-[data-level='calm'] { --level-color: #8f9aff; --level-bg: rgba(111, 125, 255, 0.14); }
-[data-level='rising'] { --level-color: #d48aff; --level-bg: rgba(196, 92, 255, 0.14); }
-[data-level='high'] { --level-color: #ff6fa8; --level-bg: rgba(255, 61, 139, 0.15); }
-[data-level='viral'] { --level-color: #ffd23f; --level-bg: rgba(255, 210, 63, 0.14); }
+/* heat scale, like embers: ash when chat is calm, amber, ember, then live red at the peak */
+[data-level='calm'] { --level-color: #a59f95; --level-bg: rgba(245, 239, 232, 0.07); }
+[data-level='rising'] { --level-color: #f2a93b; --level-bg: rgba(242, 169, 59, 0.12); }
+[data-level='high'] { --level-color: #ff8a64; --level-bg: rgba(255, 91, 46, 0.14); }
+[data-level='viral'] { --level-color: #ff6a5c; --level-bg: rgba(255, 59, 48, 0.16); }

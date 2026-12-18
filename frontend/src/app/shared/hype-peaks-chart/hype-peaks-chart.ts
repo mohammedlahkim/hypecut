@@ -41,8 +41,8 @@ export class HypePeaksChart implements OnDestroy {
               label: 'Highlights',
               data: [],
               yAxisID: 'count',
-              backgroundColor: 'rgba(255, 210, 63, 0.45)',
-              hoverBackgroundColor: '#ffe27a',
+              backgroundColor: 'rgba(242, 169, 59, 0.5)',
+              hoverBackgroundColor: '#ff8a64',
               borderRadius: 5,
               borderSkipped: false,
               maxBarThickness: 26,
@@ -53,13 +53,13 @@ export class HypePeaksChart implements OnDestroy {
               label: 'Best hype',
               data: [],
               yAxisID: 'score',
-              borderColor: 'rgba(255, 61, 139, 0.55)',
+              borderColor: 'rgba(196, 190, 181, 0.55)',
               borderWidth: 1.5,
               borderDash: [4, 4],
               pointRadius: 5,
               pointHoverRadius: 7,
               pointBorderWidth: 2,
-              pointBorderColor: '#1b1742',
+              pointBorderColor: '#2d2822',
               spanGaps: true,
               tension: 0.35,
               order: 1,
@@ -72,7 +72,7 @@ export class HypePeaksChart implements OnDestroy {
           interaction: { mode: 'index', intersect: false },
           scales: {
             x: { grid: { display: false } },
-            count: { position: 'left', beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            count: { position: 'left', beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(245,239,232,0.06)' } },
             score: { position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false }, ticks: { stepSize: 25 } },
           },
           plugins: { legend: { position: 'top', align: 'end' } },
@@ -96,7 +96,7 @@ export class HypePeaksChart implements OnDestroy {
     this.chart.data.labels = days.map((d) => d.label);
     bars.data = days.map((d) => d.highlights);
     (bars as { backgroundColor?: string[] }).backgroundColor = days.map((_, i) =>
-      i === days.length - 1 ? '#ffd23f' : 'rgba(255, 210, 63, 0.45)',
+      i === days.length - 1 ? '#ff5b2e' : 'rgba(242, 169, 59, 0.5)',
     );
     line.data = days.map((d) => d.best);
     (line as { pointBackgroundColor?: string[] }).pointBackgroundColor = days.map((d) =>

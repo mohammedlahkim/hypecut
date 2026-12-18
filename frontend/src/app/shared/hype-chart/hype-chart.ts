@@ -4,8 +4,8 @@ import { Chart } from '../chart-theme';
 import { HypeResult } from '../../core/api/models';
 import { HYPE_LEVEL_COLOR, hypeLevel } from '../../core/hype/hype-level';
 
-const HYPE_COLOR = '#ffe27a';
-const MESSAGES_COLOR = '#8f88bf';
+const HYPE_COLOR = '#ff5b2e';
+const MESSAGES_COLOR = '#a59f95';
 
 /**
  * Live line chart: hype score (0-100, left axis) and messages per window (right axis).
@@ -40,21 +40,21 @@ export class HypeChart implements OnDestroy {
               // soft purple glow under the curve, fading to nothing at the bottom
               backgroundColor: (ctx) => {
                 const area = ctx.chart.chartArea;
-                if (!area) return 'rgba(255, 210, 63, 0.15)';
+                if (!area) return 'rgba(255, 91, 46, 0.12)';
                 const g = ctx.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-                g.addColorStop(0, 'rgba(255, 210, 63, 0.35)');
-                g.addColorStop(1, 'rgba(255, 210, 63, 0)');
+                g.addColorStop(0, 'rgba(255, 91, 46, 0.28)');
+                g.addColorStop(1, 'rgba(255, 91, 46, 0)');
                 return g;
               },
               fill: true,
               tension: 0.35,
-              pointBorderColor: '#1b1742',
+              pointBorderColor: '#2d2822',
             },
             {
               label: 'Messages / 5 s',
               data: [],
               yAxisID: 'messages',
-              borderColor: 'rgba(111, 125, 255, 0.7)',
+              borderColor: 'rgba(196, 190, 181, 0.55)',
               borderWidth: 1.5,
               borderDash: [4, 4],
               pointRadius: 0,
@@ -68,7 +68,7 @@ export class HypeChart implements OnDestroy {
           interaction: { mode: 'index', intersect: false },
           scales: {
             x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
-            score: { position: 'left', min: 0, max: 100, ticks: { stepSize: 25 }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            score: { position: 'left', min: 0, max: 100, ticks: { stepSize: 25 }, grid: { color: 'rgba(245,239,232,0.06)' } },
             messages: { position: 'right', beginAtZero: true, suggestedMax: 10, grid: { drawOnChartArea: false }, ticks: { color: MESSAGES_COLOR } },
           },
           plugins: { legend: { position: 'top', align: 'end' } },

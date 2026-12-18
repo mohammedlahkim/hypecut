@@ -30,7 +30,6 @@
               }
             ],
             "styles": [
-              "node_modules/@fontsource-variable/bricolage-grotesque/standard.css",
               "node_modules/@fontsource-variable/figtree/index.css",
               "src/styles.scss"
             ]

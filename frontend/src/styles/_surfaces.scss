@@ -6,7 +6,6 @@
   border-radius: var(--hc-radius-lg);
   background: var(--hc-card);
   border: 1px solid var(--hc-border);
-  box-shadow: var(--hc-shadow);
 }
 
 /* A card that reacts to the pointer (clickable) */
@@ -29,7 +28,7 @@
   inset: 0 0 auto;
   height: 1px;
   border-radius: inherit;
-  background: rgba(255, 226, 122, 0.35);
+  background: var(--hc-purple);
 }
 
 .card-header {
@@ -69,11 +68,7 @@
   flex: 1;
 }
 
-/* Subtle grid texture for hero areas */
+/* Kept for old markup: no texture any more, surfaces stay flat. */
 .grid-texture {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse at top, #000 20%, transparent 75%);
+  background: none;
 }

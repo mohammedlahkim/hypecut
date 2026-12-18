@@ -7,16 +7,16 @@
   padding: 0.75rem 1rem;
   border-radius: var(--hc-radius);
   font-size: 0.875rem;
-  background: rgba(248, 113, 113, 0.08);
-  border: 1px solid rgba(248, 113, 113, 0.25);
-  color: #fecaca;
+  background: rgba(255, 106, 92, 0.08);
+  border: 1px solid rgba(255, 106, 92, 0.3);
+  color: #ffc4bc;
   animation: hc-fade-up var(--hc-base) var(--hc-ease);
 }
 
 .alert-success {
-  background: rgba(52, 211, 153, 0.08);
-  border-color: rgba(52, 211, 153, 0.25);
-  color: #a7f3d0;
+  background: rgba(92, 201, 138, 0.08);
+  border-color: rgba(92, 201, 138, 0.3);
+  color: #b6ecc9;
 }
 
 /* Loading placeholder: <div class="skeleton" style="height: 120px"></div> */
@@ -32,7 +32,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.12);
+  border: 2px solid var(--hc-border-strong);
   border-top-color: var(--hc-purple-bright);
   animation: hc-spin 0.7s linear infinite;
   vertical-align: middle;
@@ -52,7 +52,7 @@
     max-width: 260px;
     padding: 0.4rem 0.6rem;
     border-radius: var(--hc-radius-sm);
-    background: #26243a;
+    background: var(--hc-elevated);
     border: 1px solid var(--hc-border-strong);
     color: var(--hc-text);
     font-size: 0.75rem;

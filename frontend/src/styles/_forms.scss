@@ -28,14 +28,14 @@ textarea,
   }
 
   &:hover:not(:disabled) {
-    border-color: rgba(255, 255, 255, 0.18);
+    border-color: rgba(245, 239, 232, 0.26);
   }
 
   &:focus {
     outline: none;
     border-color: var(--hc-purple);
     background: var(--hc-card);
-    box-shadow: 0 0 0 3px rgba(255, 210, 63, 0.2);
+    box-shadow: 0 0 0 3px rgba(255, 91, 46, 0.22);
   }
 
   &:disabled {
@@ -48,7 +48,7 @@ select {
   padding-right: 2.2rem;
   cursor: pointer;
   /* chevron */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a59f95' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.7rem center;
 
@@ -132,17 +132,17 @@ select {
   }
 
   input:checked + span {
-    background: rgba(255, 210, 63, 0.35);
+    background: var(--hc-purple);
     border-color: var(--hc-purple);
 
     &::after {
       transform: translateX(14px);
-      background: #fff;
+      background: var(--hc-on-accent);
     }
   }
 
   input:focus-visible + span {
-    outline: 2px solid var(--hc-cyan);
+    outline: 2px solid var(--hc-purple-bright);
     outline-offset: 2px;
   }
 
