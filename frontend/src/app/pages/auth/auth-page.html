@@ -1,0 +1,44 @@
+<main class="auth" id="top">
+  <a class="brand" routerLink="/" aria-label="HYPECLUTCH homepage">HYPE<span>CLUTCH</span></a>
+
+  <section class="panel">
+    @if (signup()) {
+      <h1>Create your account</h1>
+      <p class="lead">Your first 3 streams are free. No card needed.</p>
+    } @else {
+      <h1>Log in</h1>
+      <p class="lead">Welcome back. Your streams and clips are waiting.</p>
+    }
+
+    <form (ngSubmit)="submit()" novalidate>
+      <label class="field">
+        Email
+        <input class="input-lg" type="email" name="email" autocomplete="email" required [(ngModel)]="email" />
+      </label>
+      <label class="field">
+        Password
+        <input class="input-lg" type="password" name="password" required minlength="8"
+               [attr.autocomplete]="signup() ? 'new-password' : 'current-password'" [(ngModel)]="password" />
+        @if (signup()) {
+          <span class="hint">At least 8 characters.</span>
+        }
+      </label>
+
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+
+      <button class="btn btn-primary btn-lg" type="submit" [disabled]="busy()">
+        {{ busy() ? 'One moment…' : signup() ? 'Create my account' : 'Log in' }}
+      </button>
+    </form>
+
+    @if (signup()) {
+      <p class="switch">Already have an account? <a routerLink="/login" [queryParams]="{ next: next() }">Log in</a></p>
+    } @else {
+      <p class="switch">New here? <a routerLink="/signup" [queryParams]="{ next: next() }">Create an account</a></p>
+    }
+  </section>
+
+  <p class="fine"><a routerLink="/pricing">See the plans</a> · <a routerLink="/">Back to the site</a></p>
+</main>

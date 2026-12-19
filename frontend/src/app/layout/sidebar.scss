@@ -148,6 +148,49 @@ nav {
   }
 }
 
+/* The logged-in account: email, then plan or free tries left. */
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.65rem 0.5rem;
+  color: var(--hc-text-2);
+
+  lucide-icon {
+    flex-shrink: 0;
+    margin: 0 1px;
+  }
+
+  .label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+
+    strong {
+      font-size: 0.8125rem;
+      font-weight: 560;
+      color: var(--hc-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    span {
+      font-size: 0.75rem;
+      color: var(--hc-text-3);
+
+      &.pro {
+        color: var(--hc-acid);
+      }
+    }
+  }
+}
+
+.row.upgrade {
+  color: var(--hc-acid);
+}
+
 /* A plain row, like a nav link but quieter: Back to site, Collapse. */
 .row {
   --btn-bg: transparent;
@@ -224,7 +267,8 @@ nav {
     gap: 0;
   }
 
-  .status {
+  .status,
+  .account {
     justify-content: center;
     padding: 0.5rem 0 0.75rem;
     gap: 0;

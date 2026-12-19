@@ -33,7 +33,7 @@
         <lucide-icon [img]="icons.Trash2" [size]="16" />
       </button>
       @if (canMonitor()) {
-        <button (click)="toggleMonitoring()" [disabled]="busy()" [class.btn-danger]="monitoring()" class="watch">
+        <button data-action="monitor" (click)="toggleMonitoring()" [disabled]="busy()" [class.btn-danger]="monitoring()" class="watch">
           @if (busy()) {
             <span class="spinner"></span>
           } @else if (monitoring()) {

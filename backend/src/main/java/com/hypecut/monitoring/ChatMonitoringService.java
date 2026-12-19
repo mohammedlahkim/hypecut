@@ -67,11 +67,18 @@ public class ChatMonitoringService {
             throw new BadRequestException("Live chat monitoring is not available for %s yet".formatted(stream.platform()));
         }
         active.computeIfAbsent(streamId, id -> {
-            if (chargedTo != null) {
-                accounts.useTry(chargedTo); // 402 when the free tries are used and there is no plan
-            }
             log.info("Start monitoring {} chat #{}", stream.platform(), stream.externalId());
-            return source.subscribe(stream.externalId(), message -> aggregator.record(id, message));
+            // Open first, charge after: a chat that cannot be opened (a video that is not live...) costs no try.
+            ChatSubscription subscription = source.subscribe(stream.externalId(), message -> aggregator.record(id, message));
+            if (chargedTo != null) {
+                try {
+                    accounts.useTry(chargedTo); // 402 when the free tries are used and there is no plan
+                } catch (RuntimeException e) {
+                    subscription.close();
+                    throw e;
+                }
+            }
+            return subscription;
         });
         return new MonitoringStatus(true);
     }

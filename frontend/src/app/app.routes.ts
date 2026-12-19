@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { HeaderData } from './layout/page-header';
+import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 /** data.header = what the top bar shows (title + breadcrumbs). */
 const header = (title: string, crumbs?: HeaderData['crumbs']) => ({ header: { title, crumbs } satisfies HeaderData });
@@ -13,7 +14,27 @@ export const routes: Routes = [
     title: 'HYPECLUTCH · Find the moments your chat explodes',
   },
   {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/auth/auth-page').then((m) => m.AuthPage),
+    title: 'HYPECLUTCH · Log in',
+    data: { mode: 'login' },
+  },
+  {
+    path: 'signup',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/auth/auth-page').then((m) => m.AuthPage),
+    title: 'HYPECLUTCH · Create your account',
+    data: { mode: 'signup' },
+  },
+  {
+    path: 'pricing',
+    loadComponent: () => import('./pages/pricing/pricing').then((m) => m.Pricing),
+    title: 'HYPECLUTCH · Pricing',
+  },
+  {
     path: 'app',
+    canActivate: [authGuard],
     loadComponent: () => import('./layout/app-shell').then((m) => m.AppShell),
     children: [
       {

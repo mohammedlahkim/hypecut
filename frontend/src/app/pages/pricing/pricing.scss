@@ -1,0 +1,74 @@
+.pricing {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  font-family: var(--hc-font-display);
+  font-size: 1.5rem;
+  color: var(--hc-text);
+  text-decoration: none;
+
+  span {
+    color: var(--hc-acid);
+  }
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  max-width: 44rem;
+
+  h1 {
+    margin: 0;
+    font-family: var(--hc-font-display);
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .lead {
+    margin: 0;
+    color: var(--hc-text-2);
+  }
+
+  .state a {
+    color: var(--hc-acid);
+  }
+}
+
+.included {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--hc-text-2);
+  font-size: 0.9rem;
+
+  li::before {
+    content: '+ ';
+    color: var(--hc-acid);
+  }
+
+  @media (max-width: 700px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.loading {
+  color: var(--hc-text-2);
+}

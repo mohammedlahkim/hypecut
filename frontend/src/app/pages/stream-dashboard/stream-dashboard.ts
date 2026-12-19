@@ -9,6 +9,8 @@ import { Clip, Highlight, HypeResult, Stream, VideoFile } from '../../core/api/m
 import { ClipsApi } from '../../core/api/clips-api';
 import { formatTime, fromLocalInput, toLocalInput } from '../../core/time/time';
 import { StreamsApi, errorMessage } from '../../core/api/streams-api';
+import { AuthService } from '../../core/auth/auth.service';
+import { HttpErrorResponse } from '@angular/common/http';
 import { HypeLive } from '../../core/api/hype-live';
 import { platformUrl, playerUrl } from '../../core/player-url';
 import { HypeChart } from '../../shared/hype-chart/hype-chart';
@@ -52,6 +54,7 @@ export class StreamDashboard implements OnInit {
   private readonly header = inject(PageHeader);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
 
   protected readonly stream = signal<Stream | null>(null);
   protected readonly monitoring = signal(false);
@@ -179,14 +182,20 @@ export class StreamDashboard implements OnInit {
         this.monitoring.set(status.active);
         this.busy.set(false);
         if (status.active) {
+          this.auth.refresh().subscribe(); // one free try fewer: the sidebar count follows
           this.toast.success('Watching the chat: the hype score updates every 5 seconds.');
         } else {
           this.toast.info('Stopped watching the chat.');
         }
       },
       error: (err: unknown) => {
-        this.error.set(errorMessage(err));
         this.busy.set(false);
+        if (err instanceof HttpErrorResponse && err.status === 402) {
+          // the 3 free tries are used and there is no plan
+          void this.router.navigate(['/pricing'], { queryParams: { reason: 'tries' } });
+          return;
+        }
+        this.error.set(errorMessage(err));
       },
     });
   }

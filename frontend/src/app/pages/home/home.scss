@@ -1309,3 +1309,14 @@ input[type='range'] {
     transform: translateY(-2.1rem);
   }
 }
+
+/* ---------- pricing ---------- */
+.price-feature .wrap {
+  display: grid;
+  gap: var(--head-gap);
+
+  .section-head .btn {
+    justify-self: start;
+    margin-top: 0.5rem;
+  }
+}

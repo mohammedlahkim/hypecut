@@ -93,7 +93,24 @@ class ChatMonitoringServiceTests {
 
         assertThatThrownBy(() -> service.start(LIVE_ID, OWNER)).isInstanceOf(PaymentRequiredException.class);
         assertThat(service.status(LIVE_ID).active()).isFalse();
-        assertThat(twitch.connections).isZero();
+    }
+
+    @Test
+    void aChatThatFailsToOpenCostsNoTry() {
+        twitch.failNext = true; // e.g. a YouTube video that is not live
+
+        assertThatThrownBy(() -> service.start(LIVE_ID, OWNER)).isInstanceOf(BadRequestException.class);
+
+        verifyNoInteractions(accounts);
+    }
+
+    @Test
+    void whenTheTriesAreUsedTheChatJustOpenedIsClosedAgain() {
+        doThrow(new PaymentRequiredException("no tries")).when(accounts).useTry(OWNER);
+
+        assertThatThrownBy(() -> service.start(LIVE_ID, OWNER)).isInstanceOf(PaymentRequiredException.class);
+
+        assertThat(twitch.closed).isTrue();
     }
 
     @Test
@@ -126,6 +143,7 @@ class ChatMonitoringServiceTests {
         private final List<Consumer<ChatMessage>> listeners = new ArrayList<>();
         private int connections;
         private boolean closed;
+        private boolean failNext;
 
         @Override
         public Platform platform() {
@@ -134,6 +152,9 @@ class ChatMonitoringServiceTests {
 
         @Override
         public ChatSubscription subscribe(String channel, Consumer<ChatMessage> onMessage) {
+            if (failNext) {
+                throw new BadRequestException("This video is not live");
+            }
             connections++;
             listeners.add(onMessage);
             return () -> closed = true;

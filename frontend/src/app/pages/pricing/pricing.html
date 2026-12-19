@@ -1,0 +1,47 @@
+<main class="pricing" id="top">
+  <header class="bar">
+    <a class="brand" routerLink="/" aria-label="HYPECLUTCH homepage">HYPE<span>CLUTCH</span></a>
+    @if (auth.me()) {
+      <a class="btn btn-secondary" routerLink="/app">Open the dashboard</a>
+    } @else {
+      <a class="btn btn-secondary" routerLink="/login" [queryParams]="{ next: '/pricing' }">Log in</a>
+    }
+  </header>
+
+  <section class="head">
+    @if (reason() === 'tries') {
+      <p class="alert" role="status">Your 3 free tries are used. Pick a plan to keep watching chats.</p>
+    }
+    <h1>Every highlight, every stream</h1>
+    <p class="lead">
+      Start with <strong>3 free tries</strong>: watch the chat of 3 streams, see their hype, get their highlights and clips.
+      Then pick the plan that suits you. Cancel anytime.
+    </p>
+    @if (auth.me(); as me) {
+      @if (me.pro) {
+        <p class="state">You have a plan. <a routerLink="/app/settings">Manage it in Settings</a>.</p>
+      } @else {
+        <p class="state">{{ me.freeTriesLeft }} free {{ me.freeTriesLeft === 1 ? 'try' : 'tries' }} left on your account.</p>
+      }
+    } @else {
+      <a class="btn btn-primary btn-lg" routerLink="/signup" [queryParams]="{ next: '/app' }">Start free · 3 tries</a>
+    }
+  </section>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (plans(); as list) {
+    <hc-plan-cards [plans]="list" [busy]="busy()" (choose)="choose($event)" />
+  } @else if (!error()) {
+    <p class="loading">Loading the plans…</p>
+  }
+
+  <ul class="included">
+    <li>Live hype score for Twitch, Kick and YouTube</li>
+    <li>Unlimited streams on the multi-stream wall</li>
+    <li>Highlights, Twitch clips and auto-clips from OBS</li>
+    <li>Prices in US dollars. Taxes are added at checkout where they apply.</li>
+  </ul>
+</main>

@@ -56,6 +56,20 @@ describe('Home', () => {
     expect(page.querySelector('nav[aria-label="Homepage"] a[href="#auto-clip"]')).not.toBeNull();
   });
 
+  it('shows the price list, the free tries, and a way to log in', () => {
+    const fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const section = page.querySelector('#pricing')!;
+
+    expect(section.querySelectorAll('.plan').length).toBe(3);
+    expect(section.textContent).toContain('$89.99');
+    expect(section.textContent).toContain('3 free tries');
+    expect(section.querySelector('a[href="/signup?next=%2Fapp"]')).not.toBeNull();
+    expect(page.querySelector('nav[aria-label="Homepage"] a[href="#pricing"]')).not.toBeNull();
+    expect(page.querySelector('nav[aria-label="Homepage"] a[href="/login"]')).not.toBeNull();
+  });
+
   it('names the three platforms', () => {
     const text = render().textContent ?? '';
     for (const platform of ['Twitch', 'Kick', 'YouTube']) expect(text).toContain(platform);

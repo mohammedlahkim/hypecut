@@ -6,12 +6,17 @@ import { Router } from '@angular/router';
 
 import { App } from './app';
 import { appConfig } from './app.config';
+import { AuthService } from './core/auth/auth.service';
 
 describe('appConfig router', () => {
   it('opens each new page at the top (the homepage is long: no landing halfway down the dashboard)', async () => {
     TestBed.configureTestingModule({ providers: [...appConfig.providers, provideHttpClientTesting()] });
     const scrollTo = vi.spyOn(TestBed.inject(ViewportScroller), 'scrollToPosition');
     const router = TestBed.inject(Router);
+    TestBed.inject(AuthService).me.set({
+      id: '1', email: 'me@example.com', pro: false, plan: null, subscriptionStatus: null,
+      renewsAt: null, endsAt: null, freeTriesLeft: 3, manageUrl: null,
+    });
 
     // Boot the real root like main.ts does: the router starts its scroll handling in its bootstrap listener.
     const host = document.createElement('app-root');

@@ -11,6 +11,39 @@
   </p>
 }
 
+@if (paidBanner()) {
+  <p class="alert alert-success appear">
+    <lucide-icon [img]="icons.CircleCheck" [size]="16" /> Thanks! Your payment went through: Pro unlocks in a few seconds.
+    <button class="btn-ghost btn-sm btn-icon close" (click)="paidBanner.set(false)" aria-label="Dismiss"><lucide-icon [img]="icons.X" [size]="14" /></button>
+  </p>
+}
+
+<!-- ============ ACCOUNT & PLAN ============ -->
+@if (auth.me(); as me) {
+  <section class="card account appear" aria-label="Account and plan">
+    <div class="who">
+      <span class="subtle tiny">Account</span>
+      <strong>{{ me.email }}</strong>
+    </div>
+    <div class="plan-state">
+      @if (me.pro) {
+        <span class="chip" data-tone="success"><lucide-icon [img]="icons.Crown" [size]="12" /> Pro · {{ planName(me) }}</span>
+        @if (planDate(me); as when) {
+          <span class="subtle small">{{ when }}</span>
+        }
+      } @else {
+        <span class="chip">{{ me.freeTriesLeft }} free {{ me.freeTriesLeft === 1 ? 'try' : 'tries' }} left</span>
+        <span class="subtle small">One try = watching the chat of one stream.</span>
+      }
+    </div>
+    @if (me.pro && me.manageUrl) {
+      <a class="btn btn-secondary" [href]="me.manageUrl" target="_blank" rel="noopener">Manage subscription</a>
+    } @else if (!me.pro) {
+      <a class="btn btn-primary" routerLink="/pricing">See the plans</a>
+    }
+  </section>
+}
+
 <!-- ============ SUMMARY ============ -->
 <section class="card summary appear">
   <div class="ring" [style.--p]="integrations() ? (readyCount() / readyTotal) * 100 : 0">

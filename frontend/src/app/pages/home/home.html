@@ -12,6 +12,8 @@
       <a href="#wall">Wall</a>
       <a href="#clips">Clips</a>
       <a href="#auto-clip">Auto-clip</a>
+      <a href="#pricing">Pricing</a>
+      <a routerLink="/login">Log in</a>
       <a class="btn btn-secondary nav-action" routerLink="/app">Open the dashboard</a>
     </nav>
   </div>
@@ -299,6 +301,21 @@
         </div>
         <figcaption>Every clip: 30 seconds, the build-up and the moment itself</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <!-- Pricing: 3 free tries, then a plan -->
+  <section id="pricing" class="price-feature">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Start free, then pick a plan</h2>
+        <p class="lead">
+          Your account comes with <strong>3 free tries</strong>: watch the chat of 3 streams, with their live hype,
+          highlights and clips. No card needed. After that, one plan unlocks everything, on every platform.
+        </p>
+        <a class="btn btn-primary" routerLink="/signup" [queryParams]="{ next: '/app' }">Start free · 3 tries</a>
+      </div>
+      <hc-plan-cards [plans]="plans" cta="See this plan" (choose)="openPricing()" />
     </div>
   </section>
 

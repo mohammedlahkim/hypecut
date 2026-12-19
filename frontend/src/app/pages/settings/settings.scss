@@ -286,3 +286,30 @@ details {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- account & plan ---------- */
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-bottom: 1.25rem;
+
+  .who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .plan-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    flex: 1;
+  }
+}

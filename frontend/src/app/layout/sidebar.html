@@ -20,6 +20,26 @@
 </nav>
 
 <div class="bottom">
+  @if (auth.me(); as me) {
+    <div class="account" [attr.data-tip]="collapsed() ? me.email : null">
+      <lucide-icon [img]="me.pro ? icons.Crown : icons.UserRound" [size]="16" />
+      <div class="label">
+        <strong title="{{ me.email }}">{{ me.email }}</strong>
+        <span [class.pro]="me.pro">{{ planLine(me) }}</span>
+      </div>
+    </div>
+    @if (!me.pro) {
+      <a class="row upgrade" routerLink="/pricing" (click)="navigate.emit()" [attr.data-tip]="collapsed() ? 'Upgrade' : null">
+        <lucide-icon [img]="icons.Zap" [size]="16" />
+        <span class="label">Upgrade</span>
+      </a>
+    }
+    <button class="row" (click)="logout()" [attr.data-tip]="collapsed() ? 'Log out' : null">
+      <lucide-icon [img]="icons.LogOut" [size]="16" />
+      <span class="label">Log out</span>
+    </button>
+  }
+
   @let status = backendStatus();
   <div class="status" [attr.data-state]="status === 'UP' ? 'up' : status ? 'down' : 'checking'"
        [attr.data-tip]="collapsed() ? 'Backend: ' + (status ?? 'checking') : null">

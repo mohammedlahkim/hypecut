@@ -1,5 +1,8 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+
+import { PLAN_OFFERS } from '../../core/api/plan-offers';
+import { PlanCards } from '../../shared/plans/plan-cards';
+import { Router, RouterLink } from '@angular/router';
 
 import { hypeLevel, HYPE_LEVEL_LABEL } from '../../core/hype/hype-level';
 import { hypeScore, isHighlightWindow, MAX_RATIO } from '../../core/hype/hype-score';
@@ -16,7 +19,7 @@ const HELD_MEDIA = '(min-width: 900px) and (min-height: 760px)';
 /** Public homepage: what HYPECLUTCH does, shown on a sample stream, ending in "Open the dashboard". Calls no API. */
 @Component({
   selector: 'hc-home',
-  imports: [RouterLink, HypeLine, ScanField],
+  imports: [RouterLink, HypeLine, ScanField, PlanCards],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
@@ -65,6 +68,14 @@ export class Home {
 
   /* ---------- try it ---------- */
   /** The sample multi-stream wall: made-up channels, scores and 3-minute lines (labelled as a sample). */
+  /** The price list. Static: the homepage works without the backend. */
+  protected readonly plans = PLAN_OFFERS;
+  private readonly router = inject(Router);
+
+  protected openPricing(): void {
+    void this.router.navigate(['/pricing']);
+  }
+
   protected readonly wallSample = [
     { name: 'nightshift', platform: 'Twitch', brand: 'var(--hc-twitch)', score: 18, level: 'Calm', color: '#9aa39a', seed: 1, base: 16, swing: 8 },
     { name: 'redzone', platform: 'Kick', brand: 'var(--hc-kick)', score: 86, level: 'Viral', color: '#ff3d33', seed: 2, base: 30, swing: 14, peak: true },

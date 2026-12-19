@@ -1,4 +1,7 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+import { Me } from '../../core/api/models';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -17,7 +20,7 @@ import { PlatformBadge } from '../../shared/ui/platform-badge';
  */
 @Component({
   selector: 'app-settings',
-  imports: [LucideAngularModule, PlatformBadge],
+  imports: [RouterLink, LucideAngularModule, PlatformBadge],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })
@@ -25,10 +28,16 @@ export class Settings implements OnInit {
   /** Query params set by the backend after the Twitch login: ?twitch=connected or ?twitch=error&reason=... */
   readonly twitch = input<string>();
   readonly reason = input<string>();
+  /** ?billing=success: the payment page sent the user back here after paying. */
+  readonly billing = input<string>();
+
+  protected readonly auth = inject(AuthService);
+  protected readonly paidBanner = signal(false);
 
   private readonly api = inject(IntegrationsApi);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly integrations = signal<Integrations | null>(null);
   protected readonly error = signal<string | null>(null);
@@ -51,6 +60,25 @@ export class Settings implements OnInit {
       this.error.set(`Twitch connection failed: ${this.reason() ?? 'unknown reason'}`);
     }
     this.load();
+    if (this.billing() === 'success') {
+      // The payment provider tells the server a few seconds after the payment: ask again a bit later.
+      this.paidBanner.set(true);
+      this.auth.refresh().subscribe();
+      const later = setTimeout(() => this.auth.refresh().subscribe(), 5000);
+      this.destroyRef.onDestroy(() => clearTimeout(later));
+    }
+  }
+
+  /** "Renews on 18 Jan 2027" / "Ends on ..." for the plan card. */
+  protected planDate(me: Me): string | null {
+    const date = me.endsAt && me.subscriptionStatus === 'cancelled' ? me.endsAt : me.renewsAt;
+    if (!date) return null;
+    const day = new Date(date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    return me.subscriptionStatus === 'cancelled' ? `Ends on ${day}` : `Renews on ${day}`;
+  }
+
+  protected planName(me: Me): string {
+    return { MONTHLY: 'Monthly', QUARTERLY: '3 months', YEARLY: 'Yearly' }[me.plan ?? 'MONTHLY'];
   }
 
   protected setAutoClip(enabled: boolean): void {

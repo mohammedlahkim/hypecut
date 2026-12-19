@@ -104,3 +104,29 @@ export interface Integrations {
   youtubeChat: boolean;
   ffmpeg: boolean;
 }
+
+/** A paid plan (GET /api/billing/plans). Prices in US dollars. */
+export type PlanId = 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
+
+export interface PlanOffer {
+  id: PlanId;
+  label: string;
+  priceUsd: number;
+  period: string;
+  limitedOffer: boolean;
+  /** false until the payment keys are set on the server */
+  available: boolean;
+}
+
+/** The logged-in account (GET /api/auth/me). */
+export interface Me {
+  id: string;
+  email: string;
+  pro: boolean;
+  plan: PlanId | null;
+  subscriptionStatus: string | null;
+  renewsAt: string | null;
+  endsAt: string | null;
+  freeTriesLeft: number;
+  manageUrl: string | null;
+}

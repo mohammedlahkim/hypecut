@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { NEVER, of } from 'rxjs';
+import { Router, provideRouter } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../core/auth/auth.service';
+import { NEVER, of, Observable, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ClipsApi } from '../../core/api/clips-api';
@@ -22,7 +24,7 @@ const stream = (obsAutoClip: boolean): Stream => ({
   obsAutoClip,
 });
 
-async function setup(obsAutoClip: boolean) {
+async function setup(obsAutoClip: boolean, startMonitoring: () => Observable<{ active: boolean }> = () => of({ active: true })) {
   const setObsAutoClip = vi.fn((_id: string, enabled: boolean) => of(stream(enabled)));
   TestBed.configureTestingModule({
     providers: [
@@ -34,8 +36,10 @@ async function setup(obsAutoClip: boolean) {
           monitoringStatus: () => of({ active: false }),
           highlights: () => of([]),
           setObsAutoClip,
+          startMonitoring,
         },
       },
+      { provide: AuthService, useValue: { refresh: () => of(null) } },
       { provide: ClipsApi, useValue: { listForStream: () => of([]) } },
       { provide: HypeLive, useValue: { connect: () => NEVER } },
     ],
@@ -49,6 +53,19 @@ async function setup(obsAutoClip: boolean) {
   const toggle = () => el.querySelector<HTMLInputElement>('.obs-auto input[type="checkbox"]')!;
   return { fixture, el, toggle, setObsAutoClip };
 }
+
+describe('StreamDashboard: free tries', () => {
+  it('sends the user to the plans when the free tries are used', async () => {
+    const noTries = () => throwError(() => new HttpErrorResponse({ status: 402, error: { detail: 'Your 3 free tries are used.' } }));
+    const { el, fixture } = await setup(false, noTries);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    el.querySelector<HTMLButtonElement>('[data-action="monitor"]')!.click();
+    fixture.detectChanges();
+
+    expect(navigate).toHaveBeenCalledWith(['/pricing'], { queryParams: { reason: 'tries' } });
+  });
+});
 
 describe('StreamDashboard: auto-clip from OBS', () => {
   it('shows the switch off for a stream without auto-clip, on for a stream with it', async () => {
