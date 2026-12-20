@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-highlight-reactions-and-rating
+      author: hypecut
+      comment: Why a moment was chosen, and whether the user agrees
+      changes:
+        - addColumn:
+            tableName: highlights
+            columns:
+              - column:
+                  name: reactions
+                  type: INT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: clip_calls
+                  type: INT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: good
+                  type: BOOLEAN
+                  remarks: thumbs up (true), thumbs down (false), not rated (null)

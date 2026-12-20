@@ -7,6 +7,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { ClipsApi } from '../../core/api/clips-api';
 import { Clip, VideoFile } from '../../core/api/models';
 import { errorMessage } from '../../core/api/streams-api';
+import { ServerFeatures } from '../../core/server-features';
 import { formatTime, parseTime, timeAgo } from '../../core/time/time';
 import { ConfirmService } from '../../shared/feedback/confirm.service';
 import { ToastService } from '../../shared/feedback/toast.service';
@@ -31,6 +32,7 @@ export class Clips {
   private readonly api = inject(ClipsApi);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
+  protected readonly features = inject(ServerFeatures);
   protected readonly icons = Icons;
   protected readonly formatTime = formatTime;
   protected readonly timeAgo = timeAgo;

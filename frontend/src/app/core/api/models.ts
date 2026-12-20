@@ -42,6 +42,11 @@ export interface Highlight {
   twitchClipError: string | null;
   /** Marked by the user with "Clip now": the score means nothing. */
   manual: boolean;
+  /** People who laughed or were amazed, and people who asked for a clip, when the moment was detected. */
+  reactions: number;
+  clipCalls: number;
+  /** Thumbs up (true), thumbs down (false), or not rated. */
+  good: boolean | null;
 }
 
 /** One 5-second verdict, pushed live by the backend. */
@@ -153,6 +158,36 @@ export interface Integrations {
   kickChat: boolean;
   youtubeChat: boolean;
   ffmpeg: boolean;
+  /** True on the user's own computer: recordings are read from its videos folder. */
+  localVideos: boolean;
+  /** Clips are deleted after this many days, 0 = never. */
+  keepClipsDays: number;
+}
+
+/** The score a moment needs on one stream, learned from the thumbs (GET /api/streams/{id}/tuning). */
+export interface Tuning {
+  score: number;
+  ratings: number;
+}
+
+export type PublishPlatform = 'YOUTUBE' | 'TIKTOK';
+export type PublishPrivacy = 'PRIVATE' | 'UNLISTED' | 'PUBLIC';
+
+export interface PublishAccount {
+  platform: PublishPlatform;
+  /** The server has the keys of this platform. */
+  configured: boolean;
+  connected: boolean;
+}
+
+/** A vertical video sent, or being sent, to a platform. */
+export interface Publication {
+  id: string;
+  platform: PublishPlatform;
+  status: 'PENDING' | 'SENDING' | 'DONE' | 'FAILED';
+  url: string | null;
+  message: string | null;
+  createdAt: string;
 }
 
 /** A paid plan (GET /api/billing/plans). Prices in US dollars. */

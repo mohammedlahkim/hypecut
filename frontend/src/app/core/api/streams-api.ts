@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
-import { Highlight, MomentAction, MonitoringStatus, Page, ProblemDetail, Stream } from './models';
+import { Highlight, MomentAction, MonitoringStatus, Page, ProblemDetail, Stream, Tuning } from './models';
 
 /** Every REST call of the dashboard, in one place. Paths start with /api: the dev proxy forwards them to :8080. */
 @Injectable({ providedIn: 'root' })
@@ -44,6 +44,15 @@ export class StreamsApi {
   /** Marks the last 30 seconds. recorder = the clip recorder is filming, its video will follow. */
   clipNow(id: string, recorder: boolean): Observable<Highlight> {
     return this.http.post<Highlight>(`/api/streams/${id}/clip-now`, null, { params: { recorder } });
+  }
+
+  /** Thumbs up (true), down (false), or null to take it back. */
+  rate(highlightId: string, good: boolean | null): Observable<Highlight> {
+    return this.http.put<Highlight>(`/api/highlights/${highlightId}/rating`, { good });
+  }
+
+  tuning(id: string): Observable<Tuning> {
+    return this.http.get<Tuning>(`/api/streams/${id}/tuning`);
   }
 
   detachRecording(id: string): Observable<Stream> {

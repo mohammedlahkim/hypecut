@@ -1,0 +1,38 @@
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem;
+  line-height: 1.65;
+}
+
+.brand {
+  font-family: var(--hc-font-display);
+  font-size: 1.5rem;
+  color: var(--hc-text);
+  text-decoration: none;
+
+  span {
+    color: var(--hc-acid);
+  }
+}
+
+h1 {
+  margin: 2.5rem 0 0.25rem;
+}
+
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.375rem;
+}
+
+ul {
+  padding-left: 1.25rem;
+}
+
+li {
+  margin-bottom: 0.4rem;
+}
+
+.fine {
+  margin-top: 3rem;
+}

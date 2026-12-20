@@ -5,13 +5,14 @@ import { DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-import { Clip, Highlight, HypeResult, Stream, VideoFile, MomentAction } from '../../core/api/models';
+import { Clip, Highlight, HypeResult, Stream, VideoFile, MomentAction, Tuning } from '../../core/api/models';
 import { ClipsApi } from '../../core/api/clips-api';
 import { formatTime, fromLocalInput, toLocalInput } from '../../core/time/time';
 import { StreamsApi, errorMessage } from '../../core/api/streams-api';
 import { AuthService } from '../../core/auth/auth.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { HypeLive } from '../../core/api/hype-live';
+import { ServerFeatures } from '../../core/server-features';
 import { ClipRecorder, Recording } from '../../core/recorder/clip-recorder';
 import { BIG_SCORE, clipsMoment } from '../../core/recorder/moment-action';
 import { RecordedMoment } from '../../core/recorder/rolling-recorder';
@@ -84,6 +85,9 @@ export class StreamDashboard implements OnInit {
   /** Highlights whose last seconds are still being filmed or sent. */
   protected readonly saving = signal<string[]>([]);
 
+  protected readonly features = inject(ServerFeatures);
+  /** The score this stream needs, learned from the thumbs. */
+  protected readonly tuning = signal<Tuning | null>(null);
   protected readonly clippingNow = signal(false);
   protected readonly momentActions: { value: MomentAction; label: string; hint: string }[] = [
     { value: 'VIDEO', label: 'Make a video', hint: 'The clip and its vertical version' },
@@ -166,6 +170,7 @@ export class StreamDashboard implements OnInit {
     this.api.monitoringStatus(id).subscribe((status) => this.monitoring.set(status.active));
     this.loadHighlights();
     this.loadClips();
+    this.loadTuning();
     this.destroyRef.onDestroy(() => {
       clearTimeout(this.clipPoll);
       if (this.recording()) {
@@ -336,6 +341,21 @@ export class StreamDashboard implements OnInit {
         this.error.set(errorMessage(err));
       },
     });
+  }
+
+  /** Pressing the same thumb again takes the opinion back. */
+  protected rate(highlight: Highlight, good: boolean): void {
+    this.api.rate(highlight.id, highlight.good === good ? null : good).subscribe({
+      next: (rated) => {
+        this.highlights.update((list) => list.map((h) => (h.id === rated.id ? rated : h)));
+        this.loadTuning();
+      },
+      error: (err: unknown) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  private loadTuning(): void {
+    this.api.tuning(this.id()).subscribe({ next: (t) => this.tuning.set(t), error: () => undefined });
   }
 
   protected setMomentAction(action: MomentAction): void {

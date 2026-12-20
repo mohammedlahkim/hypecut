@@ -35,6 +35,9 @@ const highlight = (streamId: string, at: string): Highlight => ({
   twitchClipUrl: null,
   twitchClipError: null,
   manual: false,
+  reactions: 0,
+  clipCalls: 0,
+  good: null,
 });
 
 const result = (streamId: string, score: number, highlight = false): HypeResult => ({

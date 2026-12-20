@@ -1,0 +1,44 @@
+.publish {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hc-border);
+}
+
+h4,
+p,
+ul {
+  margin: 0;
+}
+
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+ul {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+}
+
+.message {
+  flex-basis: 100%;
+}
+
+.ok {
+  color: var(--hc-success);
+}
+
+.bad {
+  color: var(--hc-danger);
+}

@@ -42,6 +42,7 @@ export class Sidebar {
     { label: 'Overview', link: '/app', icon: Icons.LayoutDashboard, exact: true },
     { label: 'Streams', link: '/app/streams', icon: Icons.Radio, exact: false },
     { label: 'Wall', link: '/app/wall', icon: Icons.LayoutGrid, exact: false },
+    { label: 'Hype Zone', link: '/app/hype-zone', icon: Icons.Flame, exact: false },
     { label: 'Clips', link: '/app/clips', icon: Icons.Clapperboard, exact: false },
     { label: 'Settings', link: '/app/settings', icon: Icons.Settings, exact: false },
   ];

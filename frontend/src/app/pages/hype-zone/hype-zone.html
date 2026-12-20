@@ -1,0 +1,57 @@
+<p class="sr-only" aria-live="polite">{{ current() ? 'Now showing ' + current()!.channel : '' }}</p>
+
+@if (feed.loading()) {
+  <div class="skeleton" style="aspect-ratio: 16/9"></div>
+} @else if (current(); as tile) {
+  <div class="layout">
+    <section class="stage" [style.--lvl]="color(tile)">
+      <div class="bar">
+        <hc-platform-badge [platform]="tile.platform" />
+        <a class="name" [routerLink]="['/app/streams', tile.streamId]">{{ tile.channel }}</a>
+        <span class="score num" [attr.aria-label]="'Hype ' + (tile.score ?? 'waiting')">{{ tile.score ?? '–' }}</span>
+        <span class="row tools">
+          <button class="btn-secondary btn-sm" data-action="sound" (click)="sound.set(!sound())">
+            <lucide-icon [img]="sound() ? icons.Volume2 : icons.VolumeX" [size]="15" /> {{ sound() ? 'Sound on' : 'Sound off' }}
+          </button>
+          <button class="btn-sm" [class.btn-secondary]="!locked()" data-action="lock" [attr.aria-pressed]="locked()" (click)="locked.set(!locked())">
+            <lucide-icon [img]="icons.Lock" [size]="15" /> {{ locked() ? 'Staying here' : 'Stay here' }}
+          </button>
+        </span>
+      </div>
+      <div class="player">
+        @if (player(); as src) {
+          <iframe [src]="src" allow="autoplay; fullscreen" allowfullscreen [title]="tile.channel + ' live'"></iframe>
+        }
+      </div>
+      <p class="subtle small">
+        @if (locked()) {
+          It stays on this stream until you press the button again.
+        } @else {
+          It goes by itself to the stream whose chat explodes, and stays at least 20 seconds. No clip is recorded here: use the stream page for that.
+        }
+      </p>
+    </section>
+
+    <aside class="card ranking">
+      <h3><lucide-icon [img]="icons.Flame" [size]="16" /> Hottest now</h3>
+      <ol>
+        @for (t of ranking(); track t.streamId) {
+          <li>
+            <button class="other" [class.on]="t.streamId === tile.streamId" [style.--lvl]="color(t)" (click)="show(t)">
+              <span class="score num">{{ t.score ?? '–' }}</span>
+              <span class="name">{{ t.channel }}</span>
+              @if (t.streamId === tile.streamId) {
+                <span class="chip">On screen</span>
+              }
+            </button>
+          </li>
+        }
+      </ol>
+    </aside>
+  </div>
+} @else {
+  <hc-empty-state [icon]="icons.Flame" title="No stream is being watched"
+                  text="Watch the chat of two or more live streams: this page then shows the hottest one by itself.">
+    <a class="btn btn-secondary btn-sm" routerLink="/app/streams">Go to streams</a>
+  </hc-empty-state>
+}

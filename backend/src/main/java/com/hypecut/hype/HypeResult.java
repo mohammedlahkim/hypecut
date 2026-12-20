@@ -14,6 +14,14 @@ public record HypeResult(
         int uniqueChatters,
         double avgChatters,     // usual chatters per window (last 2 min)
         boolean warmingUp,      // not enough history yet to judge
-        boolean highlight       // this moment deserves a clip
+        boolean highlight,      // this moment deserves a clip
+        int reactions,          // people laughing or amazed
+        int clipCalls,          // people asking for a clip
+        boolean raid            // viewers just arrived from another channel: not a moment
 ) {
+
+    public HypeResult(UUID streamId, String channel, Instant at, int score, int messages, double avgMessages,
+                      int uniqueChatters, double avgChatters, boolean warmingUp, boolean highlight) {
+        this(streamId, channel, at, score, messages, avgMessages, uniqueChatters, avgChatters, warmingUp, highlight, 0, 0, false);
+    }
 }

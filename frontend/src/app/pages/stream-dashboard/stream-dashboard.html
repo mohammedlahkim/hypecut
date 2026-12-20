@@ -215,6 +215,7 @@
       }
 
       <!-- ============ RECORDING ============ -->
+      @if (features.localVideos()) {
       <section class="card recording appear">
         <div class="card-header">
           <div>
@@ -284,6 +285,7 @@
           </div>
         }
       </section>
+      }
     </div>
 
     <!-- ============ HIGHLIGHTS TIMELINE ============ -->
@@ -299,6 +301,12 @@
         <button class="clip-now" data-action="clip-now" (click)="clipNow()" [disabled]="clippingNow()">
           <lucide-icon [img]="icons.Scissors" [size]="17" /> Clip now <span class="last">last 30 s</span>
         </button>
+      }
+
+      @if (tuning(); as t) {
+        @if (t.score > 50) {
+          <p class="subtle tiny tuned">Thanks to your thumbs, a moment now needs {{ t.score }} on this stream.</p>
+        }
       }
 
       <ol class="timeline">
@@ -320,6 +328,8 @@
                 The 30 seconds before your click
               } @else {
                 x{{ ratio(h) | number: '1.1-1' }} messages · {{ h.uniqueChatters }} chatters
+                @if (h.reactions) { · {{ h.reactions }} reacting }
+                @if (h.clipCalls) { · <strong>{{ h.clipCalls }} asked for a clip</strong> }
               }
             </span>
 
@@ -359,6 +369,16 @@
                 }
               }
             </div>
+
+            @if (!h.manual) {
+              <div class="rating">
+                <span class="subtle tiny">{{ h.good === null ? 'Good moment?' : 'Thanks' }}</span>
+                <button class="btn-ghost btn-sm btn-icon" data-rate="up" [class.on]="h.good === true" [attr.aria-pressed]="h.good === true"
+                        aria-label="Good moment" (click)="rate(h, true)"><lucide-icon [img]="icons.ThumbsUp" [size]="14" /></button>
+                <button class="btn-ghost btn-sm btn-icon" data-rate="down" [class.on]="h.good === false" [attr.aria-pressed]="h.good === false"
+                        aria-label="Bad moment" (click)="rate(h, false)"><lucide-icon [img]="icons.ThumbsDown" [size]="14" /></button>
+              </div>
+            }
 
             @if (clip?.status === 'FAILED') {
               <p class="error small">{{ clip?.error }}</p>

@@ -58,7 +58,7 @@ class ChatMonitoringServiceTests {
         twitch.say("alice");
         twitch.say("bob");
 
-        assertThat(aggregator.drain()).containsExactly(new StreamActivity(LIVE_ID, "xqc", 2, 2, 5));
+        assertThat(aggregator.drain()).containsExactly(new StreamActivity(LIVE_ID, "xqc", 2, 2, 5, 2, 0, false));
         assertThat(service.status(LIVE_ID).active()).isTrue();
     }
 

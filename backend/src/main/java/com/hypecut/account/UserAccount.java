@@ -117,6 +117,10 @@ public class UserAccount {
         return email;
     }
 
+    void changePassword(String newHash) {
+        this.passwordHash = Objects.requireNonNull(newHash, "newHash");
+    }
+
     String getPasswordHash() {
         return passwordHash;
     }

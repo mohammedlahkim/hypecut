@@ -57,6 +57,17 @@ public class Highlight {
     @Column(nullable = false, updatable = false)
     private boolean manual;
 
+    /** People who laughed or were amazed, and people who asked for a clip, in those 5 seconds. */
+    @Column(nullable = false, updatable = false)
+    private int reactions;
+
+    @Column(name = "clip_calls", nullable = false, updatable = false)
+    private int clipCalls;
+
+    /** The user's opinion: thumbs up, thumbs down, or null. */
+    @Column
+    private Boolean good;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -74,6 +85,8 @@ public class Highlight {
         this.avgMessages = result.avgMessages();
         this.uniqueChatters = result.uniqueChatters();
         this.avgChatters = result.avgChatters();
+        this.reactions = result.reactions();
+        this.clipCalls = result.clipCalls();
     }
 
     static Highlight manual(UUID streamId, Instant at) {
@@ -82,6 +95,22 @@ public class Highlight {
         highlight.detectedAt = at;
         highlight.manual = true;
         return highlight;
+    }
+
+    void rate(Boolean good) {
+        this.good = good;
+    }
+
+    public Boolean getGood() {
+        return good;
+    }
+
+    public int getReactions() {
+        return reactions;
+    }
+
+    public int getClipCalls() {
+        return clipCalls;
     }
 
     public boolean isManual() {

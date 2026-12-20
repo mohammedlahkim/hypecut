@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { ServerFeatures } from '../../core/server-features';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -15,6 +17,7 @@ it('"To pick" shows the ready clips without a vertical version', async () => {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      { provide: ServerFeatures, useValue: { localVideos: signal(true), keepClipsDays: signal(0) } },
       {
         provide: ClipsApi,
         useValue: {

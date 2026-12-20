@@ -51,6 +51,39 @@ class HighlightApiIntegrationTests {
     }
 
     @Test
+    void ratingsAreKeptAndTeachTheScoreOfTheStream() {
+        UUID streamId = newStream();
+        Instant at = Instant.parse("2026-12-16T20:00:00Z");
+        assertThat(mvc.get().uri("/api/streams/{id}/tuning", streamId)).bodyJson().extractingPath("$.score").isEqualTo(50);
+
+        int[] scores = {51, 54, 58, 70, 90};
+        for (int i = 0; i < scores.length; i++) {
+            UUID id = service.record(highlight(streamId, at.plusSeconds(60L * i), scores[i])).id();
+            assertThat(rate(id, scores[i] >= 60 ? "true" : "false")).hasStatusOk()
+                    .bodyJson().extractingPath("$.good").isEqualTo(scores[i] >= 60);
+        }
+        assertThat(mvc.get().uri("/api/streams/{id}/tuning", streamId)).bodyJson().extractingPath("$.score").isEqualTo(60);
+
+        // taking one back: 4 ratings are not enough to judge
+        assertThat(rate(service.listForStream(streamId).getFirst().id(), "null")).hasStatusOk();
+        assertThat(mvc.get().uri("/api/streams/{id}/tuning", streamId)).bodyJson().extractingPath("$.score").isEqualTo(50);
+    }
+
+    @Test
+    void nobodyRatesTheMomentsOfSomeoneElse() {
+        UUID other = accounts.signup("r-" + UUID.randomUUID() + "@example.com", "long-enough-password").id();
+        UUID streamId = streamService.create(other, new CreateStreamRequest(Platform.TWITCH, SourceType.LIVE, "r" + System.nanoTime(), null)).id();
+        UUID id = service.record(highlight(streamId, Instant.now(), 80)).id();
+        assertThat(rate(id, "true")).hasStatus(404);
+        assertThat(service.get(id).good()).isNull();
+    }
+
+    private org.springframework.test.web.servlet.assertj.MvcTestResult rate(UUID id, String good) {
+        return mvc.put().uri("/api/highlights/{id}/rating", id)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content("{\"good\":" + good + "}").exchange();
+    }
+
+    @Test
     void unknownStreamReturns404() {
         assertThat(mvc.get().uri("/api/streams/{id}/highlights", UUID.randomUUID())).hasStatus(404);
     }

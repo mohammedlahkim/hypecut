@@ -13,6 +13,8 @@ import { ConfirmService } from '../../shared/feedback/confirm.service';
 import { ToastService } from '../../shared/feedback/toast.service';
 import { Icons } from '../../shared/ui/icons';
 import { PlatformBadge } from '../../shared/ui/platform-badge';
+import { DeleteAccount } from './delete-account';
+import { PublishAccounts } from './publish-accounts';
 
 /**
  * What is set up on this machine, and the Twitch account connection.
@@ -20,7 +22,7 @@ import { PlatformBadge } from '../../shared/ui/platform-badge';
  */
 @Component({
   selector: 'app-settings',
-  imports: [RouterLink, LucideAngularModule, PlatformBadge],
+  imports: [RouterLink, LucideAngularModule, PlatformBadge, PublishAccounts, DeleteAccount],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })
@@ -30,6 +32,8 @@ export class Settings implements OnInit {
   readonly reason = input<string>();
   /** ?billing=success: the payment page sent the user back here after paying. */
   readonly billing = input<string>();
+  /** ?publish=connected, or the reason why YouTube / TikTok could not be connected. */
+  readonly publish = input<string>();
 
   protected readonly auth = inject(AuthService);
   protected readonly paidBanner = signal(false);
@@ -40,6 +44,8 @@ export class Settings implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly integrations = signal<Integrations | null>(null);
+  /** On the user's own computer, explain how to set things up; on a server they cannot. */
+  protected readonly local = computed(() => this.integrations()?.localVideos ?? false);
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly loginUrl = this.api.twitchLoginUrl;

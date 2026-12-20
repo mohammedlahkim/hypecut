@@ -54,6 +54,51 @@ class HypeDetectorTests {
     }
 
     @Test
+    void aLaughingChatScoresHigher() {
+        usualActivity();
+        HypeResult arguing = spike(100, 75, 0, 0); // x2.5 → 50
+        HypeResult laughing = new HypeDetectorTests().laughing();
+        assertThat(arguing.score()).isEqualTo(50);
+        assertThat(laughing.score()).isEqualTo(75);
+    }
+
+    private HypeResult laughing() {
+        usualActivity();
+        return spike(100, 75, 60, 0);
+    }
+
+    @Test
+    void askingForAClipHelpsButNotInACalmChat() {
+        usualActivity();
+        assertThat(spike(40, 30, 30, 10).score()).isZero(); // everyone laughs as usual: nothing happened
+        assertThat(spike(70, 52, 0, 3).score()).isGreaterThan(spike(70, 52, 0, 2).score());
+    }
+
+    @Test
+    void aRaidIsNotAMomentAndNothingIsForOneMinute() {
+        usualActivity();
+        HypeResult raid = detector.evaluate(new StreamActivity(BIG, "big", 400, 300, 5, 0, 0, true), now);
+        assertThat(raid.raid()).isTrue();
+        assertThat(raid.highlight()).isFalse();
+        now = now.plusSeconds(55);
+        assertThat(detector.evaluate(new StreamActivity(BIG, "big", 900, 800, 5), now).highlight()).isFalse();
+        now = now.plusSeconds(5);
+        assertThat(detector.evaluate(new StreamActivity(BIG, "big", 900, 800, 5), now).highlight()).isTrue();
+    }
+
+    @Test
+    void aStricterStreamNeedsAHigherScore() {
+        usualActivity();
+        StreamActivity spike = new StreamActivity(BIG, "big", 120, 90, 5); // 67
+        assertThat(detector.evaluate(spike, now, 70).highlight()).isFalse();
+    }
+
+    private HypeResult spike(int messages, int chatters, int reactions, int clipCalls) {
+        now = now.plusSeconds(5);
+        return detector.evaluate(new StreamActivity(BIG, "big", messages, chatters, 5, reactions, clipCalls, false), now);
+    }
+
+    @Test
     void oneSpammerIsNotHype() {
         usualActivity();
 

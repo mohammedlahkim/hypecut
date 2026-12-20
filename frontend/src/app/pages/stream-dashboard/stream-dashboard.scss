@@ -705,3 +705,26 @@
     margin: 0;
   }
 }
+
+/* ---------- was it a good moment? ---------- */
+.tuned {
+  margin: 0 0 0.75rem;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+
+  span {
+    margin-right: 0.35rem;
+  }
+
+  .on {
+    color: var(--hc-lime);
+  }
+
+  [data-rate='down'].on {
+    color: var(--hc-danger);
+  }
+}

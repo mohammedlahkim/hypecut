@@ -34,8 +34,10 @@
     </form>
 
     @if (signup()) {
+      <p class="switch">By creating an account you accept the <a routerLink="/terms">terms</a> and the <a routerLink="/privacy">privacy policy</a>.</p>
       <p class="switch">Already have an account? <a routerLink="/login" [queryParams]="{ next: next() }">Log in</a></p>
     } @else {
+      <p class="switch"><a routerLink="/forgot-password">Forgot your password?</a></p>
       <p class="switch">New here? <a routerLink="/signup" [queryParams]="{ next: next() }">Create an account</a></p>
     }
   </section>

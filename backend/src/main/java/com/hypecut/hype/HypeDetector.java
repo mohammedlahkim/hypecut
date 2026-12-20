@@ -26,13 +26,23 @@ public class HypeDetector {
     static final int HIGHLIGHT_SCORE = 50;                    // from this score, it is a highlight
     static final int MIN_MESSAGES = 10;                       // ignore tiny chats (3 messages instead of 1 is not hype)
     static final Duration COOLDOWN = Duration.ofSeconds(30);  // one highlight per moment, not one per window
+    static final int BOOST_FROM = 25;                         // reactions only count when the chat also speeds up
+    static final double MAX_REACTION_BOOST = 0.5;             // everyone reacting = a score up to 1.5 times higher
+    static final int CLIP_CALLS = 3;                          // this many people asking for a clip...
+    static final int CLIP_CALLS_BONUS = 15;                   // ...adds this to the score
+    static final Duration RAID_PAUSE = Duration.ofSeconds(60); // hellos of a raid are not a moment
 
     private final Map<UUID, StreamHistory> histories = new HashMap<>();
 
     /** Scores one finished window, then adds it to the stream's history. */
     public HypeResult evaluate(StreamActivity current, Instant at) {
+        return evaluate(current, at, HIGHLIGHT_SCORE);
+    }
+
+    /** @param highlightScore the score that makes a highlight on this stream (see HighlightTuning) */
+    public HypeResult evaluate(StreamActivity current, Instant at, int highlightScore) {
         StreamHistory history = histories.computeIfAbsent(current.streamId(), id -> new StreamHistory());
-        HypeResult result = history.score(current, at);
+        HypeResult result = history.score(current, at, highlightScore);
         history.remember(current);
         return result;
     }
@@ -42,23 +52,31 @@ public class HypeDetector {
 
         private final Deque<StreamActivity> recent = new ArrayDeque<>(); // oldest first, newest last
         private Instant lastHighlightAt;
+        private Instant lastRaidAt;
 
-        HypeResult score(StreamActivity current, Instant at) {
+        HypeResult score(StreamActivity current, Instant at, int highlightScore) {
             double avgMessages = recent.stream().mapToInt(StreamActivity::messages).average().orElse(0);
             double avgChatters = recent.stream().mapToInt(StreamActivity::uniqueChatters).average().orElse(0);
 
             boolean warmingUp = recent.size() < WARMUP_WINDOWS;
-            int score = warmingUp ? 0 : hypeScore(current, avgMessages, avgChatters);
+            double usualShare = recent.stream().mapToDouble(StreamActivity::reactionShare).average().orElse(0);
+            int score = warmingUp ? 0 : withReactions(hypeScore(current, avgMessages, avgChatters), current, usualShare);
 
-            boolean highlight = !warmingUp
-                    && score >= HIGHLIGHT_SCORE
+            if (current.raid()) {
+                lastRaidAt = at;
+            }
+            boolean raid = lastRaidAt != null && at.isBefore(lastRaidAt.plus(RAID_PAUSE));
+
+            boolean highlight = !warmingUp && !raid
+                    && score >= highlightScore
                     && current.messages() >= MIN_MESSAGES
                     && (lastHighlightAt == null || !at.isBefore(lastHighlightAt.plus(COOLDOWN)));
             if (highlight) {
                 lastHighlightAt = at;
             }
             return new HypeResult(current.streamId(), current.channel(), at, score, current.messages(), avgMessages,
-                    current.uniqueChatters(), avgChatters, warmingUp, highlight);
+                    current.uniqueChatters(), avgChatters, warmingUp, highlight,
+                    current.reactions(), current.clipCalls(), raid);
         }
 
         void remember(StreamActivity current) {
@@ -66,6 +84,16 @@ public class HypeDetector {
             if (recent.size() > HISTORY_WINDOWS) {
                 recent.removeFirst(); // forget windows older than 2 minutes
             }
+        }
+
+        /** A chat that speeds up AND laughs is a better moment than one that speeds up to argue. */
+        private static int withReactions(int score, StreamActivity current, double usualShare) {
+            if (score < BOOST_FROM) {
+                return score;
+            }
+            double boost = Math.clamp(current.reactionShare() - usualShare, 0, MAX_REACTION_BOOST);
+            int bonus = current.clipCalls() >= CLIP_CALLS ? CLIP_CALLS_BONUS : 0;
+            return Math.min(100, (int) Math.round(score * (1 + boost)) + bonus);
         }
 
         private static int hypeScore(StreamActivity current, double avgMessages, double avgChatters) {

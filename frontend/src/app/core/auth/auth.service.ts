@@ -41,6 +41,20 @@ export class AuthService {
     return this.http.post<Me>('/api/auth/login', { email, password }).pipe(tap((me) => this.me.set(me)));
   }
 
+  /** Always succeeds for a valid email, whether an account uses it or not. */
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>('/api/auth/forgot-password', { email });
+  }
+
+  resetPassword(code: string, password: string): Observable<void> {
+    return this.http.post<void>('/api/auth/reset-password', { code, password }).pipe(tap(() => this.me.set(null)));
+  }
+
+  /** The account and everything in it. Cannot be undone. */
+  deleteAccount(password: string): Observable<void> {
+    return this.http.post<void>('/api/auth/delete-account', { password }).pipe(tap(() => this.me.set(null)));
+  }
+
   logout(): Observable<void> {
     return this.http.post<void>('/api/auth/logout', null).pipe(
       catchError(() => of(undefined)),

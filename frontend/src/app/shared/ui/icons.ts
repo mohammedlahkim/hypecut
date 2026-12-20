@@ -44,6 +44,12 @@ import {
   X,
   Youtube,
   Zap,
+  Lock,
+  Send,
+  ThumbsDown,
+  ThumbsUp,
+  Volume2,
+  VolumeX,
 } from 'lucide-angular';
 
 /**
@@ -51,6 +57,12 @@ import {
  * and write <lucide-icon [img]="icons.Flame" [size]="16" />. Only imported icons end up in the bundle.
  */
 export const Icons = {
+  Lock,
+  Send,
+  ThumbsDown,
+  ThumbsUp,
+  Volume2,
+  VolumeX,
   Activity,
   ArrowLeft,
   ArrowRight,

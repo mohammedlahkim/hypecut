@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { ServerFeatures } from '../../core/server-features';
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -40,10 +42,12 @@ async function setup(obsAutoClip: boolean, startMonitoring: () => Observable<{ a
           get: () => of(stream(obsAutoClip)),
           monitoringStatus: () => of({ active: false }),
           highlights: () => of([]),
+          tuning: () => of({ score: 50, ratings: 0 }),
           setObsAutoClip,
           startMonitoring,
         },
       },
+      { provide: ServerFeatures, useValue: { localVideos: signal(true), keepClipsDays: signal(0) } },
       { provide: AuthService, useValue: { refresh: () => of(null) } },
       { provide: ClipsApi, useValue: { listForStream: () => of([]) } },
       { provide: HypeLive, useValue: { connect: () => NEVER } },
@@ -125,11 +129,13 @@ describe('StreamDashboard: clip recorder', () => {
             monitoringStatus: () => of({ active: false }),
             highlights: () =>
               of(['h1', 'h2'].map((id) => ({ id, detectedAt: '2026-12-20T10:00:00Z', hypeScore: 80, messages: 50, avgMessages: 10, uniqueChatters: 30 }))),
+            tuning: () => of({ score: 50, ratings: 0 }),
             startMonitoring,
             clipNow,
             setMomentAction,
           },
         },
+        { provide: ServerFeatures, useValue: { localVideos: signal(true), keepClipsDays: signal(0) } },
         { provide: AuthService, useValue: { refresh: () => of(null) } },
         { provide: ClipsApi, useValue: { listForStream: () => of([]), clipRecording } },
         { provide: HypeLive, useValue: { connect: () => live } },

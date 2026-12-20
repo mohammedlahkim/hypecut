@@ -2,7 +2,10 @@
 <header class="head appear">
   <div>
     <p class="muted">
-      Every moment cut with FFmpeg, from your highlights or by hand.
+      Every moment cut with FFmpeg, from your highlights{{ features.localVideos() ? ' or by hand' : '' }}.
+      @if (features.keepClipsDays()) {
+        <strong>Clips are deleted after {{ features.keepClipsDays() }} days: download the ones you want to keep.</strong>
+      }
       @if (clips(); as all) {
         @if (all.length) {
           <span class="subtle">· {{ all.length }} clip{{ all.length === 1 ? '' : 's' }} · {{ formatTime(totalSeconds()) }} of video</span>
@@ -10,9 +13,11 @@
       }
     </p>
   </div>
-  <button (click)="formOpen.set(!formOpen())" [class.btn-secondary]="formOpen()" [attr.aria-expanded]="formOpen()">
-    <lucide-icon [img]="formOpen() ? icons.X : icons.Scissors" [size]="16" /> {{ formOpen() ? 'Close' : 'New clip' }}
-  </button>
+  @if (features.localVideos()) {
+    <button (click)="formOpen.set(!formOpen())" [class.btn-secondary]="formOpen()" [attr.aria-expanded]="formOpen()">
+      <lucide-icon [img]="formOpen() ? icons.X : icons.Scissors" [size]="16" /> {{ formOpen() ? 'Close' : 'New clip' }}
+    </button>
+  }
 </header>
 
 @if (error(); as message) {

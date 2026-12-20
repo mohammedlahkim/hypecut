@@ -28,6 +28,30 @@ export const routes: Routes = [
     data: { mode: 'signup' },
   },
   {
+    path: 'forgot-password',
+    loadComponent: () => import('./pages/auth/password-page').then((m) => m.PasswordPage),
+    title: 'HYPECLUTCH · Forgot password',
+    data: { step: 'forgot' },
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./pages/auth/password-page').then((m) => m.PasswordPage),
+    title: 'HYPECLUTCH · New password',
+    data: { step: 'reset' },
+  },
+  {
+    path: 'privacy',
+    loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
+    title: 'HYPECLUTCH · Privacy policy',
+    data: { page: 'privacy' },
+  },
+  {
+    path: 'terms',
+    loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
+    title: 'HYPECLUTCH · Terms of use',
+    data: { page: 'terms' },
+  },
+  {
     path: 'pricing',
     loadComponent: () => import('./pages/pricing/pricing').then((m) => m.Pricing),
     title: 'HYPECLUTCH · Pricing',
@@ -60,6 +84,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/wall/wall').then((m) => m.Wall),
         title: 'HYPECLUTCH · Wall',
         data: header('Wall'),
+      },
+      {
+        path: 'hype-zone',
+        loadComponent: () => import('./pages/hype-zone/hype-zone').then((m) => m.HypeZone),
+        title: 'HYPECLUTCH · Hype Zone',
+        data: header('Hype Zone'),
       },
       {
         path: 'clips',

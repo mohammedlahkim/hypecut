@@ -52,15 +52,19 @@
   <div class="summary-text">
     <h3>Your setup</h3>
     <p class="muted small">
-      What HYPECLUTCH can do on this computer. Keys are never typed here: they go in the <code>.env</code> file at the root of the
-      project (see <code>.env.example</code>), then you restart the backend.
+      @if (local()) {
+        What HYPECLUTCH can do on this computer. Keys are never typed here: they go in the <code>.env</code> file at the root of the
+        project (see <code>.env.example</code>), then you restart the backend.
+      } @else {
+        What HYPECLUTCH can do for you right now.
+      }
     </p>
   </div>
   <div class="backend" [attr.data-state]="backend() === 'UP' ? 'up' : backend() === undefined ? 'checking' : 'down'">
     <span class="dot"></span>
     <div>
       <strong>Backend</strong>
-      <span class="subtle tiny">{{ backend() === 'UP' ? 'Online · localhost:8080' : backend() === undefined ? 'Checking…' : 'Unreachable' }}</span>
+      <span class="subtle tiny">{{ backend() === 'UP' ? 'Online' : backend() === undefined ? 'Checking…' : 'Unreachable' }}</span>
     </div>
   </div>
 </section>
@@ -101,6 +105,7 @@
         </header>
         <h4>Kick chat</h4>
         <p class="muted small">Through Kick's official webhooks: Kick sends each message to this backend.</p>
+        @if (local()) {
         <details [open]="!i.kickChat">
           <summary>How to set it up</summary>
           <ol class="steps">
@@ -110,6 +115,7 @@
             <li>Set the app's webhook URL to <code>https://…/api/webhooks/kick</code> and enable chat events.</li>
           </ol>
         </details>
+        }
       </article>
 
       <!-- YouTube chat -->
@@ -123,7 +129,8 @@
           }
         </header>
         <h4>YouTube chat</h4>
-        <p class="muted small">YouTube Data API v3. The free quota covers about 5 hours of live chat a day.</p>
+        <p class="muted small">Through the official YouTube API. Its free quota covers about 5 hours of live chat a day{{ local() ? "" : ", shared by everyone here" }}.</p>
+        @if (local()) {
         <details [open]="!i.youtubeChat">
           <summary>How to set it up</summary>
           <ol class="steps">
@@ -132,6 +139,7 @@
             <li>Put it in <code>.env</code> as <code>YOUTUBE_API_KEY</code>, then restart the backend.</li>
           </ol>
         </details>
+        }
       </article>
     }
   </div>
@@ -162,8 +170,8 @@
           }
         </header>
         <h4>FFmpeg clips</h4>
-        <p class="muted small">Cuts clips out of the videos in the <code>videos</code> folder: your recordings, or videos you have the rights to.</p>
-        @if (!i.ffmpeg) {
+        <p class="muted small">Cuts each moment into a clip{{ local() ? ", from the clip recorder or from the recordings in the videos folder" : ", from the clip recorder of the stream page" }}. Only use videos you have the rights to.</p>
+        @if (!i.ffmpeg && local()) {
           <ol class="steps">
             <li>Install it: <code>winget install Gyan.FFmpeg</code></li>
             <li>Or set <code>FFMPEG_PATH</code> in <code>.env</code>, then restart the backend.</li>
@@ -189,7 +197,9 @@
           seconds, with your account. The link appears next to the highlight.
         </p>
 
-        @if (!i.twitchClips.configured) {
+        @if (!i.twitchClips.configured && !local()) {
+          <p class="subtle small">Not available here yet.</p>
+        } @else if (!i.twitchClips.configured) {
           <details open>
             <summary>How to set it up</summary>
             <ol class="steps">
@@ -227,3 +237,6 @@
     </div>
   }
 </section>
+
+<hc-publish-accounts [result]="publish()" [local]="local()" />
+<hc-delete-account />

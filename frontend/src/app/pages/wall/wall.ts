@@ -1,14 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 
-import { HypeLive } from '../../core/api/hype-live';
-import { HypeResult } from '../../core/api/models';
-import { StreamsApi } from '../../core/api/streams-api';
 import { HYPE_LEVEL_COLOR, HYPE_LEVEL_LABEL, hypeLevel } from '../../core/hype/hype-level';
-import { OverviewDataService } from '../../core/overview/overview-data';
 import { timeAgo } from '../../core/time/time';
-import { HISTORY_POINTS, WallTile, applyResult, emptyTile, isFlashing, isStale } from '../../core/wall/wall-tile';
+import { WallFeed } from '../../core/wall/wall-feed';
+import { HISTORY_POINTS, WallTile, isFlashing, isStale } from '../../core/wall/wall-tile';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { Icons } from '../../shared/ui/icons';
 import { PlatformBadge } from '../../shared/ui/platform-badge';
@@ -21,21 +18,18 @@ import { PlatformBadge } from '../../shared/ui/platform-badge';
   selector: 'hc-wall',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LucideAngularModule, PlatformBadge, EmptyState],
+  providers: [WallFeed],
   templateUrl: './wall.html',
   styleUrl: './wall.scss',
 })
 export class Wall {
-  private readonly live = inject(HypeLive);
-  private readonly streamsApi = inject(StreamsApi);
-
+  private readonly feed = inject(WallFeed);
   protected readonly icons = Icons;
-  protected readonly loading = signal(true);
-  protected readonly tiles = signal<WallTile[]>([]);
-  protected readonly connected = signal(false);
-  /** Read out by screen readers: only highlights, never every score. */
-  protected readonly announcement = signal('');
-  /** Browser time, ticking every second: drives the flash and the "quiet" state. */
-  protected readonly now = signal(Date.now());
+  protected readonly loading = this.feed.loading;
+  protected readonly tiles = this.feed.tiles;
+  protected readonly connected = this.feed.connected;
+  protected readonly announcement = this.feed.announcement;
+  protected readonly now = this.feed.now;
 
   protected readonly hottest = computed(() => {
     let best: WallTile | null = null;
@@ -44,70 +38,6 @@ export class Wall {
     }
     return best;
   });
-
-  /** Ids asked to the backend once, so an unknown stream is fetched only one time. */
-  private readonly fetching = new Set<string>();
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    inject(OverviewDataService)
-      .load()
-      .subscribe({
-        next: (data) => {
-          const known = new Map(this.tiles().map((t) => [t.streamId, t])); // scores that arrived during loading
-          const tiles = data.streams
-            .filter((s) => s.watching)
-            .map((s) => {
-              const last = s.highlights.at(-1)?.detectedAt ?? null;
-              return known.get(s.stream.id) ?? emptyTile(s.stream.id, s.stream.externalId, s.stream.platform, s.highlights.length, last);
-            });
-          this.tiles.set(tiles);
-          this.loading.set(false);
-        },
-        error: () => this.loading.set(false),
-      });
-
-    const sub = this.live.connectAll().subscribe((event) => {
-      if (event.type === 'connected') this.connected.set(true);
-      else if (event.type === 'reconnecting') this.connected.set(false);
-      else this.receive(event.result);
-    });
-
-    const timer = setInterval(() => this.now.set(Date.now()), 1000);
-    destroyRef.onDestroy(() => {
-      sub.unsubscribe();
-      clearInterval(timer);
-    });
-  }
-
-  private receive(result: HypeResult): void {
-    const now = Date.now();
-    this.now.set(now);
-    this.connected.set(true);
-    const index = this.tiles().findIndex((t) => t.streamId === result.streamId);
-    if (index === -1) {
-      this.addLater(result, now);
-      return;
-    }
-    const tile = applyResult(this.tiles()[index], result, now);
-    this.tiles.update((all) => all.map((t, i) => (i === index ? tile : t)));
-    if (result.highlight) this.announcement.set(`Highlight on ${tile.channel}: hype ${result.score}`);
-  }
-
-  /** A score from a stream that started being watched after the wall opened: fetch its name, then add a tile. */
-  private addLater(result: HypeResult, now: number): void {
-    if (this.fetching.has(result.streamId)) return;
-    this.fetching.add(result.streamId);
-    this.streamsApi.get(result.streamId).subscribe({
-      next: (stream) => {
-        if (this.tiles().some((t) => t.streamId === stream.id)) return;
-        const tile = applyResult(emptyTile(stream.id, stream.externalId, stream.platform), result, now);
-        this.tiles.update((all) => [...all, tile]);
-      },
-      error: () => this.fetching.delete(result.streamId),
-    });
-  }
 
   protected flashing(tile: WallTile): boolean {
     return isFlashing(tile, this.now());

@@ -1,9 +1,11 @@
 package com.hypecut.twitch;
 
+import com.hypecut.account.AccountDeletingEvent;
 import com.hypecut.shared.error.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.HttpClientErrorException;
@@ -128,6 +130,11 @@ public class TwitchAccountService {
             repository.delete(account);
         });
         return status(ownerId);
+    }
+
+    @EventListener
+    void onAccountDeleting(AccountDeletingEvent event) {
+        disconnect(event.accountId());
     }
 
     /** True when highlights of live Twitch streams should be clipped automatically. */

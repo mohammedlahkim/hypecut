@@ -10,6 +10,7 @@ import { errorMessage } from '../../core/api/streams-api';
 import { formatTime } from '../../core/time/time';
 import { ToastService } from '../../shared/feedback/toast.service';
 import { Icons } from '../../shared/ui/icons';
+import { PublishPanel } from './publish-panel';
 import { Box, CAMERA_HEIGHT, cameraBox, gameBox, moved } from './vertical-geometry';
 
 const POLL_MS = 1500;
@@ -22,7 +23,7 @@ const HOOK_SECONDS = 5;
  */
 @Component({
   selector: 'app-vertical-editor',
-  imports: [FormsModule, RouterLink, LucideAngularModule],
+  imports: [FormsModule, RouterLink, LucideAngularModule, PublishPanel],
   templateUrl: './vertical-editor.html',
   styleUrl: './vertical-editor.scss',
 })

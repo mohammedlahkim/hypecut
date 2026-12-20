@@ -33,11 +33,16 @@ class LoginAttempts {
     }
 
     boolean blocked(String email) {
-        Deque<Instant> recent = failures.get(email);
-        if (recent == null) return false;
+        return count(email) >= MAX_FAILURES;
+    }
+
+    /** How many were noted in the last {@link #WINDOW}. */
+    int count(String key) {
+        Deque<Instant> recent = failures.get(key);
+        if (recent == null) return 0;
         synchronized (recent) {
             forgetOld(recent);
-            return recent.size() >= MAX_FAILURES;
+            return recent.size();
         }
     }
 

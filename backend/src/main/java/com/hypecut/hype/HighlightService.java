@@ -54,6 +54,15 @@ public class HighlightService {
         return HighlightResponse.from(find(id));
     }
 
+    /** Thumbs up, thumbs down, or null to take it back. */
+    @Transactional
+    public HighlightResponse rate(UUID id, Boolean good) {
+        Highlight highlight = find(id);
+        highlight.rate(good);
+        repository.saveAndFlush(highlight);
+        return HighlightResponse.from(highlight);
+    }
+
     @Transactional
     public void attachTwitchClip(UUID id, String url) {
         find(id).attachTwitchClip(url);

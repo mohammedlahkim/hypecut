@@ -1,0 +1,58 @@
+@if (connected().length || canConnect() || posts().length) {
+  <section class="publish">
+    <h4><lucide-icon [img]="icons.Send" [size]="15" /> Post it</h4>
+    @if (connected().length) {
+      <label class="field">Title
+        <input name="postTitle" maxlength="100" autocomplete="off" [value]="title()" (input)="title.set($any($event.target).value)" />
+      </label>
+      @for (a of connected(); track a.platform) {
+        @if (a.platform === 'YOUTUBE') {
+          <label class="field">Description
+            <textarea name="postDescription" rows="2" maxlength="4000" [value]="description()" (input)="description.set($any($event.target).value)"></textarea>
+          </label>
+          <label class="field">Who can see it on YouTube
+            <select name="postPrivacy" (change)="privacy.set($any($event.target).value)">
+              @for (p of privacies; track p.value) {
+                <option [value]="p.value" [selected]="p.value === privacy()">{{ p.label }}</option>
+              }
+            </select>
+          </label>
+        }
+      }
+      <div class="send">
+        @for (a of connected(); track a.platform) {
+          <button class="btn-sm" [attr.data-platform]="a.platform" (click)="publish(a.platform)"
+                  [disabled]="sending() || !title().trim() || underWay(a.platform)">
+            {{ a.platform === 'TIKTOK' ? 'Send a draft to TikTok' : 'Post to ' + name[a.platform] }}
+          </button>
+        }
+      </div>
+    }
+    @if (canConnect()) {
+      <p class="subtle small"><a routerLink="/app/settings" fragment="publish">Connect {{ connected().length ? 'another account' : 'YouTube or TikTok' }}</a> to post from here.</p>
+    }
+    @if (error(); as message) {
+      <p class="error small" role="alert">{{ message }}</p>
+    }
+    <ul role="status">
+      @for (p of posts(); track p.id) {
+        <li class="small">
+          <strong>{{ name[p.platform] }}</strong>
+          @switch (p.status) {
+            @case ('DONE') {
+              <span class="ok">{{ p.url ? 'Posted' : 'Sent' }}</span>
+              @if (p.url) {
+                <a [href]="p.url" target="_blank" rel="noopener">Open <lucide-icon [img]="icons.ExternalLink" [size]="12" /></a>
+              }
+            }
+            @case ('FAILED') { <span class="bad">Not sent</span> }
+            @default { <span><span class="spinner"></span> Sending…</span> }
+          }
+          @if (p.message) {
+            <span class="subtle message">{{ p.message }}</span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

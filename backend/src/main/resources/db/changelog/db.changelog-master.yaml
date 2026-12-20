@@ -28,3 +28,9 @@ databaseChangeLog:
   - include:
       file: changes/009-moment-choices.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/010-better-moments.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/011-publishing-and-password-reset.yaml
+      relativeToChangelogFile: true

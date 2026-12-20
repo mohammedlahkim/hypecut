@@ -1,0 +1,36 @@
+<section class="group" id="publish">
+  <div class="group-head">
+    <h3><lucide-icon [img]="icons.Send" [size]="16" /> Posting</h3>
+    <p class="subtle small">Where your vertical clips can go. Nothing is ever posted without you.</p>
+  </div>
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (result() === 'connected') {
+    <p class="alert alert-success" role="status">Account connected. Open a vertical clip to post it.</p>
+  }
+  <div class="clips-grid">
+    @for (a of accounts(); track a.platform) {
+      <article class="card integ" [attr.data-ok]="a.connected ? '' : null" [attr.data-platform]="a.platform">
+        <header>
+          <span class="tool-icon"><lucide-icon [img]="icons.Send" [size]="18" /></span>
+          @if (a.connected) {
+            <span class="chip" data-tone="success"><lucide-icon [img]="icons.CircleCheck" [size]="12" /> Connected</span>
+          } @else if (a.configured) {
+            <span class="chip" data-tone="info">Not connected</span>
+          } @else {
+            <span class="chip" data-tone="warning">{{ local() ? 'Not set up' : 'Coming soon' }}</span>
+          }
+        </header>
+        <h4>{{ text[a.platform].name }}</h4>
+        <p class="muted small">{{ text[a.platform].about }}</p>
+        @if (a.connected) {
+          <button class="btn-ghost btn-sm" (click)="disconnect(a)"><lucide-icon [img]="icons.Unplug" [size]="14" /> Disconnect</button>
+        } @else if (a.configured) {
+          <a class="btn btn-secondary" [href]="api.loginUrl(a.platform)">Connect {{ text[a.platform].name }}</a>
+        } @else if (local()) {
+          <p class="subtle tiny">Needs <code>{{ text[a.platform].keys }}</code> in <code>.env</code>: see docs/deploiement.md.</p>
+        }
+      </article>
+    }
+  </div>
+</section>

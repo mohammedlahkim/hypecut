@@ -102,6 +102,7 @@
         </button>
         @if (v.fileUrl && !changed()) {
           <a class="btn btn-secondary" [href]="v.fileUrl + '&download=true'"><lucide-icon [img]="icons.Download" [size]="15" /> Download</a>
+          <hc-publish-panel [clipId]="id()" [hook]="v.hook" />
         }
       </section>
 

@@ -1,8 +1,10 @@
 package com.hypecut.stream;
 
+import com.hypecut.account.AccountDeletingEvent;
 import com.hypecut.shared.error.ConflictException;
 import com.hypecut.shared.error.NotFoundException;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -130,6 +132,12 @@ public class StreamService {
         Stream stream = find(id);
         events.publishEvent(new StreamDeletedEvent(id));
         repository.delete(stream);
+    }
+
+    @EventListener
+    void onAccountDeleting(AccountDeletingEvent event) {
+        repository.findByOwnerId(event.accountId(), Pageable.unpaged())
+                .forEach(stream -> events.publishEvent(new StreamDeletedEvent(stream.getId()))); // stops watching their chats
     }
 
     private Stream find(UUID id) {

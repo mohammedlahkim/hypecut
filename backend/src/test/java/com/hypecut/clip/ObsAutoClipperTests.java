@@ -73,7 +73,7 @@ class ObsAutoClipperTests {
     }
 
     private void highlightAtMoment() {
-        when(highlights.get(highlightId)).thenReturn(new HighlightResponse(highlightId, streamId, MOMENT, 80, 40, 10, 20, 8, null, null, manual));
+        when(highlights.get(highlightId)).thenReturn(new HighlightResponse(highlightId, streamId, MOMENT, 80, 40, 10, 20, 8, null, null, manual, 0, 0, null));
     }
 
     @Test

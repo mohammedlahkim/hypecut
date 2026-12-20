@@ -33,8 +33,10 @@ public class VideoLibrary {
     private static final Set<String> VIDEO_EXTENSIONS = Set.of("mp4", "mkv", "mov", "webm", "flv", "ts", "m4v");
 
     private final Path folder;
+    private final boolean enabled;
 
     public VideoLibrary(ClipProperties properties) {
+        this.enabled = !properties.videosDir().isBlank();
         this.folder = properties.videosPath();
     }
 
@@ -49,8 +51,16 @@ public class VideoLibrary {
     private static final Pattern OBS_TIMESTAMP =
             Pattern.compile("(\\d{4})-(\\d{2})-(\\d{2})[ _T](\\d{2})-(\\d{2})-(\\d{2})");
 
+    /**
+     * False on a server (empty videos-dir): the folder is shared by everyone who uses this backend,
+     * which is only right when that is one person on their own computer.
+     */
+    public boolean enabled() {
+        return enabled;
+    }
+
     public List<VideoFile> list() {
-        if (!Files.isDirectory(folder)) {
+        if (!enabled || !Files.isDirectory(folder)) {
             return List.of();
         }
         try (Stream<Path> files = Files.list(folder)) {
@@ -89,6 +99,9 @@ public class VideoLibrary {
 
     /** File name → full path, only if it is a video directly inside the videos folder. */
     public Path resolve(String name) {
+        if (!enabled) {
+            throw new BadRequestException("Local recordings are not available here. Use the clip recorder of the stream page.");
+        }
         if (name == null || name.isBlank()) {
             throw new BadRequestException("Choose a video");
         }
