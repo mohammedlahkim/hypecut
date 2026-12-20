@@ -15,11 +15,16 @@ recording, or created as **official Twitch clips** automatically while the strea
 | **Live chat ingestion** | Twitch (IRC over WebSocket), Kick (official webhooks, RSA-signed), YouTube (Data API v3 polling) behind one `ChatSource` interface |
 | **Hype score** | Messages and unique chatters per 5 s window compared to the stream's own rolling baseline (2 min) → score 0–100 |
 | **Highlights** | Score ≥ 50 with enough activity, cooldown and warm-up to avoid false positives; saved in PostgreSQL |
+| **Better moments** | Laughs and hype emotes (LOL, KEKW, W...) and "clip it" calls count more; spam, copy-paste and raids are ignored |
+| **👍 / 👎** | Rate each moment: after 5 ratings, a stream learns the score its moments need (50 to 75) |
+| **Hype Zone** | One player that switches by itself to the watched stream whose chat is the hottest |
 | **Live dashboard** | Overview with real stats and hype activity, stream page with player, live hype meter, chart (Server-Sent Events) and highlights timeline, clip library with filters and player |
 | **FFmpeg clips** | Cut any part of a local video, or **one click per highlight** from your linked recording (OBS file names give the start time) |
 | **Vertical clips** | A 1080×1920 version of your clips for TikTok and Shorts: camera + game or one picture, **captions written on this computer** (Whisper), and a hook. All editable |
 | **Clip now** | One button saves the last 30 seconds, from the clip recorder, OBS or Twitch |
 | **When chat explodes** | Your choice for each stream: make a video, only the big moments (score 75+), save the clip and pick later, or do not clip |
+| **Posting** | Send a vertical clip to **YouTube Shorts** (private, unlisted or public) or as a **TikTok draft**, only when you click |
+| **Accounts** | Forgotten password by email, account deletion, privacy policy and terms pages |
 | **Official Twitch clips** | Connect your Twitch account (OAuth 2): each highlight on a live Twitch channel creates a real Twitch clip |
 
 ## Architecture
@@ -96,9 +101,14 @@ cd frontend; npm install; npm start           # http://localhost:4200
 | YouTube chat | `YOUTUBE_API_KEY` (Google Cloud → YouTube Data API v3); free quota ≈ 5 h of chat/day |
 | Twitch clips | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` (dev.twitch.tv/console, redirect URL `http://localhost:8080/api/twitch/callback`), then **Settings → Connect my Twitch account** |
 | FFmpeg clips | FFmpeg on the PATH, or `FFMPEG_PATH`; put videos in the `videos/` folder |
+| YouTube Shorts | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` (Google Cloud → OAuth client ID, redirect `http://localhost:8080/api/publish/youtube/callback`) |
+| TikTok drafts | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` — TikTok refuses `localhost`: only on a server with HTTPS |
+| Forgotten password | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` |
 | Captions of the vertical clips | FFmpeg 8 or newer, and the speech model: run `.\scripts\get-caption-model.ps1` once (488 MB) |
 
 The **Settings** page of the site shows what is set up.
+
+**On a server:** `deploy/` (Docker Compose + Caddy for HTTPS). Step by step, in French: [docs/deploiement.md](docs/deploiement.md).
 </details>
 
 ## API overview
@@ -115,6 +125,11 @@ The **Settings** page of the site shows what is set up.
 | `GET` `POST` | `/api/clips` | List / create clips; `GET /api/clips/{id}/file` streams the MP4 |
 | `GET` | `/api/twitch/login` | Connect a Twitch account (OAuth 2 authorization code flow) |
 | `POST` | `/api/webhooks/kick` | Kick webhook (signature verified) |
+| `PUT` | `/api/highlights/{id}/rating` | 👍 / 👎 (`{"good": true}`, `false` or `null`) |
+| `GET` | `/api/streams/{id}/tuning` | The score this stream's moments need, learned from the ratings |
+| `GET` `POST` | `/api/clips/{id}/publications` | Post the vertical clip to YouTube / TikTok (`202`), and follow it |
+| `GET` | `/api/publish/{youtube\|tiktok}/login` | Connect an account to post to (OAuth 2) |
+| `POST` | `/api/auth/forgot-password`, `/reset-password`, `/delete-account` | Account life |
 | `GET` | `/api/integrations` | What is configured |
 
 ## Design notes
@@ -141,6 +156,7 @@ created through Twitch's own clip feature, which streamers can disable.
 ```
 backend/   Spring Boot app — packages by feature: stream, chat (twitch, kick, youtube), hype, monitoring, clip, twitch
 frontend/  Angular app — pages: overview, streams, stream dashboard, clips, settings (+ hidden /design-system style guide)
-scripts/   start-dev.ps1
+scripts/   start-dev.ps1, get-caption-model.ps1
+deploy/    the server: compose.yml, Caddyfile, .env.example, backup.sh, update.sh
 videos/    your recordings (git-ignored)        clips/  generated clips (git-ignored)
 ```

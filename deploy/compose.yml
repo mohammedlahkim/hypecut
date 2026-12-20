@@ -1,0 +1,95 @@
+# HYPECLUTCH on a server. From this folder:   docker compose up -d --build
+# Settings and secrets: deploy/.env (copy .env.example). Guide: docs/deploiement.md
+name: hypeclutch
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?copy .env.example to .env}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Downloads the speech model of the captions once (488 MB), then stops.
+  caption-model:
+    image: alpine:3
+    volumes:
+      - models:/models
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        [ -f /models/ggml-small.bin ] && exit 0
+        wget -q -O /models/ggml-small.bin.part https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin
+        echo "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b  /models/ggml-small.bin.part" | sha256sum -c -
+        mv /models/ggml-small.bin.part /models/ggml-small.bin
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      HYPECUT_PUBLIC_URL: https://${HYPECUT_DOMAIN:?}
+      HYPECUT_FRONTEND_URL: https://${HYPECUT_DOMAIN}
+      HYPECUT_HTTPS: "true"
+      HYPECUT_FORWARD_HEADERS: native
+      HYPECUT_KEEP_CLIPS_DAYS: ${HYPECUT_KEEP_CLIPS_DAYS:-30}
+    volumes:
+      - clips:/data/clips
+      - sessions:/data/sessions
+      - models:/data/models:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      caption-model:
+        condition: service_completed_successfully
+    # time to save the open sessions when it stops: nobody is logged out by an update
+    stop_grace_period: 30s
+
+  web:
+    build: ../frontend
+    restart: unless-stopped
+    environment:
+      HYPECUT_DOMAIN: ${HYPECUT_DOMAIN}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - backend
+
+volumes:
+  postgres-data:
+  clips:
+  sessions:
+  models:
+  caddy-data:
+  caddy-config:

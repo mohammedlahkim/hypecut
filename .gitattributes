@@ -1,0 +1,4 @@
+# Scripts run on Linux (the server, Docker, GitHub): always LF, even when checked out on Windows.
+*.sh text eol=lf
+backend/mvnw text eol=lf
+deploy/Caddyfile text eol=lf
