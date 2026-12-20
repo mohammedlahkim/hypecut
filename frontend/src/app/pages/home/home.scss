@@ -224,7 +224,7 @@ h3 {
   position: absolute;
   top: calc(var(--nav) + 0.5rem);
   left: max(12%, calc((100vw - 1400px) / 2 + 180px));
-  right: max(0px, calc((100vw - 1400px) / 2 - 120px));
+  right: max(0px, calc((100vw - 1400px) / 2));
   height: min(calc(100vh - var(--nav) - 1rem), 720px);
   pointer-events: none;
 
@@ -241,7 +241,6 @@ h3 {
   position: absolute;
   right: 0;
   top: 0;
-  translate: 2% 0; /* further right, away from the headline: its faded edge can leave the page */
   height: 100%;
   max-width: 100%;
   aspect-ratio: 1344 / 756;
