@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DecimalPipe, DatePipe } from '@angular/common';
@@ -12,6 +12,7 @@ import { StreamsApi, errorMessage } from '../../core/api/streams-api';
 import { AuthService } from '../../core/auth/auth.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { HypeLive } from '../../core/api/hype-live';
+import { ClipRecorder, Recording } from '../../core/recorder/clip-recorder';
 import { platformUrl, playerUrl } from '../../core/player-url';
 import { HypeChart } from '../../shared/hype-chart/hype-chart';
 import { PageHeader } from '../../layout/page-header';
@@ -55,6 +56,7 @@ export class StreamDashboard implements OnInit {
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
+  private readonly recorder = inject(ClipRecorder);
 
   protected readonly stream = signal<Stream | null>(null);
   protected readonly monitoring = signal(false);
@@ -68,6 +70,14 @@ export class StreamDashboard implements OnInit {
   protected readonly clips = signal<Record<string, Clip>>({});
   protected readonly clipping = signal<string | null>(null); // highlight id being requested
   protected readonly openClip = signal<string | null>(null); // highlight whose clip player is open
+
+  // clip recorder: films the tab, each highlight becomes a clip
+  private readonly playerBox = viewChild<ElementRef<HTMLElement>>('playerBox');
+  protected readonly canRecord = this.recorder.supported;
+  protected readonly recording = signal<Recording | null>(null);
+  protected readonly recordedClips = signal(0); // since the recording started
+  /** Highlights whose last seconds are still being filmed or sent. */
+  protected readonly saving = signal<string[]>([]);
 
   // recording form
   protected readonly videos = signal<VideoFile[]>([]);
@@ -143,7 +153,13 @@ export class StreamDashboard implements OnInit {
     this.api.monitoringStatus(id).subscribe((status) => this.monitoring.set(status.active));
     this.loadHighlights();
     this.loadClips();
-    this.destroyRef.onDestroy(() => clearTimeout(this.clipPoll));
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.clipPoll);
+      if (this.recording()) {
+        this.stopRecording();
+        this.toast.info('Recording stopped: it needs the stream page to stay open.');
+      }
+    });
 
     // Live feed: closed automatically when the user leaves the page.
     this.live
@@ -154,6 +170,7 @@ export class StreamDashboard implements OnInit {
           this.feed.set('connected');
           this.points.update((points) => [...points, event.result].slice(-MAX_POINTS));
           if (event.result.highlight) {
+            this.saveMoment(); // first: nothing else may delay it
             this.toast.success(`New highlight: hype ${event.result.score}/100`);
             this.celebrate();
             this.loadHighlights(); // the backend saved it before pushing the event
@@ -218,6 +235,69 @@ export class StreamDashboard implements OnInit {
       next: () => {
         this.toast.success(`${name} deleted.`);
         this.router.navigate(['/app/streams']);
+      },
+      error: (err: unknown) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  // ---------- clip recorder ----------
+
+  /** Films the tab the user picks, and watches the chat too: without it there is no highlight to save. */
+  protected async startRecording(): Promise<void> {
+    this.error.set(null);
+    let recording: Recording;
+    try {
+      recording = await this.recorder.start(this.playerBox()?.nativeElement ?? null, () => {
+        this.recording.set(null);
+        this.toast.info('Recording stopped.');
+      });
+    } catch (err) {
+      // NotAllowedError = the user closed the browser's question: nothing to say
+      if (!(err instanceof DOMException && err.name === 'NotAllowedError')) {
+        this.error.set('The browser could not record this tab. Try again with Chrome or Edge on a computer.');
+      }
+      return;
+    }
+    if (this.destroyRef.destroyed) {
+      recording.stop(); // the user left the page while the browser was asking
+      return;
+    }
+    this.recordedClips.set(0);
+    this.recording.set(recording);
+    if (!this.monitoring()) this.toggleMonitoring();
+  }
+
+  protected stopRecording(): void {
+    this.recording()?.stop();
+    this.recording.set(null);
+  }
+
+  /** A highlight was just detected: send what was filmed around it to be cut. */
+  private saveMoment(): void {
+    const recording = this.recording();
+    if (!recording) return;
+    const filmed = recording.save(performance.now());
+    this.api.highlights(this.id()).subscribe({
+      next: async (highlights) => {
+        const highlight = highlights.at(-1); // the newest: the backend saved it before telling us
+        if (!highlight) return;
+        this.saving.update((ids) => [...ids, highlight.id]);
+        const done = () => this.saving.update((ids) => ids.filter((id) => id !== highlight.id));
+        const moment = await filmed;
+        if (!moment) return done();
+        this.clipsApi.clipRecording(highlight.id, moment).subscribe({
+          next: (clip) => {
+            done();
+            this.recordedClips.update((n) => n + 1);
+            this.clips.update((clips) => ({ ...clips, [highlight.id]: clip }));
+            if (!this.destroyRef.destroyed) this.scheduleClipPoll();
+            this.toast.success('Moment recorded: the clip is being cut.');
+          },
+          error: (err: unknown) => {
+            done();
+            this.error.set(`This moment could not be saved. ${errorMessage(err)}`);
+          },
+        });
       },
       error: (err: unknown) => this.error.set(errorMessage(err)),
     });

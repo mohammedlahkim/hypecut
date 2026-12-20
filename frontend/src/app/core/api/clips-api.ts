@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { RecordedMoment } from '../recorder/rolling-recorder';
 import { Clip, VideoFile } from './models';
 
 /** REST calls of the clips page. FFmpeg runs on the backend: here we only ask and check. */
@@ -25,6 +26,14 @@ export class ClipsApi {
   /** Cuts a highlight out of the stream's linked recording (asking twice returns the same clip). */
   clipHighlight(highlightId: string): Observable<Clip> {
     return this.http.post<Clip>(`/api/highlights/${highlightId}/clip`, null);
+  }
+
+  /** Sends the moment filmed by the clip recorder; the backend cuts it like any other clip. */
+  clipRecording(highlightId: string, moment: RecordedMoment): Observable<Clip> {
+    return this.http.post<Clip>(`/api/highlights/${highlightId}/recording`, moment.video, {
+      params: { startSeconds: moment.startSeconds.toFixed(2), durationSeconds: moment.durationSeconds.toFixed(2) },
+      headers: { 'Content-Type': 'video/webm' },
+    });
   }
 
   delete(id: string): Observable<void> {

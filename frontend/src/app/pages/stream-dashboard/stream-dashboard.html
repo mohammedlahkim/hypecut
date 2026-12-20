@@ -49,10 +49,69 @@
 
   <div class="layout">
     <div class="main">
+      <!-- ============ CLIP RECORDER ============ -->
+      @if (canMonitor()) {
+        <section class="card recorder appear" [class.on]="recording()">
+          <div class="rec-main">
+            <div>
+              <h3><span class="rec-dot" aria-hidden="true"></span> Clip recorder</h3>
+              @if (recording(); as rec) {
+                <p class="small" role="status">
+                  Recording. Each highlight is saved by itself, from 25 seconds before to 5 seconds after.
+                  <strong>{{ recordedClips() }} {{ recordedClips() === 1 ? 'clip' : 'clips' }} so far.</strong>
+                </p>
+              } @else {
+                <p class="muted small">
+                  Films the stream while you watch, and saves a video clip of each highlight. Also starts watching the chat.
+                </p>
+              }
+            </div>
+            @if (recording()) {
+              <button class="btn-danger" data-action="record" (click)="stopRecording()">
+                <lucide-icon [img]="icons.CircleStop" [size]="17" /> Stop recording
+              </button>
+            } @else {
+              <button data-action="record" (click)="startRecording()" [disabled]="!canRecord || busy()">
+                <lucide-icon [img]="icons.Video" [size]="17" /> Record this stream
+              </button>
+            }
+          </div>
+
+          @if (recording(); as rec) {
+            @if (!rec.hasSound) {
+              <p class="rec-warning small">
+                <lucide-icon [img]="icons.CircleAlert" [size]="15" /> No sound is being recorded. Stop, start again, and turn on
+                the tab's audio in the browser's window.
+              </p>
+            }
+            <p class="subtle small">
+              @if (rec.playerOnly) {
+                Only the player is filmed. Unmute it, and keep this page open and visible.
+              } @else {
+                The tab or window you chose is filmed whole. Keep it open, and keep this page open too.
+              }
+            </p>
+          } @else if (!canRecord) {
+            <p class="rec-warning small">
+              <lucide-icon [img]="icons.CircleAlert" [size]="15" /> This browser cannot record a tab. Open HYPECLUTCH in Chrome or Edge, on a computer.
+            </p>
+          } @else {
+            <ol class="rec-steps small">
+              <li>Start the player below and <strong>unmute it</strong>.</li>
+              <li>Click <strong>Record this stream</strong>, choose <strong>this tab</strong> and leave its audio on.</li>
+              <li>Watch. The clips appear next to each highlight, ready to download.</li>
+            </ol>
+          }
+          @if (!recording()) {
+            <p class="subtle tiny">Recording is not permission to publish: for someone else's stream, check their clip rules first.</p>
+          }
+        </section>
+      }
+
       <!-- ============ PLAYER ============ -->
       @if (player(); as src) {
-        <div class="player appear">
-          <iframe [src]="src" allowfullscreen title="Stream player"></iframe>
+        <div class="player appear" [class.filmed]="recording()?.playerOnly">
+          <div class="film" #playerBox><iframe [src]="src" allowfullscreen title="Stream player"></iframe></div>
         </div>
       }
 
@@ -240,8 +299,11 @@
                 <span class="chip" data-tone="danger" [attr.data-tip]="h.twitchClipError">Twitch clip failed</span>
               }
 
-              @if (s.recordingVideo) {
+              @if (saving().includes(h.id)) {
+                <span class="chip" data-tone="info"><span class="spinner"></span> Recording the end…</span>
+              } @else if (s.recordingVideo || clip) {
                 @if (!clip || clip.status === 'FAILED') {
+                  @if (s.recordingVideo) {
                   <button class="btn-secondary btn-sm" (click)="clipHighlight(h)" [disabled]="clipping() === h.id">
                     @if (clipping() === h.id) {
                       <span class="spinner"></span>
@@ -250,6 +312,7 @@
                     }
                     {{ clip ? 'Retry' : 'Clip' }}
                   </button>
+                  }
                 } @else if (clip.status === 'READY') {
                   <button class="btn-sm" [class.btn-secondary]="openClip() === h.id" (click)="toggleClip(h.id)">
                     <lucide-icon [img]="openClip() === h.id ? icons.X : icons.Play" [size]="14" />

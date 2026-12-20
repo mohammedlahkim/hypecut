@@ -47,6 +47,20 @@ describe('Home', () => {
     expect(page.querySelector('nav[aria-label="Homepage"] a[href="#wall"]')).not.toBeNull();
   });
 
+  it('puts the clip recorder right after the opening, with how to use it and what to know', () => {
+    const page = render();
+    const sections = [...page.querySelectorAll('main > section')];
+    expect(sections[1].id).toBe('recorder');
+    const section = sections[1];
+    expect(section.querySelectorAll('ol.rec-steps > li').length).toBe(4);
+    expect(section.querySelectorAll('.rec-facts dt').length).toBe(6);
+    expect(section.textContent).toContain('Chrome or Edge');
+    expect(section.textContent).toContain('not permission to publish');
+    expect(section.querySelector('a[href="/app"]')).not.toBeNull();
+    expect(page.querySelector('.hero a[href="#recorder"]')).not.toBeNull();
+    expect(page.querySelector('nav[aria-label="Homepage"] a[href="#recorder"]')).not.toBeNull();
+  });
+
   it('explains auto-clip from OBS in three steps, with the clip window', () => {
     const page = render();
     const section = page.querySelector('#auto-clip')!;

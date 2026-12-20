@@ -7,10 +7,10 @@
   <div class="wrap">
     <a class="brand" routerLink="/" rel="home" aria-label="HYPECLUTCH homepage">HYPE<span>CLUTCH</span></a>
     <nav aria-label="Homepage">
+      <a class="nav-star" href="#recorder">Clip recorder</a>
       <a href="#how">How it works</a>
       <a href="#platforms">Platforms</a>
       <a href="#wall">Wall</a>
-      <a href="#clips">Clips</a>
       <a href="#auto-clip">Auto-clip</a>
       <a href="#pricing">Pricing</a>
       <a routerLink="/login">Log in</a>
@@ -40,12 +40,12 @@
         <p class="hud-label hero-tag"><span class="live-dot" aria-hidden="true"></span>Live · chat scored every 5 seconds</p>
         <h1>Your chat knows when it's a <span class="charged">clip</span>.</h1>
         <p class="lead">
-          HYPECLUTCH reads the live chat of your Twitch, Kick and YouTube streams, scores the hype every 5 seconds and turns
-          the moments where it explodes into clips.
+          HYPECLUTCH reads the live chat of your Twitch, Kick and YouTube streams, scores the hype every 5 seconds and
+          records the moments where it explodes. You watch, the clips save themselves.
         </p>
         <div class="hero-action">
           <a class="btn btn-primary btn-lg" routerLink="/app">Open the dashboard</a>
-          <a class="btn btn-secondary btn-lg" href="#how">See how it works</a>
+          <a class="btn btn-secondary btn-lg" href="#recorder">See the clip recorder</a>
         </div>
         <!-- broadcast strip: the detector's numbers, oversized -->
         <dl class="specs">
@@ -62,6 +62,80 @@
         <hc-hype-line [still]="still" />
         <figcaption>Sample stream · 3 hours · {{ highlights.length }} highlights</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <!-- The strongest feature, first: the clip recorder -->
+  <section id="recorder" class="recorder">
+    <div class="wrap">
+      <div class="rec-top">
+        <div class="section-head">
+          <p class="hud-label rec-tag"><span class="rec-light" aria-hidden="true"></span>Clip recorder</p>
+          <h2>You watch. It clips.</h2>
+          <p class="lead">
+            Open a live stream on Twitch, Kick or YouTube and press Record. HYPECLUTCH films the player while it reads the
+            chat. When the chat explodes, that moment becomes a video file, ready to download.
+          </p>
+          <p class="lead">No OBS, no editing, no scrubbing through three hours of video.</p>
+          <div class="hero-action">
+            <a class="btn btn-primary btn-lg" routerLink="/app">Record a stream</a>
+          </div>
+        </div>
+
+        <!-- what happens, drawn: the last minute in memory, the peak, the file that comes out -->
+        <figure class="rec-demo hud" aria-label="Example: the recorder remembers the last minute. The chat peaks at 91, and the 30 seconds around it become a clip.">
+          <div class="rec-demo-head hud-label" aria-hidden="true">
+            <span><span class="rec-light"></span>Recording</span><span>Hype <b class="num">91</b></span>
+          </div>
+          <div class="rec-tape" aria-hidden="true">
+            @for (bar of tape; track $index) {
+              <i [class.kept]="bar.kept" [class.peak]="bar.peak" [style.height.%]="bar.height"></i>
+            }
+          </div>
+          <div class="rec-scale hud-label" aria-hidden="true">
+            <span class="forgotten">Forgotten</span><span class="kept">Kept: 30 seconds</span><span></span>
+          </div>
+          <div class="rec-file" aria-hidden="true">
+            <span class="rec-play"></span>
+            <span><strong>Highlight, score 91</strong><span class="small">MP4 · 0:30 · ready to download</span></span>
+          </div>
+          <figcaption>Example. Only the moments are saved, the rest is erased as you watch.</figcaption>
+        </figure>
+      </div>
+
+      <h3 class="rec-sub">How to use it</h3>
+      <ol class="ac-steps rec-steps">
+        <li>
+          <span class="ac-num hud-label">01</span>
+          <h4>Add the stream</h4>
+          <p>In the dashboard, choose <strong>Analyze a stream</strong>, paste its link and open its page.</p>
+        </li>
+        <li>
+          <span class="ac-num hud-label">02</span>
+          <h4>Start the player</h4>
+          <p>Press play and <strong>unmute it</strong>: the clips have the sound you hear.</p>
+        </li>
+        <li>
+          <span class="ac-num hud-label">03</span>
+          <h4>Press Record</h4>
+          <p>Click <strong>Record this stream</strong>. Your browser asks what to share: choose <strong>this tab</strong>, with its audio.</p>
+        </li>
+        <li>
+          <span class="ac-num hud-label">04</span>
+          <h4>Collect the clips</h4>
+          <p>Each one appears next to its highlight, and on the Clips page. Play it, download it, post it.</p>
+        </li>
+      </ol>
+
+      <h3 class="rec-sub">Good to know</h3>
+      <dl class="rec-facts">
+        <div><dt>Length</dt><dd>30 seconds: 25 before the highlight, 5 after.</dd></div>
+        <div><dt>Picture</dt><dd>The player alone, without the chat or the page around it, at the size you see it. A bigger window gives a sharper clip.</dd></div>
+        <div><dt>Browser</dt><dd>Chrome or Edge, on a computer.</dd></div>
+        <div><dt>While it records</dt><dd>Keep the stream's page open and visible. Closing it stops the recording.</dd></div>
+        <div><dt>Your privacy</dt><dd>You choose what is shared, and you can stop at any time. Only the highlights leave the browser.</dd></div>
+        <div><dt>Rights</dt><dd>Recording is not permission to publish. For someone else's stream, check their clip rules first.</dd></div>
+      </dl>
     </div>
   </section>
 
@@ -239,13 +313,20 @@
     </div>
   </section>
 
-  <!-- Output: two ways to get the clip -->
+  <!-- Output: three ways to get the clip -->
   <section id="clips" class="clips">
     <div class="wrap">
       <div class="section-head">
-        <h2>Two ways to get the clip</h2>
+        <h2>Three ways to get the clip</h2>
       </div>
       <div class="clip-ways">
+        <div class="clip-way fx-lift">
+          <h3>With the clip recorder</h3>
+          <p>
+            Press Record on any live stream you watch, on Twitch, Kick or YouTube. The highlights save themselves.
+            <a href="#recorder">How it works</a>
+          </p>
+        </div>
         <div class="clip-way fx-lift">
           <h3>From your recording</h3>
           <p>
@@ -343,7 +424,7 @@
       <ol class="steps">
         <li>Paste a stream link, like <code>https://www.twitch.tv/channel</code></li>
         <li>Watch the score move every 5 seconds</li>
-        <li>Cut a highlight, or let Twitch clip it for you</li>
+        <li><span>Press <strong>Record this stream</strong> and collect the clips</span></li>
       </ol>
     </div>
   </section>

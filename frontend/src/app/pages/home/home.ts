@@ -76,6 +76,13 @@ export class Home {
     void this.router.navigate(['/pricing']);
   }
 
+  /** The recorder's memory, drawn: 36 bars of 2 s. The clip keeps 25 s before the peak and 5 s after it. */
+  protected readonly tape = Array.from({ length: 36 }, (_, i) => {
+    const calm = 16 + 7 * Math.sin(i * 1.3) + 5 * Math.sin(i * 2.9);
+    const burst = 78 * Math.exp(-(((i - 30) / 2.4) ** 2));
+    return { height: Math.min(91, calm + burst), kept: i >= 18 && i < 33, peak: i === 30 };
+  });
+
   protected readonly wallSample = [
     { name: 'nightshift', platform: 'Twitch', brand: 'var(--hc-twitch)', score: 18, level: 'Calm', color: '#9aa39a', seed: 1, base: 16, swing: 8 },
     { name: 'redzone', platform: 'Kick', brand: 'var(--hc-kick)', score: 86, level: 'Viral', color: '#ff3d33', seed: 2, base: 30, swing: 14, peak: true },

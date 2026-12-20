@@ -72,6 +72,9 @@
 
 .player {
   aspect-ratio: 16 / 9;
+  /* on a low window, leaves room for the Stop button of the clip recorder above it */
+  width: min(100%, max(20rem, (100vh - 17rem) * 16 / 9));
+  margin-inline: auto;
   border-radius: var(--hc-radius-lg);
   overflow: hidden;
   background: #000;
@@ -538,5 +541,109 @@
 
   p {
     margin: 0;
+  }
+}
+
+/* ---------- clip recorder ---------- */
+/* what the browser films: it needs its own layer, without the border and shadow of the frame around it */
+.film {
+  height: 100%;
+  isolation: isolate;
+}
+
+/* the browser only films what is on screen: the player stays whole, at the top or at the bottom of the window */
+.player.filmed {
+  position: sticky;
+  top: calc(var(--hc-topbar) + 0.75rem);
+  bottom: 0.75rem;
+  z-index: 5;
+  border-color: var(--hc-danger);
+}
+
+.recorder {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  border-color: var(--hc-border-strong);
+
+  &.on {
+    border-color: var(--hc-danger);
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.rec-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+
+  p {
+    margin-top: 0.35rem;
+    max-width: 56ch;
+  }
+
+  button {
+    flex: none;
+  }
+
+  @media (max-width: 639px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--hc-danger);
+
+  .on & {
+    background: var(--hc-danger);
+    animation: rec-blink 1.6s steps(2, jump-none) infinite;
+  }
+}
+
+.rec-steps {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--hc-text-2);
+
+  strong {
+    color: var(--hc-text);
+  }
+}
+
+.rec-warning {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--hc-danger);
+}
+
+@keyframes rec-blink {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-dot {
+    animation: none !important;
   }
 }

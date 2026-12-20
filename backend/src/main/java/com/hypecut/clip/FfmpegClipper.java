@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -38,15 +39,30 @@ public class FfmpegClipper {
     }
 
     public void cut(Path input, double startSeconds, double durationSeconds, Path output) {
-        List<String> command = List.of(
-                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+        run(input, List.of(), startSeconds, durationSeconds, output);
+    }
+
+    /**
+     * Same cut, for a WebM recorded by the browser. The file comes from outside, so FFmpeg is told what it is
+     * ("-f matroska" = WebM) instead of guessing: a disguised playlist could make it open other files of the server.
+     */
+    public void cutUpload(Path webm, double startSeconds, double durationSeconds, Path output) {
+        run(webm, List.of("-protocol_whitelist", "file", "-f", "matroska"), startSeconds, durationSeconds, output);
+    }
+
+    private void run(Path input, List<String> inputOptions, double startSeconds, double durationSeconds, Path output) {
+        List<String> command = new ArrayList<>(List.of(ffmpeg, "-hide_banner", "-loglevel", "error", "-y"));
+        command.addAll(inputOptions);
+        command.addAll(List.of(
                 "-ss", seconds(startSeconds),
                 "-i", input.toString(),
                 "-t", seconds(durationSeconds),
+                // H.264 needs an even width and height; a browser tab can be any size
+                "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-pix_fmt", "yuv420p",
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                 "-c:a", "aac", "-b:a", "128k",
                 "-movflags", "+faststart",
-                output.toString());
+                output.toString()));
         try {
             Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
             String log = read(process.getInputStream()); // must be read, or FFmpeg blocks when the buffer is full

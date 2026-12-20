@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 /**
  * Runs FFmpeg for one clip, on the clip worker thread.
@@ -24,17 +25,36 @@ class ClipWorker {
     private final ClipRepository repository;
     private final VideoLibrary videos;
     private final FfmpegClipper ffmpeg;
+    private final UploadedRecordings uploads;
     private final Path outputDir;
 
-    ClipWorker(ClipRepository repository, VideoLibrary videos, FfmpegClipper ffmpeg, ClipProperties properties) {
+    ClipWorker(ClipRepository repository, VideoLibrary videos, FfmpegClipper ffmpeg, UploadedRecordings uploads,
+               ClipProperties properties) {
         this.repository = repository;
         this.videos = videos;
         this.ffmpeg = ffmpeg;
+        this.uploads = uploads;
         this.outputDir = properties.outputPath();
     }
 
     @Async(ClipConfig.CLIP_EXECUTOR)
     public void process(UUID clipId) {
+        cut(clipId, (clip, output) -> ffmpeg.cut(videos.resolve(clip.getSourceVideo()),
+                clip.getStartSeconds(), clip.getDurationSeconds(), output));
+    }
+
+    /** Cuts a recording sent by the browser, then deletes it whatever happened. */
+    @Async(ClipConfig.CLIP_EXECUTOR)
+    public void processUpload(UUID clipId, Path recording) {
+        try {
+            cut(clipId, (clip, output) -> ffmpeg.cutUpload(recording,
+                    clip.getStartSeconds(), clip.getDurationSeconds(), output));
+        } finally {
+            uploads.delete(recording);
+        }
+    }
+
+    private void cut(UUID clipId, BiConsumer<Clip, Path> cutter) {
         Clip clip = repository.findById(clipId).orElseThrow();
         clip.markProcessing();
         repository.save(clip); // the UI can now show "processing"
@@ -43,8 +63,7 @@ class ClipWorker {
             Files.createDirectories(outputDir);
             String fileName = "clip-" + clipId + ".mp4";
             log.info("Clipping {} from {}s for {}s", clip.getSourceVideo(), clip.getStartSeconds(), clip.getDurationSeconds());
-            ffmpeg.cut(videos.resolve(clip.getSourceVideo()), clip.getStartSeconds(), clip.getDurationSeconds(),
-                    outputDir.resolve(fileName));
+            cutter.accept(clip, outputDir.resolve(fileName));
             clip.markReady(fileName);
             log.info("Clip {} ready", clipId);
         } catch (IOException | RuntimeException e) {

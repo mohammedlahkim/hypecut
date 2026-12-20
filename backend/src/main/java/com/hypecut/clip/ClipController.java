@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.io.InputStream;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
@@ -70,6 +71,19 @@ public class ClipController {
     public ResponseEntity<ClipResponse> clipHighlight(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID highlightId) {
         streams.requireOwned(me.id(), highlights.get(highlightId).streamId());
         ClipResponse clip = service.createForHighlight(highlightId);
+        return ResponseEntity.accepted().location(URI.create("/api/clips/" + clip.id())).body(clip);
+    }
+
+    /**
+     * POST /api/highlights/{id}/recording?startSeconds=12.5&durationSeconds=30, body = the WebM recorded by the browser
+     * around that moment → 202, cut in the background like the other clips.
+     */
+    @PostMapping(value = "/api/highlights/{highlightId}/recording", consumes = "video/webm")
+    public ResponseEntity<ClipResponse> clipRecording(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID highlightId,
+                                                      @RequestParam double startSeconds, @RequestParam double durationSeconds,
+                                                      InputStream body) {
+        streams.requireOwned(me.id(), highlights.get(highlightId).streamId());
+        ClipResponse clip = service.createFromUpload(highlightId, body, startSeconds, durationSeconds);
         return ResponseEntity.accepted().location(URI.create("/api/clips/" + clip.id())).body(clip);
     }
 

@@ -64,6 +64,8 @@ class ClipApiIntegrationTests {
         Files.writeString(root.resolve("videos/my-stream.mp4"), "fake source video");
         doAnswer(call -> Files.writeString(call.getArgument(3, Path.class), "fake clip bytes"))
                 .when(ffmpeg).cut(any(), anyDouble(), anyDouble(), any());
+        doAnswer(call -> Files.copy(call.getArgument(0, Path.class), call.getArgument(3, Path.class)))
+                .when(ffmpeg).cutUpload(any(), anyDouble(), anyDouble(), any());
     }
 
     @Test
@@ -183,6 +185,54 @@ class ClipApiIntegrationTests {
 
         assertThat(mvc.get().uri("/api/streams/{id}", streamId)).hasStatus(404);
         assertThat(mvc.get().uri(location)).hasStatusOk().bodyJson().extractingPath("$.highlightId").isNull();
+    }
+
+    // ---------- highlight → clip, recorded by the browser (clip recorder) ----------
+
+    @Test
+    void cutsAHighlightOutOfTheRecordingSentByTheBrowser() throws Exception {
+        UUID highlightId = highlight(ownedStream("tab_"), Instant.now());
+
+        MvcTestResult created = upload(highlightId, "video/webm", "webm bytes", "12.5", "30");
+        assertThat(created).hasStatus(202);
+        assertThat(created).bodyJson().extractingPath("$.highlightId").isEqualTo(highlightId.toString());
+        assertThat(created).bodyJson().extractingPath("$.startSeconds").isEqualTo(12.5);
+        assertThat(created).bodyJson().extractingPath("$.sourceVideo").asString().startsWith("tab_");
+        String location = created.getResponse().getHeader("Location");
+        assertThat(waitForEndStatus(location)).isEqualTo("READY");
+        assertThat(mvc.get().uri(location + "/file")).hasStatusOk().hasBodyTextEqualTo("webm bytes");
+
+        // the upload was only needed for the cut: nothing is left of it
+        try (var left = Files.list(root.resolve("clips/uploads"))) {
+            assertThat(left).isEmpty();
+        }
+        // sending the same moment twice gives the same clip
+        assertThat(upload(highlightId, "video/webm", "webm bytes", "0", "30"))
+                .bodyJson().extractingPath("$.id").isEqualTo(location.substring(11));
+    }
+
+    @Test
+    void refusesBadRecordingsFromTheBrowser() {
+        UUID highlightId = highlight(ownedStream("bad_"), Instant.now());
+        assertThat(upload(highlightId, "video/webm", "", "0", "30")).hasStatus(400);
+        assertThat(upload(highlightId, "video/webm", "x", "-1", "30")).hasStatus(400);
+        assertThat(upload(highlightId, "video/webm", "x", "0", "0")).hasStatus(400);
+        assertThat(upload(highlightId, "video/webm", "x", "0", "NaN")).hasStatus(400);
+        assertThat(upload(highlightId, "video/webm", "x", "0", "600")).hasStatus(400);
+        assertThat(upload(highlightId, "text/plain", "x", "0", "30")).hasStatus(415);
+        assertThat(upload(UUID.randomUUID(), "video/webm", "x", "0", "30")).hasStatus(404);
+    }
+
+    @Test
+    void refusesARecordingForAStreamOfAnotherAccount() {
+        UUID other = accounts.signup("other-" + UUID.randomUUID() + "@example.com", "long-enough-password").id();
+        UUID stream = streams.create(other, new CreateStreamRequest(Platform.KICK, SourceType.LIVE, "o" + System.nanoTime(), null)).id();
+        assertThat(upload(highlight(stream, Instant.now()), "video/webm", "x", "0", "30")).hasStatus(404);
+    }
+
+    private MvcTestResult upload(UUID highlightId, String type, String bytes, String start, String duration) {
+        return mvc.post().uri("/api/highlights/{id}/recording?startSeconds={s}&durationSeconds={d}", highlightId, start, duration)
+                .contentType(type).content(bytes.getBytes()).exchange();
     }
 
     @Autowired

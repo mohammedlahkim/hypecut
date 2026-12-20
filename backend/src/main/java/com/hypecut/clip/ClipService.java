@@ -12,10 +12,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -37,15 +39,17 @@ public class ClipService {
     private final ClipProperties properties;
     private final StreamService streams;
     private final HighlightService highlights;
+    private final UploadedRecordings uploads;
 
     public ClipService(ClipRepository repository, VideoLibrary videos, ClipWorker worker, ClipProperties properties,
-                       StreamService streams, HighlightService highlights) {
+                       StreamService streams, HighlightService highlights, UploadedRecordings uploads) {
         this.repository = repository;
         this.videos = videos;
         this.worker = worker;
         this.properties = properties;
         this.streams = streams;
         this.highlights = highlights;
+        this.uploads = uploads;
     }
 
     public List<VideoLibrary.VideoFile> videos() {
@@ -63,9 +67,9 @@ public class ClipService {
     /** Cuts the moment of a highlight out of the stream's recording. Asking twice returns the existing clip. */
     public ClipResponse createForHighlight(UUID highlightId) {
         HighlightResponse highlight = highlights.get(highlightId); // 404 if unknown
-        var existing = repository.findFirstByHighlightIdOrderByCreatedAtDesc(highlightId);
-        if (existing.isPresent() && existing.get().getStatus() != ClipStatus.FAILED) {
-            return ClipResponse.from(existing.get());
+        var existing = existingClip(highlightId);
+        if (existing.isPresent()) {
+            return existing.get();
         }
         StreamResponse stream = streams.get(highlight.streamId());
         if (stream.recordingVideo() == null) {
@@ -80,6 +84,49 @@ public class ClipService {
         double end = offset + SECONDS_AFTER_HIGHLIGHT;
         // the clip belongs to whoever follows the stream (works the same from a click and from the OBS auto-clip)
         return start(new Clip(streams.ownerOf(stream.id()), stream.recordingVideo(), start, end - start, highlightId));
+    }
+
+    /**
+     * Cuts a highlight out of the short recording the browser made of it (the clip recorder of the stream page).
+     * Needs no file on this computer: it also works when HYPECLUTCH runs on a server.
+     *
+     * @param startSeconds where the clip starts inside the recording
+     */
+    public ClipResponse createFromUpload(UUID highlightId, InputStream recording, double startSeconds, double durationSeconds) {
+        HighlightResponse highlight = highlights.get(highlightId); // 404 if unknown
+        if (!(startSeconds >= 0) || !(durationSeconds > 0) || Double.isInfinite(startSeconds)) { // also refuses NaN
+            throw new BadRequestException("startSeconds must be 0 or more and durationSeconds more than 0");
+        }
+        requireShortEnough(durationSeconds);
+        var existing = existingClip(highlightId); // e.g. the OBS auto-clip was faster
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        StreamResponse stream = streams.get(highlight.streamId());
+        String name = stream.title() == null ? stream.externalId() : stream.title();
+        Path file = uploads.save(recording);
+        try {
+            Clip clip = repository.saveAndFlush(new Clip(streams.ownerOf(stream.id()),
+                    name.length() > 255 ? name.substring(0, 255) : name, startSeconds, durationSeconds, highlightId));
+            worker.processUpload(clip.getId(), file); // @Async: it deletes the file when done
+            return ClipResponse.from(clip);
+        } catch (RuntimeException e) {
+            uploads.delete(file);
+            throw e;
+        }
+    }
+
+    /** The clip already made (or being made) for a highlight; a failed one can be tried again. */
+    private Optional<ClipResponse> existingClip(UUID highlightId) {
+        return repository.findFirstByHighlightIdOrderByCreatedAtDesc(highlightId)
+                .filter(clip -> clip.getStatus() != ClipStatus.FAILED)
+                .map(ClipResponse::from);
+    }
+
+    private void requireShortEnough(double durationSeconds) {
+        if (durationSeconds > properties.maxDurationSeconds()) {
+            throw new BadRequestException("A clip is at most %d seconds".formatted(properties.maxDurationSeconds()));
+        }
     }
 
     public List<ClipResponse> list(UUID ownerId) {
@@ -137,9 +184,7 @@ public class ClipService {
 
     private ClipResponse start(Clip clip) {
         videos.resolve(clip.getSourceVideo()); // 400 now if the video does not exist, rather than a FAILED clip later
-        if (clip.getDurationSeconds() > properties.maxDurationSeconds()) {
-            throw new BadRequestException("A clip is at most %d seconds".formatted(properties.maxDurationSeconds()));
-        }
+        requireShortEnough(clip.getDurationSeconds());
         Clip saved = repository.saveAndFlush(clip);
         worker.process(saved.getId()); // @Async: returns at once, FFmpeg runs on the clip thread
         return ClipResponse.from(saved);

@@ -1,14 +1,17 @@
+import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth/auth.service';
-import { NEVER, of, Observable, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { NEVER, of, Observable, Subject, throwError } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ClipsApi } from '../../core/api/clips-api';
 import { HypeLive } from '../../core/api/hype-live';
 import { Stream } from '../../core/api/models';
 import { StreamsApi } from '../../core/api/streams-api';
+import { ClipRecorder } from '../../core/recorder/clip-recorder';
+import { HypeChart } from '../../shared/hype-chart/hype-chart';
 import { StreamDashboard } from './stream-dashboard';
 
 const stream = (obsAutoClip: boolean): Stream => ({
@@ -80,5 +83,133 @@ describe('StreamDashboard: auto-clip from OBS', () => {
     fixture.detectChanges();
     expect(setObsAutoClip).toHaveBeenCalledWith('s1', true);
     expect(toggle().checked).toBe(true);
+  });
+});
+
+/** The real chart draws on a canvas, which the test browser does not have. */
+@Component({ selector: 'app-hype-chart', template: '' })
+class ChartStub {
+  readonly points = input<unknown>();
+}
+
+describe('StreamDashboard: clip recorder', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const moment = { video: new Blob(['x']), startSeconds: 3, durationSeconds: 30 };
+  const readyClip = { id: 'c1', highlightId: 'h2', status: 'READY', fileUrl: '/api/clips/c1/file', durationSeconds: 30 };
+
+  async function recorderSetup(options: { supported?: boolean; refuse?: boolean } = {}) {
+    const live = new Subject<unknown>();
+    const stop = vi.fn();
+    let endedByBrowser = () => {};
+    const save = vi.fn(() => Promise.resolve(moment));
+    const start = vi.fn((_player: Element | null, onEnd: () => void) => {
+      endedByBrowser = onEnd;
+      return options.refuse
+        ? Promise.reject(new DOMException('no', 'NotAllowedError'))
+        : Promise.resolve({ hasSound: false, playerOnly: true, save, stop });
+    });
+    const clipRecording = vi.fn(() => of(readyClip));
+    const startMonitoring = vi.fn(() => of({ active: true }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: StreamsApi,
+          useValue: {
+            get: () => of(stream(false)),
+            monitoringStatus: () => of({ active: false }),
+            highlights: () =>
+              of(['h1', 'h2'].map((id) => ({ id, detectedAt: '2026-12-20T10:00:00Z', hypeScore: 80, messages: 50, avgMessages: 10, uniqueChatters: 30 }))),
+            startMonitoring,
+          },
+        },
+        { provide: AuthService, useValue: { refresh: () => of(null) } },
+        { provide: ClipsApi, useValue: { listForStream: () => of([]), clipRecording } },
+        { provide: HypeLive, useValue: { connect: () => live } },
+        { provide: ClipRecorder, useValue: { supported: options.supported ?? true, start } },
+      ],
+    });
+    TestBed.overrideComponent(StreamDashboard, { remove: { imports: [HypeChart] }, add: { imports: [ChartStub] } });
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const fixture = TestBed.createComponent(StreamDashboard);
+    fixture.componentRef.setInput('id', 's1');
+    const settle = async () => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    fixture.detectChanges();
+    await settle();
+    const el = fixture.nativeElement as HTMLElement;
+    const button = () => el.querySelector<HTMLButtonElement>('[data-action="record"]')!;
+    const highlight = () => live.next({ type: 'hype', result: { score: 80, highlight: true, at: '2026-12-20T10:00:00Z' } });
+    return { fixture, el, button, settle, highlight, start, stop, save, clipRecording, startMonitoring, browserStop: () => endedByBrowser() };
+  }
+
+  it('films the player and starts watching the chat', async () => {
+    const t = await recorderSetup();
+    t.button().click();
+    await t.settle();
+    // the inside of the frame: its border and shadow would be filmed as black edges
+    expect(t.start.mock.calls[0][0]).toBe(t.el.querySelector('.player > .film'));
+    expect(t.startMonitoring).toHaveBeenCalled();
+    expect(t.button().textContent).toContain('Stop recording');
+    expect(t.el.querySelector('.recorder')?.textContent).toContain('No sound');
+  });
+
+  it('keeps the Stop button above the player, which sticks to the screen and would cover it', async () => {
+    const t = await recorderSetup();
+    t.button().click();
+    await t.settle();
+    const player = t.el.querySelector('.player.filmed')!;
+    expect(t.button().compareDocumentPosition(player) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('sends the filmed moment of a new highlight and shows its clip', async () => {
+    const t = await recorderSetup();
+    t.button().click();
+    await t.settle();
+    t.highlight();
+    await t.settle();
+    await t.settle();
+    expect(t.clipRecording).toHaveBeenCalledWith('h2', moment); // the newest highlight
+    expect(t.el.querySelector('.recorder')?.textContent).toContain('1 clip so far');
+    expect(t.el.querySelector('.timeline')?.textContent).toContain('Play clip');
+  });
+
+  it('sends nothing while not recording', async () => {
+    const t = await recorderSetup();
+    t.highlight();
+    await t.settle();
+    expect(t.clipRecording).not.toHaveBeenCalled();
+  });
+
+  it('says nothing and stays off when the user refuses to share', async () => {
+    const t = await recorderSetup({ refuse: true });
+    t.button().click();
+    await t.settle();
+    expect(t.startMonitoring).not.toHaveBeenCalled();
+    expect(t.el.querySelector('p.error')).toBeNull();
+    expect(t.button().textContent).toContain('Record this stream');
+  });
+
+  it('turns off when sharing is stopped from the browser, and when the page is left', async () => {
+    const t = await recorderSetup();
+    t.button().click();
+    await t.settle();
+    t.browserStop();
+    await t.settle();
+    expect(t.button().textContent).toContain('Record this stream');
+
+    t.button().click();
+    await t.settle();
+    t.fixture.destroy();
+    expect(t.stop).toHaveBeenCalled();
+  });
+
+  it('explains which browser to use when this one cannot record', async () => {
+    const t = await recorderSetup({ supported: false });
+    expect(t.button().disabled).toBe(true);
+    expect(t.el.querySelector('.recorder')?.textContent).toContain('Chrome or Edge');
   });
 });
