@@ -3,8 +3,6 @@ package com.hypecut.clip;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,8 +28,6 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class FfmpegClipper {
 
-    private static final long TIMEOUT_MINUTES = 10;
-
     private final String ffmpeg;
 
     public FfmpegClipper(ClipProperties properties) {
@@ -51,8 +47,7 @@ public class FfmpegClipper {
     }
 
     private void run(Path input, List<String> inputOptions, double startSeconds, double durationSeconds, Path output) {
-        List<String> command = new ArrayList<>(List.of(ffmpeg, "-hide_banner", "-loglevel", "error", "-y"));
-        command.addAll(inputOptions);
+        List<String> command = new ArrayList<>(inputOptions);
         command.addAll(List.of(
                 "-ss", seconds(startSeconds),
                 "-i", input.toString(),
@@ -63,23 +58,7 @@ public class FfmpegClipper {
                 "-c:a", "aac", "-b:a", "128k",
                 "-movflags", "+faststart",
                 output.toString()));
-        try {
-            Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
-            String log = read(process.getInputStream()); // must be read, or FFmpeg blocks when the buffer is full
-            if (!process.waitFor(TIMEOUT_MINUTES, TimeUnit.MINUTES)) {
-                process.destroyForcibly();
-                throw new ClipFailedException("FFmpeg took more than %d minutes".formatted(TIMEOUT_MINUTES));
-            }
-            if (process.exitValue() != 0) {
-                throw new ClipFailedException("FFmpeg failed (exit %d): %s".formatted(process.exitValue(), log.strip()));
-            }
-        } catch (IOException e) {
-            throw new ClipFailedException("Cannot run FFmpeg ('%s'). Is it installed and on the PATH? %s"
-                    .formatted(ffmpeg, e.getMessage()));
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new ClipFailedException("Interrupted while FFmpeg was running");
-        }
+        Ffmpeg.run(ffmpeg, null, command);
     }
 
     /** True if the FFmpeg program can be started (installed, and found via FFMPEG_PATH or the PATH). */
@@ -98,10 +77,6 @@ public class FfmpegClipper {
 
     private static String seconds(double value) {
         return String.format(Locale.ROOT, "%.3f", value); // always "12.500", never "12,500" on a French Windows
-    }
-
-    private static String read(InputStream stream) throws IOException {
-        return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
     }
 
     /** FFmpeg could not produce the clip; the message is shown to the user. */

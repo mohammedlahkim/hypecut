@@ -23,6 +23,7 @@ import com.hypecut.hype.HypeResult;
 import com.hypecut.stream.Platform;
 import com.hypecut.stream.SourceType;
 import com.hypecut.stream.StreamService;
+import com.hypecut.vertical.VerticalService;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -57,6 +58,10 @@ class ClipApiIntegrationTests {
 
     @MockitoBean
     private FfmpegClipper ffmpeg;
+
+    /** Not the subject here (see VerticalApiIntegrationTests). */
+    @MockitoBean
+    private VerticalService vertical;
 
     @BeforeEach
     void setUp() throws Exception {

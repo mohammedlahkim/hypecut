@@ -1,0 +1,139 @@
+package com.hypecut.vertical;
+
+import com.hypecut.clip.ClipEvents;
+import com.hypecut.clip.ClipProperties;
+import com.hypecut.clip.ClipResponse;
+import com.hypecut.clip.ClipService;
+import com.hypecut.clip.ClipStatus;
+import com.hypecut.hype.HighlightService;
+import com.hypecut.shared.error.BadRequestException;
+import com.hypecut.shared.error.ConflictException;
+import com.hypecut.shared.error.NotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.task.TaskRejectedException;
+import org.springframework.stereotype.Service;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+
+/** The vertical version of the clips: made by itself after each cut, and made again when the user edits it. */
+@Service
+@EnableConfigurationProperties(CaptionProperties.class)
+public class VerticalService {
+
+    private static final Logger log = LoggerFactory.getLogger(VerticalService.class);
+
+    private final VerticalClipRepository repository;
+    private final StreamLayoutRepository layouts;
+    private final VerticalWorker worker;
+    private final ClipService clips;
+    private final HighlightService highlights;
+    private final ClipProperties properties;
+
+    VerticalService(VerticalClipRepository repository, StreamLayoutRepository layouts, VerticalWorker worker,
+                    ClipService clips, HighlightService highlights, ClipProperties properties) {
+        this.repository = repository;
+        this.layouts = layouts;
+        this.worker = worker;
+        this.clips = clips;
+        this.highlights = highlights;
+        this.properties = properties;
+    }
+
+    @EventListener
+    void onClipReady(ClipEvents.Ready event) {
+        try {
+            start(new VerticalClip(event.clipId(), layoutFor(streamOf(event.clipId()))));
+        } catch (RuntimeException e) { // the normal clip is fine: the user can still ask for this one
+            log.warn("No vertical version for clip {}: {}", event.clipId(), e.getMessage());
+        }
+    }
+
+    @EventListener
+    void onClipDeleting(ClipEvents.Deleting event) {
+        repository.findById(event.clipId()).ifPresent(vertical -> {
+            requireDone(vertical);
+            worker.deleteFiles(event.clipId(), null); // the row goes with the clip
+        });
+    }
+
+    /** The waiting list lives in memory: what was being made when the backend stopped will never finish. */
+    @EventListener(ApplicationReadyEvent.class)
+    void onStart() {
+        for (VerticalClip vertical : repository.findByStatusIn(List.of(ClipStatus.PENDING, ClipStatus.PROCESSING))) {
+            vertical.markFailed("HYPECLUTCH was stopped while making this video. Save again to make it.");
+            repository.save(vertical);
+        }
+    }
+
+    public VerticalResponse get(UUID clipId) {
+        UUID stream = streamOf(clipId);
+        return repository.findById(clipId)
+                .map(vertical -> VerticalResponse.from(vertical, stream != null))
+                .orElseGet(() -> new VerticalResponse(clipId, null, null, null, layoutFor(stream), null, true, null, null, stream != null));
+    }
+
+    public VerticalResponse save(UUID clipId, VerticalRequest request) {
+        clips.file(clipId); // 409 if the clip itself is not ready
+        if (request.lines() != null && request.lines().stream().anyMatch(line -> line.end() < line.start())) {
+            throw new BadRequestException("A caption must end after it starts");
+        }
+        VerticalClip vertical = repository.findById(clipId).orElseGet(() -> new VerticalClip(clipId, request.layout()));
+        if (!vertical.isNew()) {
+            requireDone(vertical);
+        }
+        UUID stream = streamOf(clipId);
+        if (request.forChannel() && stream != null) {
+            layouts.save(new StreamLayout(stream, request.layout()));
+        }
+        vertical.edit(request.layout(), request.hook() == null ? null : request.hook().strip(), request.captionsOn(), request.lines());
+        return VerticalResponse.from(start(vertical), stream != null);
+    }
+
+    public Path file(UUID clipId) {
+        VerticalClip vertical = repository.findById(clipId)
+                .orElseThrow(() -> new NotFoundException("Clip %s has no vertical version".formatted(clipId)));
+        if (vertical.getStatus() != ClipStatus.READY) {
+            throw new ConflictException("The vertical version is not ready (%s)".formatted(vertical.getStatus()));
+        }
+        Path file = properties.outputPath().resolve(vertical.getOutputFile());
+        if (!Files.isRegularFile(file)) {
+            throw new NotFoundException("The vertical version was deleted from disk: save it again");
+        }
+        return file;
+    }
+
+    private VerticalClip start(VerticalClip vertical) {
+        VerticalClip saved = repository.saveAndFlush(vertical);
+        try {
+            worker.make(saved.getId()); // @Async: returns at once
+        } catch (TaskRejectedException e) {
+            saved.markFailed("Too many videos are waiting. Save again in a few minutes.");
+            return repository.save(saved);
+        }
+        return saved;
+    }
+
+    private static void requireDone(VerticalClip vertical) {
+        if (vertical.inProgress()) {
+            throw new ConflictException("The vertical version is being made, wait until it is done");
+        }
+    }
+
+    private VerticalLayout layoutFor(UUID streamId) {
+        return streamId == null ? VerticalLayout.DEFAULT
+                : layouts.findById(streamId).map(StreamLayout::getLayout).orElse(VerticalLayout.DEFAULT);
+    }
+
+    /** The channel a clip comes from, null for a clip cut by hand. */
+    private UUID streamOf(UUID clipId) {
+        ClipResponse clip = clips.get(clipId);
+        return clip.highlightId() == null ? null : highlights.get(clip.highlightId()).streamId();
+    }
+}

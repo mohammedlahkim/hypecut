@@ -15,9 +15,9 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @Configuration
 @EnableAsync
 @EnableConfigurationProperties(ClipProperties.class)
-class ClipConfig {
+public class ClipConfig {
 
-    static final String CLIP_EXECUTOR = "clipExecutor";
+    public static final String CLIP_EXECUTOR = "clipExecutor";
 
     @Bean(CLIP_EXECUTOR)
     ThreadPoolTaskExecutor clipExecutor() {

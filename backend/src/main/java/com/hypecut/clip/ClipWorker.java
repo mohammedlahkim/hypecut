@@ -2,6 +2,7 @@ package com.hypecut.clip;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
@@ -26,14 +27,16 @@ class ClipWorker {
     private final VideoLibrary videos;
     private final FfmpegClipper ffmpeg;
     private final UploadedRecordings uploads;
+    private final ApplicationEventPublisher events;
     private final Path outputDir;
 
     ClipWorker(ClipRepository repository, VideoLibrary videos, FfmpegClipper ffmpeg, UploadedRecordings uploads,
-               ClipProperties properties) {
+               ApplicationEventPublisher events, ClipProperties properties) {
         this.repository = repository;
         this.videos = videos;
         this.ffmpeg = ffmpeg;
         this.uploads = uploads;
+        this.events = events;
         this.outputDir = properties.outputPath();
     }
 
@@ -71,5 +74,8 @@ class ClipWorker {
             clip.markFailed(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         }
         repository.save(clip);
+        if (clip.getStatus() == ClipStatus.READY) {
+            events.publishEvent(new ClipEvents.Ready(clipId));
+        }
     }
 }

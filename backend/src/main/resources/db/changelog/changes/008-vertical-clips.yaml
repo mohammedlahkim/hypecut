@@ -1,0 +1,126 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-vertical-clips
+      author: hypecut
+      comment: The 9:16 version of a clip (captions, hook), deleted with its clip
+      changes:
+        - createTable:
+            tableName: vertical_clips
+            columns:
+              - column:
+                  name: clip_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_vertical_clips
+                    foreignKeyName: fk_vertical_clips_clip
+                    referencedTableName: clips
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: error
+                  type: VARCHAR(1000)
+              - column:
+                  name: note
+                  type: VARCHAR(300)
+                  remarks: Why there are no captions, if that is the case
+              - column:
+                  name: output_file
+                  type: VARCHAR(255)
+              - column:
+                  name: hook
+                  type: VARCHAR(100)
+                  remarks: NULL until one was suggested, empty when the user wants none
+              - column:
+                  name: captions_on
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: caption_lines
+                  type: TEXT
+                  remarks: NULL until the clip was transcribed. One per line, start TAB end TAB text
+              - column:
+                  name: layout_mode
+                  type: VARCHAR(20)
+                  remarks: CROP or FACECAM
+                  constraints:
+                    nullable: false
+              - column:
+                  name: crop_x
+                  type: DOUBLE PRECISION
+                  remarks: Fraction of the picture, 0 to 1
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cam_x
+                  type: DOUBLE PRECISION
+                  remarks: Fraction of the picture, 0 to 1
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cam_y
+                  type: DOUBLE PRECISION
+                  remarks: Fraction of the picture, 0 to 1
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cam_width
+                  type: DOUBLE PRECISION
+                  remarks: Fraction of the picture, 0 to 1
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 008-stream-layouts
+      author: hypecut
+      comment: The layout used for the next vertical clips of a channel
+      changes:
+        - createTable:
+            tableName: stream_layouts
+            columns:
+              - column:
+                  name: stream_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_stream_layouts
+                    foreignKeyName: fk_stream_layouts_stream
+                    referencedTableName: streams
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: layout_mode
+                  type: VARCHAR(20)
+                  remarks: CROP or FACECAM
+                  constraints:
+                    nullable: false
+              - column:
+                  name: crop_x
+                  type: DOUBLE PRECISION
+                  remarks: Fraction of the picture, 0 to 1
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cam_x
+                  type: DOUBLE PRECISION
+                  remarks: Fraction of the picture, 0 to 1
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cam_y
+                  type: DOUBLE PRECISION
+                  remarks: Fraction of the picture, 0 to 1
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cam_width
+                  type: DOUBLE PRECISION
+                  remarks: Fraction of the picture, 0 to 1
+                  constraints:
+                    nullable: false

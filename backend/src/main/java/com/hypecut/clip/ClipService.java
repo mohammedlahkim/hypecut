@@ -9,6 +9,7 @@ import com.hypecut.stream.StreamResponse;
 import com.hypecut.stream.StreamService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -40,9 +41,11 @@ public class ClipService {
     private final StreamService streams;
     private final HighlightService highlights;
     private final UploadedRecordings uploads;
+    private final ApplicationEventPublisher events;
 
     public ClipService(ClipRepository repository, VideoLibrary videos, ClipWorker worker, ClipProperties properties,
-                       StreamService streams, HighlightService highlights, UploadedRecordings uploads) {
+                       StreamService streams, HighlightService highlights, UploadedRecordings uploads,
+                       ApplicationEventPublisher events) {
         this.repository = repository;
         this.videos = videos;
         this.worker = worker;
@@ -50,6 +53,7 @@ public class ClipService {
         this.streams = streams;
         this.highlights = highlights;
         this.uploads = uploads;
+        this.events = events;
     }
 
     public List<VideoLibrary.VideoFile> videos() {
@@ -172,6 +176,7 @@ public class ClipService {
         if (clip.getStatus() == ClipStatus.PENDING || clip.getStatus() == ClipStatus.PROCESSING) {
             throw new ConflictException("Clip %s is being cut, wait until it is done".formatted(id));
         }
+        events.publishEvent(new ClipEvents.Deleting(id)); // stops here if its vertical version is being made
         if (clip.getOutputFile() != null) {
             try {
                 Files.deleteIfExists(properties.outputPath().resolve(clip.getOutputFile()));
