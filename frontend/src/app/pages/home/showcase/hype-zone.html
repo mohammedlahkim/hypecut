@@ -1,0 +1,43 @@
+<section id="hype-zone">
+  <div class="wrap split">
+    <div class="section-head">
+      <h2>Hype Zone: the hottest stream, by itself</h2>
+      <p class="lead">
+        Watching five streams but only have eyes for one? Hype Zone is a single player that jumps to the stream whose chat
+        is exploding.
+      </p>
+      <ul class="points">
+        <li><strong>It only moves for a real difference:</strong> 50 or more, and 15 points above the stream on screen.</li>
+        <li><strong>It stays at least 20 seconds</strong>, so you actually see the moment.</li>
+        <li><strong>Stay here</strong> keeps it on one stream. Click another channel to go there.</li>
+      </ul>
+      <a class="btn btn-secondary" routerLink="/app/hype-zone">Open the Hype Zone</a>
+    </div>
+
+    <figure class="zone" aria-label="Sample Hype Zone: the player shows the hottest of four made-up channels">
+      <div class="panel screen">
+        <div class="bar">
+          <span class="live hud-label">Live</span>
+          <span class="name">n3onrush</span>
+          <span class="score num">91</span>
+        </div>
+        <div class="picture" aria-hidden="true">
+          <lucide-icon [img]="icons.Play" [size]="44" />
+          <span class="switch hud-label">Switched from kaiplays · chat exploded</span>
+        </div>
+      </div>
+      <ol class="panel ranking">
+        @for (r of ranking; track r.name) {
+          <li [class.on]="r.on">
+            <span class="num">{{ r.score }}</span>
+            <span class="who">{{ r.name }}</span>
+            @if (r.on) {
+              <span class="chip">On screen</span>
+            }
+          </li>
+        }
+      </ol>
+      <figcaption class="caption">Sample · made-up channels</figcaption>
+    </figure>
+  </div>
+</section>

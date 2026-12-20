@@ -1,0 +1,54 @@
+<section id="moments">
+  <div class="wrap split">
+    <div class="section-head">
+      <h2>It knows a real moment</h2>
+      <p class="lead">A busy chat isn’t always a clip. HYPECLUTCH reads what people write, not only how fast.</p>
+      <ul class="points">
+        <li><strong>Laughs and hype emotes count more:</strong> LOL, KEKW, OMEGALUL, W, POG.</li>
+        <li><strong>“Clip it!” pushes the moment up</strong>: when three people ask, it’s probably worth it.</li>
+        <li><strong>Spam doesn’t:</strong> 3 messages per person at most, and copy-paste counts once.</li>
+        <li><strong>A raid isn’t hype:</strong> the score pauses a minute while the new viewers say hello.</li>
+      </ul>
+    </div>
+
+    <figure class="panel chat" aria-label="Sample chat: what is counted, and what is not">
+      <ul>
+        @for (m of chat; track m.who) {
+          <li [attr.data-kind]="m.kind">
+            <span class="who">{{ m.who }}</span>
+            <span class="msg">{{ m.text }}</span>
+            <span class="tag">{{ m.tag }}</span>
+          </li>
+        }
+      </ul>
+      <figcaption class="caption">Sample chat · made-up names</figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap split thumbs">
+    <figure class="panel rate" aria-label="A moment with its thumbs, and the bar this stream learned">
+      <div class="moment">
+        <span class="time num">20:41</span>
+        <span class="score num">58</span>
+        <span class="why">34 reacting · <strong>6 asked for a clip</strong></span>
+        <span class="buttons">
+          <span class="thumb on" aria-hidden="true"><lucide-icon [img]="icons.ThumbsUp" [size]="15" /></span>
+          <span class="thumb" aria-hidden="true"><lucide-icon [img]="icons.ThumbsDown" [size]="15" /></span>
+        </span>
+      </div>
+      <div class="bar" aria-hidden="true">
+        <span class="fill"></span>
+        <span class="mark"></span>
+      </div>
+      <div class="scale num" aria-hidden="true"><span>50</span><span>This stream: 62</span><span>75</span></div>
+      <figcaption class="caption">After 5 ratings, each stream learns its own bar</figcaption>
+    </figure>
+    <div class="section-head">
+      <h3 class="sub">Tell it what you like</h3>
+      <p class="lead">
+        Thumbs up or down on any moment. After five ratings, HYPECLUTCH learns how big a moment must be on that stream:
+        anywhere from 50 to 75. Change your mind, press again.
+      </p>
+    </div>
+  </div>
+</section>

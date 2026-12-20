@@ -8,10 +8,10 @@
     <a class="brand" routerLink="/" rel="home" aria-label="HYPECLUTCH homepage">HYPE<span>CLUTCH</span></a>
     <nav aria-label="Homepage">
       <a class="nav-star" href="#recorder">Clip recorder</a>
+      <a href="#features">Features</a>
       <a href="#how">How it works</a>
-      <a href="#platforms">Platforms</a>
-      <a href="#wall">Wall</a>
-      <a href="#auto-clip">Auto-clip</a>
+      <a href="#vertical">Shorts &amp; TikTok</a>
+      <a href="#hype-zone">Hype Zone</a>
       <a href="#pricing">Pricing</a>
       <a routerLink="/login">Log in</a>
       <a class="btn btn-secondary nav-action" routerLink="/app">Open the dashboard</a>
@@ -66,6 +66,8 @@
   </section>
 
   <!-- The strongest feature, first: the clip recorder -->
+  <hc-home-features />
+
   <section id="recorder" class="recorder">
     <div class="wrap">
       <div class="rec-top">
@@ -235,6 +237,8 @@
   </section>
 
   <!-- Coverage: the three platforms -->
+  <hc-home-moments />
+
   <section id="platforms" class="platforms">
     <div class="wrap">
       <div class="section-head">
@@ -313,6 +317,8 @@
     </div>
   </section>
 
+  <hc-home-hype-zone />
+
   <!-- Output: three ways to get the clip -->
   <section id="clips" class="clips">
     <div class="wrap">
@@ -344,6 +350,8 @@
       </div>
     </div>
   </section>
+
+  <hc-home-your-call />
 
   <!-- Auto-clip from the OBS recording -->
   <section id="auto-clip" class="auto-clip">
@@ -385,6 +393,8 @@
       </figure>
     </div>
   </section>
+
+  <hc-home-vertical />
 
   <!-- Pricing: 3 free tries, then a plan -->
   <section id="pricing" class="price-feature">

@@ -1,0 +1,28 @@
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Everything in HYPECLUTCH</h2>
+      <p class="lead">Twelve tools with one job: find the moments your chat loves, and turn them into posts.</p>
+    </div>
+    <div class="groups">
+      @for (g of groups; track g.label) {
+        <div class="group">
+          <p class="group-head"><span class="hud-label">{{ g.label }}</span> {{ g.title }}</p>
+          <ul>
+            @for (f of g.items; track f.title) {
+              <li>
+                <a class="feature fx-lift" [href]="f.anchor">
+                  <span class="icon"><lucide-icon [img]="f.icon" [size]="18" /></span>
+                  <span class="body">
+                    <h3>{{ f.title }}</h3>
+                    <span class="text">{{ f.text }}</span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
+</section>

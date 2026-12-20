@@ -1,0 +1,27 @@
+<section id="your-call">
+  <div class="wrap split">
+    <div class="section-head">
+      <h2>Clip now, or let it decide</h2>
+      <p class="lead">
+        Saw something the chat missed? Press <strong>Clip now</strong>: the 30 seconds before your click are saved, from the
+        clip recorder, OBS or Twitch. For everything else, choose once per stream what happens when the chat explodes.
+      </p>
+      <span class="clip-now" aria-hidden="true"><lucide-icon [img]="icons.Zap" [size]="18" /> Clip now</span>
+    </div>
+
+    <figure class="panel choices" aria-label="The four choices for when chat explodes, the first one picked">
+      <p class="choices-head hud-label">When chat explodes</p>
+      <ul>
+        @for (c of choices; track c.title) {
+          <li [class.on]="c.on">
+            <span class="radio" aria-hidden="true"></span>
+            <span>
+              <strong>{{ c.title }}</strong>
+              <span class="text">{{ c.text }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+    </figure>
+  </div>
+</section>
