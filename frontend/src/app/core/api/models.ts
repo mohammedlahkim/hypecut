@@ -88,6 +88,50 @@ export interface Clip {
   fileUrl: string | null;
 }
 
+/** How a wide picture becomes a vertical one. Positions are fractions of the picture (0 to 1). */
+export interface VerticalLayout {
+  /** CROP = one window of the picture; FACECAM = the camera on top, the game below. */
+  mode: 'CROP' | 'FACECAM';
+  /** Where the game window sits: 0 = far left, 1 = far right. */
+  cropX: number;
+  camX: number;
+  camY: number;
+  camWidth: number;
+}
+
+/** A few words shown on the video, from start to end (seconds in the clip). */
+export interface CaptionLine {
+  start: number;
+  end: number;
+  text: string;
+}
+
+/** The 9:16 version of a clip (GET /api/clips/{id}/vertical). */
+export interface VerticalClip {
+  clipId: string;
+  /** null = never made (clips older than this feature). */
+  status: ClipStatus | null;
+  error: string | null;
+  /** Why there are no captions, if that is the case. */
+  note: string | null;
+  layout: VerticalLayout;
+  hook: string | null;
+  captionsOn: boolean;
+  /** null = the speech was not written down yet. */
+  lines: CaptionLine[] | null;
+  fileUrl: string | null;
+  /** The clip comes from a channel: its layout can be kept for the next ones. */
+  channel: boolean;
+}
+
+export interface VerticalRequest {
+  layout: VerticalLayout;
+  hook: string | null;
+  captionsOn: boolean;
+  lines: CaptionLine[] | null;
+  forChannel: boolean;
+}
+
 export interface TwitchStatus {
   /** TWITCH_CLIENT_ID / SECRET are set in .env. */
   configured: boolean;

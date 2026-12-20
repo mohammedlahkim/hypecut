@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { RecordedMoment } from '../recorder/rolling-recorder';
-import { Clip, VideoFile } from './models';
+import { Clip, VerticalClip, VerticalRequest, VideoFile } from './models';
 
 /** REST calls of the clips page. FFmpeg runs on the backend: here we only ask and check. */
 @Injectable({ providedIn: 'root' })
@@ -34,6 +34,19 @@ export class ClipsApi {
       params: { startSeconds: moment.startSeconds.toFixed(2), durationSeconds: moment.durationSeconds.toFixed(2) },
       headers: { 'Content-Type': 'video/webm' },
     });
+  }
+
+  get(id: string): Observable<Clip> {
+    return this.http.get<Clip>(`/api/clips/${id}`);
+  }
+
+  vertical(id: string): Observable<VerticalClip> {
+    return this.http.get<VerticalClip>(`/api/clips/${id}/vertical`);
+  }
+
+  /** Saves the choices; the backend makes the video again in the background. */
+  saveVertical(id: string, request: VerticalRequest): Observable<VerticalClip> {
+    return this.http.put<VerticalClip>(`/api/clips/${id}/vertical`, request);
   }
 
   delete(id: string): Observable<void> {

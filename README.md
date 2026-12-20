@@ -17,6 +17,7 @@ recording, or created as **official Twitch clips** automatically while the strea
 | **Highlights** | Score ≥ 50 with enough activity, cooldown and warm-up to avoid false positives; saved in PostgreSQL |
 | **Live dashboard** | Overview with real stats and hype activity, stream page with player, live hype meter, chart (Server-Sent Events) and highlights timeline, clip library with filters and player |
 | **FFmpeg clips** | Cut any part of a local video, or **one click per highlight** from your linked recording (OBS file names give the start time) |
+| **Vertical clips** | Every clip also gets a 1080×1920 version for TikTok and Shorts: camera + game or one picture, **captions written on this computer** (Whisper), and a hook. All editable |
 | **Official Twitch clips** | Connect your Twitch account (OAuth 2): each highlight on a live Twitch channel creates a real Twitch clip |
 
 ## Architecture
@@ -93,6 +94,7 @@ cd frontend; npm install; npm start           # http://localhost:4200
 | YouTube chat | `YOUTUBE_API_KEY` (Google Cloud → YouTube Data API v3); free quota ≈ 5 h of chat/day |
 | Twitch clips | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` (dev.twitch.tv/console, redirect URL `http://localhost:8080/api/twitch/callback`), then **Settings → Connect my Twitch account** |
 | FFmpeg clips | FFmpeg on the PATH, or `FFMPEG_PATH`; put videos in the `videos/` folder |
+| Captions of the vertical clips | FFmpeg 8 or newer, and the speech model: run `.\scripts\get-caption-model.ps1` once (488 MB) |
 
 The **Settings** page of the site shows what is set up.
 </details>

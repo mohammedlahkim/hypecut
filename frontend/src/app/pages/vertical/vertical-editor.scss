@@ -1,0 +1,257 @@
+:host {
+  display: block;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: auto 1fr;
+  gap: 1.25rem;
+  align-items: start;
+
+  @media (max-width: 899px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+}
+
+.source,
+.texts,
+.result {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+
+  h3,
+  p {
+    margin: 0;
+  }
+}
+
+.result {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  position: sticky;
+  top: calc(var(--hc-topbar) + 0.75rem);
+
+  @media (max-width: 899px) {
+    grid-row: auto;
+    grid-column: auto;
+    position: static;
+  }
+}
+
+fieldset {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+
+legend {
+  margin-bottom: 0.75rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--hc-lime);
+}
+
+/* ---------- original picture ---------- */
+.picture {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--hc-radius);
+  background: #000;
+
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.box {
+  position: absolute;
+  border: 2px solid var(--hc-lime);
+  cursor: grab;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.1rem 0.45rem;
+    background: var(--hc-lime);
+    color: #0b0c0a;
+    font-size: 0.75rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+}
+
+/* darkens what is cut away */
+.game {
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.55);
+}
+
+.camera {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+
+  span {
+    background: #fff;
+  }
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  button,
+  span {
+    flex: none;
+  }
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+
+  label {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--hc-border-strong);
+    border-radius: var(--hc-radius);
+    cursor: pointer;
+
+    &.on {
+      border-color: var(--hc-lime);
+    }
+
+    &:focus-within {
+      outline: 2px solid var(--hc-lime);
+      outline-offset: 2px;
+    }
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  @media (max-width: 479px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+/* ---------- result ---------- */
+.phone {
+  position: relative;
+  display: block;
+  width: min(100%, 300px, max(180px, (100vh - 20rem) * 9 / 16));
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--hc-radius);
+  background: #000;
+  container-type: inline-size;
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* same places and sizes as in the real video */
+  p {
+    position: absolute;
+    inset-inline: 8%;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+}
+
+.hook {
+  top: 11%;
+  font-size: 5.8cqw;
+  color: #101010;
+
+  [data-mode='FACECAM'] & {
+    top: 30%;
+  }
+
+  span {
+    padding: 0.02em 0.3em; /* more would cover the line above */
+    background: #fff;
+    box-decoration-break: clone;
+  }
+}
+
+.caption {
+  bottom: 24.5%;
+  font-size: 6.8cqw;
+  color: #fff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.3cqw #000;
+}
+
+/* ---------- texts ---------- */
+.captions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.note {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--hc-border-strong);
+  border-radius: var(--hc-radius);
+}
+
+.lines {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .now input {
+    border-color: var(--hc-lime);
+  }
+}

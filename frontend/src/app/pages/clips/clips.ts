@@ -1,6 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 
 import { ClipsApi } from '../../core/api/clips-api';
@@ -22,7 +23,7 @@ type ClipSort = 'NEWEST' | 'OLDEST' | 'LONGEST';
  */
 @Component({
   selector: 'app-clips',
-  imports: [FormsModule, DatePipe, DecimalPipe, LucideAngularModule, EmptyState],
+  imports: [FormsModule, RouterLink, DatePipe, DecimalPipe, LucideAngularModule, EmptyState],
   templateUrl: './clips.html',
   styleUrl: './clips.scss',
 })

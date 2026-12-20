@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { Clip, Highlight, HypeResult, Stream, VideoFile } from '../../core/api/models';
 import { ClipsApi } from '../../core/api/clips-api';
@@ -38,7 +38,7 @@ type FeedState = 'connecting' | 'connected' | 'reconnecting';
  */
 @Component({
   selector: 'app-stream-dashboard',
-  imports: [HypeChart, FormsModule, DecimalPipe, DatePipe, LucideAngularModule, EmptyState, HypeScore, PlatformBadge, HypeWaveform],
+  imports: [RouterLink, HypeChart, FormsModule, DecimalPipe, DatePipe, LucideAngularModule, EmptyState, HypeScore, PlatformBadge, HypeWaveform],
   templateUrl: './stream-dashboard.html',
   styleUrl: './stream-dashboard.scss',
 })

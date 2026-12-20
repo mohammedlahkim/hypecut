@@ -318,6 +318,9 @@
                     <lucide-icon [img]="openClip() === h.id ? icons.X : icons.Play" [size]="14" />
                     {{ openClip() === h.id ? 'Hide' : 'Play clip' }}
                   </button>
+                  <a class="btn btn-secondary btn-sm" [routerLink]="['/app/clips', clip.id, 'vertical']">
+                    <lucide-icon [img]="icons.Smartphone" [size]="14" /> Vertical
+                  </a>
                 } @else {
                   <span class="chip" data-tone="info"><span class="spinner"></span> Cutting…</span>
                 }

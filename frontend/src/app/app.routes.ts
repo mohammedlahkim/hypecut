@@ -68,6 +68,12 @@ export const routes: Routes = [
         data: header('Clips'),
       },
       {
+        path: 'clips/:id/vertical',
+        loadComponent: () => import('./pages/vertical/vertical-editor').then((m) => m.VerticalEditor),
+        title: 'HYPECLUTCH · Vertical clip',
+        data: header('Vertical clip', [{ label: 'Clips', link: '/app/clips' }]),
+      },
+      {
         path: 'settings',
         loadComponent: () => import('./pages/settings/settings').then((m) => m.Settings),
         title: 'HYPECLUTCH · Settings',

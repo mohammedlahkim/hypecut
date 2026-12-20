@@ -1,0 +1,153 @@
+@if (error(); as message) {
+  <p class="error" role="alert"><lucide-icon [img]="icons.CircleAlert" [size]="16" /> {{ message }}</p>
+}
+
+@if (clip(); as c) {
+  @if (saved(); as v) {
+    <div class="editor">
+      <!-- ============ ORIGINAL ============ -->
+      <section class="card source">
+        <h3>What to keep</h3>
+        <div class="picture" #picture [style.aspect-ratio]="aspect()">
+          <video #source [src]="c.fileUrl" preload="auto" playsinline
+                 (loadedmetadata)="onSize(source)" (timeupdate)="time.set(source.currentTime)"
+                 (play)="playing.set(true)" (pause)="playing.set(false)"></video>
+          <div class="box game" [style.left.%]="game().x * 100" [style.top.%]="game().y * 100"
+               [style.width.%]="game().width * 100" [style.height.%]="game().height * 100"
+               (pointerdown)="startDrag($event, 'game', picture)" (pointermove)="onDrag($event)"
+               (pointerup)="endDrag()" (pointercancel)="endDrag()"><span>Game</span></div>
+          @if (layout().mode === 'FACECAM') {
+            <div class="box camera" [style.left.%]="camera().x * 100" [style.top.%]="camera().y * 100"
+                 [style.width.%]="camera().width * 100" [style.height.%]="camera().height * 100"
+                 (pointerdown)="startDrag($event, 'camera', picture)" (pointermove)="onDrag($event)"
+                 (pointerup)="endDrag()" (pointercancel)="endDrag()"><span>Camera</span></div>
+          }
+        </div>
+        <div class="transport">
+          <button class="btn-secondary btn-sm btn-icon" (click)="togglePlay()" [attr.aria-label]="playing() ? 'Pause' : 'Play'">
+            <lucide-icon [img]="playing() ? icons.Pause : icons.Play" [size]="15" />
+          </button>
+          <input type="range" min="0" [max]="c.durationSeconds" step="0.1" [value]="time()" (input)="seek(+$any($event.target).value)" aria-label="Position in the clip" />
+          <span class="num small subtle">{{ formatTime(time()) }} / {{ formatTime(c.durationSeconds) }}</span>
+        </div>
+
+        <fieldset [disabled]="working()">
+          <legend>Layout</legend>
+          <div class="modes">
+            <label [class.on]="layout().mode === 'CROP'">
+              <input type="radio" name="mode" value="CROP" [checked]="layout().mode === 'CROP'" (change)="set({ mode: 'CROP' })" />
+              <strong>One picture</strong><span class="small subtle">A vertical window of the stream</span>
+            </label>
+            <label [class.on]="layout().mode === 'FACECAM'">
+              <input type="radio" name="mode" value="FACECAM" [checked]="layout().mode === 'FACECAM'" (change)="set({ mode: 'FACECAM' })" />
+              <strong>Camera + game</strong><span class="small subtle">Your camera on top, the game below</span>
+            </label>
+          </div>
+          <p class="subtle small">Drag the frames on the picture, or use the sliders.</p>
+          <div class="sliders">
+            <label class="field">Game, left to right
+              <input type="range" min="0" max="1" step="0.01" [value]="layout().cropX" (input)="set({ cropX: +$any($event.target).value })" name="cropX" />
+            </label>
+            @if (layout().mode === 'FACECAM') {
+              <label class="field">Camera, left to right
+                <input type="range" min="0" max="1" step="0.01" [value]="layout().camX" (input)="set({ camX: +$any($event.target).value })" name="camX" />
+              </label>
+              <label class="field">Camera, top to bottom
+                <input type="range" min="0" max="1" step="0.01" [value]="layout().camY" (input)="set({ camY: +$any($event.target).value })" name="camY" />
+              </label>
+              <label class="field">Camera size
+                <input type="range" min="0.05" max="1" step="0.01" [value]="layout().camWidth" (input)="set({ camWidth: +$any($event.target).value })" name="camWidth" />
+              </label>
+            }
+          </div>
+          @if (v.channel) {
+            <label class="switch">
+              <input type="checkbox" name="forChannel" [checked]="forChannel()" (change)="forChannel.set($any($event.target).checked)" />
+              <span></span> Use this layout for the next clips of this channel
+            </label>
+          }
+        </fieldset>
+      </section>
+
+      <!-- ============ RESULT ============ -->
+      <section class="card result">
+        <h3>{{ v.fileUrl && !changed() ? 'Your video' : 'Preview' }}</h3>
+        @if (v.fileUrl && !changed()) {
+          <video class="phone" [src]="v.fileUrl" controls playsinline></video>
+        } @else {
+          <div class="phone" [attr.data-mode]="layout().mode">
+            <canvas #preview width="540" height="960" role="img" aria-label="Live preview of the vertical video"></canvas>
+            @if (shownHook(); as text) {
+              <p class="hook"><span>{{ text }}</span></p>
+            }
+            @if (shownCaption(); as text) {
+              <p class="caption">{{ text }}</p>
+            }
+          </div>
+        }
+
+        <div role="status">
+          @if (working()) {
+            <p class="small"><span class="spinner"></span> Making the video. It can take a minute, you can leave this page.</p>
+          } @else if (v.status === 'FAILED') {
+            <p class="error small">{{ v.error }}</p>
+          } @else if (v.status === null) {
+            <p class="subtle small">This clip has no vertical version yet.</p>
+          } @else if (changed()) {
+            <p class="subtle small">Changes not saved. Press play on the original to see them move.</p>
+          }
+        </div>
+        <button class="save" (click)="save()" [disabled]="!canSave()">
+          {{ v.status === null ? 'Make the video' : v.status === 'FAILED' ? 'Try again' : 'Save and make the video' }}
+        </button>
+        @if (v.fileUrl && !changed()) {
+          <a class="btn btn-secondary" [href]="v.fileUrl + '&download=true'"><lucide-icon [img]="icons.Download" [size]="15" /> Download</a>
+        }
+      </section>
+
+      <!-- ============ TEXTS ============ -->
+      <section class="card texts">
+        <fieldset [disabled]="working()">
+          <label class="field">Hook
+            <input name="hook" maxlength="100" autocomplete="off" [value]="hook() ?? ''" (input)="hook.set($any($event.target).value)"
+                   [placeholder]="hook() === null ? 'Suggested when the video is made' : 'No hook'" />
+            <span class="subtle small">The title shown for the first 5 seconds. Leave it empty for none.</span>
+          </label>
+
+          <div class="captions-head">
+            <h3>Captions</h3>
+            <label class="switch">
+              <input type="checkbox" name="captionsOn" [checked]="captionsOn()" (change)="captionsOn.set($any($event.target).checked)" />
+              <span></span> Show on the video
+            </label>
+          </div>
+          @if (v.note) {
+            <p class="small note">{{ v.note }}</p>
+          }
+          @if (lines(); as list) {
+            @if (list.length) {
+              <p class="subtle small">Written from the sound. Correct what was misheard, or empty a line to remove it.</p>
+              <ol class="lines">
+                @for (line of list; track $index) {
+                  <li [class.now]="time() >= line.start && time() < line.end">
+                    <button type="button" class="btn-ghost btn-sm num" (click)="seek(line.start)" [attr.aria-label]="'Go to ' + formatTime(line.start)">{{ formatTime(line.start) }}</button>
+                    <input [name]="'line' + $index" maxlength="200" autocomplete="off" [value]="line.text"
+                           (input)="setLine($index, $any($event.target).value)" [attr.aria-label]="'Caption at ' + formatTime(line.start)" />
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="subtle small">Nobody speaks in this clip.</p>
+            }
+          } @else if (!v.note && captionsOn()) {
+            <p class="subtle small">They are written when the video is made.</p>
+          }
+        </fieldset>
+      </section>
+    </div>
+  }
+} @else if (error()) {
+  <a class="btn btn-secondary" routerLink="/app/clips">Back to the clips</a>
+} @else {
+  <div class="skeleton" style="height: 420px"></div>
+}

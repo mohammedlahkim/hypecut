@@ -18,12 +18,12 @@
 - Old file still playing in the browser while re-rendering (Windows lock) → new file name each time (Task 2).
 
 ### Task 1: Media core
-- [ ] `VerticalLayout(mode, cropX, camX, camY, camWidth)` validated; `CaptionLine(double start, double end, String text)`; `HookSuggester.suggest(lines, fromHighlight)`; `AssWriter.write(lines, hook, duration)`; `SpeechToText.transcribe(Path)` ; `FfmpegVertical.render(input, layout, ass, output)`
-- [ ] Unit tests + real-FFmpeg tests for each Review Focus line; commit
+- [x] `VerticalLayout(mode, cropX, camX, camY, camWidth)` validated; `CaptionLine(double start, double end, String text)`; `HookSuggester.suggest(lines, fromHighlight)`; `AssWriter.write(lines, hook, duration)`; `SpeechToText.transcribe(Path)` ; `FfmpegVertical.render(input, layout, ass, output)`
+- [x] Unit tests + real-FFmpeg tests for each Review Focus line; commit
 ### Task 2: Data, worker, API
-- [ ] Migration 008; `GET /api/clips/{id}/vertical`, `PUT` (save + render, 202), `GET .../vertical/file`; automatic creation after a cut; cleanup on delete; recovery at startup
-- [ ] Integration tests; commit
+- [x] Migration 008; `GET /api/clips/{id}/vertical`, `PUT` (save + render, 202), `GET .../vertical/file`; automatic creation after a cut; cleanup on delete; recovery at startup
+- [x] Integration tests; commit
 ### Task 3: Editor page
-- [ ] `/app/clips/:id/vertical`, live canvas preview, links from Clips and Stream pages; tests; commit
+- [x] `/app/clips/:id/vertical`, live canvas preview, links from Clips and Stream pages; tests; commit
 ### Task 4: Real run
-- [ ] Model download script, README, full run against real backend and browser; commit
+- [x] Model download script, README, full run against real backend and browser; commit

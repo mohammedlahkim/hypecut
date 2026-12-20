@@ -284,11 +284,17 @@
 }
 
 .actions {
-  position: absolute;
-  right: 0.55rem;
-  bottom: 0.65rem;
   display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: 0.15rem;
+  margin-top: auto;
+  padding-top: 0.6rem;
+
+  /* Vertical on the left, the small buttons on the right */
+  .btn-secondary {
+    margin-right: auto;
+  }
 
   .danger:hover {
     --btn-color: var(--hc-danger);
