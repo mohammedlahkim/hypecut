@@ -14,7 +14,8 @@ public record HighlightResponse(
         int uniqueChatters,
         double avgChatters,
         String twitchClipUrl,
-        String twitchClipError
+        String twitchClipError,
+        boolean manual // marked by the user with "Clip now": the score means nothing
 ) {
 
     static HighlightResponse from(Highlight highlight) {
@@ -28,6 +29,7 @@ public record HighlightResponse(
                 highlight.getUniqueChatters(),
                 highlight.getAvgChatters(),
                 highlight.getTwitchClipUrl(),
-                highlight.getTwitchClipError());
+                highlight.getTwitchClipError(),
+                highlight.isManual());
     }
 }

@@ -108,6 +108,13 @@ public class StreamService {
     }
 
     @Transactional
+    public StreamResponse setMomentAction(UUID id, MomentAction action) {
+        Stream stream = find(id);
+        stream.setMomentAction(action);
+        return StreamResponse.from(repository.saveAndFlush(stream));
+    }
+
+    @Transactional
     public StreamResponse detachRecording(UUID id) {
         Stream stream = find(id);
         stream.detachRecording();

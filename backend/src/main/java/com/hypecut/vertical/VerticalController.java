@@ -14,15 +14,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 /** The vertical (9:16) version of a clip, ready for TikTok and Shorts. */
 @RestController
-@RequestMapping("/api/clips/{clipId}/vertical")
 public class VerticalController {
 
     private final VerticalService service;
@@ -33,21 +32,27 @@ public class VerticalController {
         this.clips = clips;
     }
 
-    @GetMapping
+    /** GET /api/verticals → the ids of the clips that have a vertical version; the others are still to pick. */
+    @GetMapping("/api/verticals")
+    public List<UUID> list(@AuthenticationPrincipal AccountPrincipal me) {
+        return service.clipsWithVertical(me.id());
+    }
+
+    @GetMapping("/api/clips/{clipId}/vertical")
     public VerticalResponse get(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID clipId) {
         clips.requireOwned(me.id(), clipId);
         return service.get(clipId);
     }
 
     /** Saves the choices and makes the video again in the background (202). Poll with GET. */
-    @PutMapping
+    @PutMapping("/api/clips/{clipId}/vertical")
     public ResponseEntity<VerticalResponse> save(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID clipId,
                                                  @Valid @RequestBody VerticalRequest request) {
         clips.requireOwned(me.id(), clipId);
         return ResponseEntity.accepted().body(service.save(clipId, request));
     }
 
-    @GetMapping("/file")
+    @GetMapping("/api/clips/{clipId}/vertical/file")
     public ResponseEntity<Resource> file(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID clipId,
                                          @RequestParam(defaultValue = "false") boolean download) {
         clips.requireOwned(me.id(), clipId);

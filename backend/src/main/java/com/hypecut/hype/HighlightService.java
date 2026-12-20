@@ -6,6 +6,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,7 +27,17 @@ public class HighlightService {
     /** Saves a highlight detected in the chat of a monitored stream. */
     @Transactional
     public HighlightResponse record(HypeResult result) {
-        Highlight saved = repository.save(new Highlight(result.streamId(), result));
+        return record(new Highlight(result.streamId(), result));
+    }
+
+    /** Saves a moment the user pointed at ("Clip now"). Clipped like the detected ones. */
+    @Transactional
+    public HighlightResponse recordManual(UUID streamId, Instant at) {
+        return record(Highlight.manual(streamId, at));
+    }
+
+    private HighlightResponse record(Highlight highlight) {
+        Highlight saved = repository.save(highlight);
         events.publishEvent(new HighlightDetectedEvent(saved.getId(), saved.getStreamId())); // delivered after commit
         return HighlightResponse.from(saved);
     }

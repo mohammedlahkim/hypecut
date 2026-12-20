@@ -14,7 +14,8 @@ public record StreamResponse(
         Instant updatedAt,
         String recordingVideo,
         Instant recordingStartedAt,
-        boolean obsAutoClip     // highlights are cut automatically from the OBS recording
+        boolean obsAutoClip,    // highlights are cut automatically from the OBS recording
+        MomentAction momentAction // what to do by itself when the chat explodes
 ) {
 
     static StreamResponse from(Stream stream) {
@@ -28,6 +29,7 @@ public record StreamResponse(
                 stream.getUpdatedAt(),
                 stream.getRecordingVideo(),
                 stream.getRecordingStartedAt(),
-                stream.isObsAutoClip());
+                stream.isObsAutoClip(),
+                stream.getMomentAction());
     }
 }

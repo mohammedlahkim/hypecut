@@ -64,6 +64,9 @@ class ObsAutoClipper {
                 return;
             }
             HighlightResponse highlight = highlights.get(event.highlightId());
+            if (!highlight.manual() && !stream.momentAction().clips(highlight.hypeScore())) {
+                return;
+            }
             Optional<VideoLibrary.VideoFile> recording = videos.recordingInProgress(highlight.detectedAt());
             if (recording.isEmpty()) {
                 log.warn("No auto-clip for #{}: OBS is not recording into {} (or the file name has no date)",

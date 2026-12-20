@@ -1,6 +1,7 @@
 package com.hypecut.twitch;
 
 import com.hypecut.hype.HighlightDetectedEvent;
+import com.hypecut.hype.HighlightResponse;
 import com.hypecut.hype.HighlightService;
 import com.hypecut.stream.Platform;
 import com.hypecut.stream.SourceType;
@@ -43,7 +44,13 @@ class TwitchAutoClipper {
     void onHighlight(HighlightDetectedEvent event) {
         StreamResponse stream = streams.get(event.streamId());
         UUID owner = streams.ownerOf(event.streamId()); // clipped with the Twitch account of whoever watches it
-        if (stream.platform() != Platform.TWITCH || stream.sourceType() != SourceType.LIVE || !accounts.autoClipEnabled(owner)) {
+        if (stream.platform() != Platform.TWITCH || stream.sourceType() != SourceType.LIVE) {
+            return;
+        }
+        HighlightResponse highlight = highlights.get(event.highlightId());
+        boolean wanted = highlight.manual() ? accounts.canClip(owner)
+                : accounts.autoClipEnabled(owner) && stream.momentAction().clips(highlight.hypeScore());
+        if (!wanted) {
             return;
         }
         try {

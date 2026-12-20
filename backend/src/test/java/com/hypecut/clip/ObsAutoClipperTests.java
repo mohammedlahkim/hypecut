@@ -3,6 +3,7 @@ package com.hypecut.clip;
 import com.hypecut.hype.HighlightDetectedEvent;
 import com.hypecut.hype.HighlightResponse;
 import com.hypecut.hype.HighlightService;
+import com.hypecut.stream.MomentAction;
 import com.hypecut.stream.Platform;
 import com.hypecut.stream.SourceType;
 import com.hypecut.stream.StreamResponse;
@@ -40,11 +41,39 @@ class ObsAutoClipperTests {
     private final HighlightDetectedEvent event = new HighlightDetectedEvent(highlightId, streamId);
 
     private StreamResponse stream(boolean autoClip, String recording, Instant recordingStart) {
-        return new StreamResponse(streamId, Platform.KICK, SourceType.LIVE, "me", null, MOMENT, MOMENT, recording, recordingStart, autoClip);
+        return new StreamResponse(streamId, Platform.KICK, SourceType.LIVE, "me", null, MOMENT, MOMENT, recording, recordingStart, autoClip, action);
+    }
+
+    private MomentAction action = MomentAction.VIDEO;
+    private boolean manual;
+
+    @Test
+    void followsTheChoiceOfTheUser() {
+        highlightAtMoment(); // score 80
+        when(videos.recordingInProgress(MOMENT)).thenReturn(Optional.of(new VideoLibrary.VideoFile(OBS_FILE, 1000, OBS_START)));
+
+        action = MomentAction.NONE;
+        when(streams.get(streamId)).thenReturn(stream(true, OBS_FILE, OBS_START));
+        clipper.clipNow(event);
+        verify(clips, never()).createForHighlight(any());
+
+        manual = true; // "Clip now" is always clipped
+        highlightAtMoment();
+        clipper.clipNow(event);
+        verify(clips).createForHighlight(highlightId);
+    }
+
+    @Test
+    void onlyBigMomentsReachTheBigChoice() {
+        assertThat(MomentAction.BIG.clips(74)).isFalse();
+        assertThat(MomentAction.BIG.clips(75)).isTrue();
+        assertThat(MomentAction.VIDEO.clips(50)).isTrue();
+        assertThat(MomentAction.SAVE.clips(50)).isTrue();
+        assertThat(MomentAction.NONE.clips(100)).isFalse();
     }
 
     private void highlightAtMoment() {
-        when(highlights.get(highlightId)).thenReturn(new HighlightResponse(highlightId, streamId, MOMENT, 80, 40, 10, 20, 8, null, null));
+        when(highlights.get(highlightId)).thenReturn(new HighlightResponse(highlightId, streamId, MOMENT, 80, 40, 10, 20, 8, null, null, manual));
     }
 
     @Test

@@ -31,6 +31,8 @@ public class ClipService {
      */
     static final int SECONDS_BEFORE_HIGHLIGHT = 25;
     static final int SECONDS_AFTER_HIGHLIGHT = 5;
+    /** "Clip now" is pressed when the moment is over: the 30 seconds before the click. */
+    static final int SECONDS_BEFORE_CLICK = 30;
 
     private static final Logger log = LoggerFactory.getLogger(ClipService.class);
 
@@ -84,8 +86,8 @@ public class ClipService {
         if (offset < 0) {
             throw new BadRequestException("This highlight happened before the recording started");
         }
-        double start = Math.max(0, offset - SECONDS_BEFORE_HIGHLIGHT);
-        double end = offset + SECONDS_AFTER_HIGHLIGHT;
+        double start = Math.max(0, offset - (highlight.manual() ? SECONDS_BEFORE_CLICK : SECONDS_BEFORE_HIGHLIGHT));
+        double end = offset + (highlight.manual() ? 0 : SECONDS_AFTER_HIGHLIGHT);
         // the clip belongs to whoever follows the stream (works the same from a click and from the OBS auto-clip)
         return start(new Clip(streams.ownerOf(stream.id()), stream.recordingVideo(), start, end - start, highlightId));
     }

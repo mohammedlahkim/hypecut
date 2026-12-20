@@ -135,7 +135,7 @@ class ChatMonitoringServiceTests {
     }
 
     private static StreamResponse stream(UUID id, Platform platform, SourceType sourceType) {
-        return new StreamResponse(id, platform, sourceType, "xqc", null, Instant.now(), Instant.now(), null, null, false);
+        return new StreamResponse(id, platform, sourceType, "xqc", null, Instant.now(), Instant.now(), null, null, false, com.hypecut.stream.MomentAction.VIDEO);
     }
 
     /** Pretends to be Twitch: remembers the listener so the test can "send" chat messages. */

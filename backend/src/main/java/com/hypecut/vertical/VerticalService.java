@@ -5,10 +5,13 @@ import com.hypecut.clip.ClipProperties;
 import com.hypecut.clip.ClipResponse;
 import com.hypecut.clip.ClipService;
 import com.hypecut.clip.ClipStatus;
+import com.hypecut.hype.HighlightResponse;
 import com.hypecut.hype.HighlightService;
 import com.hypecut.shared.error.BadRequestException;
 import com.hypecut.shared.error.ConflictException;
 import com.hypecut.shared.error.NotFoundException;
+import com.hypecut.stream.MomentAction;
+import com.hypecut.stream.StreamService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -34,22 +37,27 @@ public class VerticalService {
     private final VerticalWorker worker;
     private final ClipService clips;
     private final HighlightService highlights;
+    private final StreamService streams;
     private final ClipProperties properties;
 
     VerticalService(VerticalClipRepository repository, StreamLayoutRepository layouts, VerticalWorker worker,
-                    ClipService clips, HighlightService highlights, ClipProperties properties) {
+                    ClipService clips, HighlightService highlights, StreamService streams,
+                    ClipProperties properties) {
         this.repository = repository;
         this.layouts = layouts;
         this.worker = worker;
         this.clips = clips;
         this.highlights = highlights;
+        this.streams = streams;
         this.properties = properties;
     }
 
     @EventListener
     void onClipReady(ClipEvents.Ready event) {
         try {
-            start(new VerticalClip(event.clipId(), layoutFor(streamOf(event.clipId()))));
+            if (!keptForLater(event.clipId())) {
+                start(new VerticalClip(event.clipId(), layoutFor(streamOf(event.clipId()))));
+            }
         } catch (RuntimeException e) { // the normal clip is fine: the user can still ask for this one
             log.warn("No vertical version for clip {}: {}", event.clipId(), e.getMessage());
         }
@@ -129,6 +137,21 @@ public class VerticalService {
     private VerticalLayout layoutFor(UUID streamId) {
         return streamId == null ? VerticalLayout.DEFAULT
                 : layouts.findById(streamId).map(StreamLayout::getLayout).orElse(VerticalLayout.DEFAULT);
+    }
+
+    /** "Save it, I'll pick": the user decides which clips become a vertical video. A "Clip now" is already picked. */
+    private boolean keptForLater(UUID clipId) {
+        UUID highlightId = clips.get(clipId).highlightId();
+        if (highlightId == null) {
+            return false;
+        }
+        HighlightResponse highlight = highlights.get(highlightId);
+        return !highlight.manual() && streams.get(highlight.streamId()).momentAction() == MomentAction.SAVE;
+    }
+
+    /** Which clips of an account have a vertical version (made, failed or being made). */
+    public List<UUID> clipsWithVertical(UUID ownerId) {
+        return repository.findClipIdsByOwner(ownerId);
     }
 
     /** The channel a clip comes from, null for a clip cut by hand. */

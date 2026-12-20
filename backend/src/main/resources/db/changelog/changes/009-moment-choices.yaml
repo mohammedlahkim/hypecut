@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-stream-moment-action
+      author: hypecut
+      comment: What to do by itself when the chat explodes
+      changes:
+        - addColumn:
+            tableName: streams
+            columns:
+              - column:
+                  name: moment_action
+                  type: VARCHAR(10)
+                  remarks: VIDEO, BIG, SAVE or NONE
+                  defaultValue: VIDEO
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 009-manual-highlights
+      author: hypecut
+      comment: Moments marked by the user with "Clip now" (no hype score)
+      changes:
+        - addColumn:
+            tableName: highlights
+            columns:
+              - column:
+                  name: manual
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

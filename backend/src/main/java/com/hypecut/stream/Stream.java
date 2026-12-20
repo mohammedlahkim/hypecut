@@ -58,6 +58,11 @@ public class Stream {
     @Column(name = "obs_auto_clip", nullable = false)
     private boolean obsAutoClip;
 
+    /** What to do by itself when the chat explodes. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "moment_action", nullable = false, length = 10)
+    private MomentAction momentAction = MomentAction.VIDEO;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -94,6 +99,14 @@ public class Stream {
 
     public void setObsAutoClip(boolean enabled) {
         this.obsAutoClip = enabled;
+    }
+
+    public void setMomentAction(MomentAction action) {
+        this.momentAction = Objects.requireNonNull(action, "action");
+    }
+
+    public MomentAction getMomentAction() {
+        return momentAction;
     }
 
     public boolean isObsAutoClip() {

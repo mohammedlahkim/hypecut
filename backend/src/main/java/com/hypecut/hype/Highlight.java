@@ -53,6 +53,10 @@ public class Highlight {
     @Column(name = "twitch_clip_error", length = 500)
     private String twitchClipError;
 
+    /** Marked by the user with "Clip now": no score, and the video stops at the click. */
+    @Column(nullable = false, updatable = false)
+    private boolean manual;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -70,6 +74,18 @@ public class Highlight {
         this.avgMessages = result.avgMessages();
         this.uniqueChatters = result.uniqueChatters();
         this.avgChatters = result.avgChatters();
+    }
+
+    static Highlight manual(UUID streamId, Instant at) {
+        Highlight highlight = new Highlight();
+        highlight.streamId = Objects.requireNonNull(streamId, "streamId");
+        highlight.detectedAt = at;
+        highlight.manual = true;
+        return highlight;
+    }
+
+    public boolean isManual() {
+        return manual;
     }
 
     void attachTwitchClip(String url) {

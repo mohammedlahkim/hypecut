@@ -4,6 +4,7 @@ import com.hypecut.clip.ClipConfig;
 import com.hypecut.clip.ClipProperties;
 import com.hypecut.clip.ClipResponse;
 import com.hypecut.clip.ClipService;
+import com.hypecut.hype.HighlightService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
@@ -24,14 +25,16 @@ class VerticalWorker {
 
     private final VerticalClipRepository repository;
     private final ClipService clips;
+    private final HighlightService highlights;
     private final SpeechToText speech;
     private final VerticalRenderer renderer;
     private final Path outputDir;
 
-    VerticalWorker(VerticalClipRepository repository, ClipService clips, SpeechToText speech, VerticalRenderer renderer,
-                   ClipProperties properties) {
+    VerticalWorker(VerticalClipRepository repository, ClipService clips, HighlightService highlights,
+                   SpeechToText speech, VerticalRenderer renderer, ClipProperties properties) {
         this.repository = repository;
         this.clips = clips;
+        this.highlights = highlights;
         this.speech = speech;
         this.renderer = renderer;
         this.outputDir = properties.outputPath();
@@ -53,7 +56,7 @@ class VerticalWorker {
             }
             List<CaptionLine> lines = vertical.getLines() == null ? List.of() : vertical.getLines();
             if (vertical.getHook() == null) {
-                vertical.suggestHook(HookSuggester.suggest(lines, clip.highlightId() != null));
+                vertical.suggestHook(HookSuggester.suggest(lines, fromChat(clip)));
             }
             // a new name each time: the previous file may still be playing in the browser, and Windows locks it
             String name = "vertical-%s-%d.mp4".formatted(clipId, System.currentTimeMillis());
@@ -68,6 +71,11 @@ class VerticalWorker {
             vertical.markFailed(e.getMessage());
         }
         repository.save(vertical);
+    }
+
+    /** The chat reacted: not a clip cut by hand, nor a "Clip now". */
+    private boolean fromChat(ClipResponse clip) {
+        return clip.highlightId() != null && !highlights.get(clip.highlightId()).manual();
     }
 
     /** Deletes the videos made for a clip, except one (null = all). One still playing is deleted the next time. */

@@ -5,10 +5,12 @@ import com.hypecut.TestcontainersConfiguration;
 import com.hypecut.account.AccountService;
 import com.hypecut.clip.Clip;
 import com.hypecut.clip.ClipRepository;
+import com.hypecut.clip.ClipStatus;
 import com.hypecut.clip.FfmpegClipper;
 import com.hypecut.hype.HighlightService;
 import com.hypecut.hype.HypeResult;
 import com.hypecut.stream.CreateStreamRequest;
+import com.hypecut.stream.MomentAction;
 import com.hypecut.stream.Platform;
 import com.hypecut.stream.SourceType;
 import com.hypecut.stream.StreamService;
@@ -98,6 +100,21 @@ class VerticalApiIntegrationTests {
                 "{\"start\":1.0,\"end\":2.5,\"text\":\"No way\"}");
         assertThat(mvc.get().uri("/api/clips/{id}/vertical/file?download=true", clip)).hasStatusOk()
                 .headers().hasHeaderSatisfying("Content-Disposition", v -> assertThat(v.toString()).contains("attachment", "hypeclutch-vertical-"));
+    }
+
+    @Test
+    void aClipKeptForLaterWaitsForTheUser() throws Exception {
+        UUID stream = stream();
+        streams.setMomentAction(stream, MomentAction.SAVE);
+        UUID clip = clip(stream);
+        for (int i = 0; i < 100 && clips.findById(clip).orElseThrow().getStatus() != ClipStatus.READY; i++) Thread.sleep(50);
+        Thread.sleep(200);
+        assertThat(vertical(clip)).contains("\"status\":null");
+        assertThat(mvc.get().uri("/api/verticals")).hasStatusOk().bodyText().doesNotContain(clip.toString());
+
+        assertThat(save(clip, CROP, null, true, null, false)).hasStatus(202);
+        assertThat(waitUntilDone(clip)).contains("\"READY\"");
+        assertThat(mvc.get().uri("/api/verticals")).bodyText().contains(clip.toString());
     }
 
     @Test

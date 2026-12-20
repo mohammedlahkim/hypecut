@@ -2,6 +2,7 @@ package com.hypecut.stream;
 
 import com.hypecut.account.AccountPrincipal;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -59,6 +60,17 @@ public class StreamController {
     }
 
     public record ObsAutoClipRequest(boolean enabled) {
+    }
+
+    /** PUT /api/streams/{id}/moment-action {"action": "BIG"} → what to do by itself when the chat explodes. */
+    @PutMapping("/{id}/moment-action")
+    public StreamResponse setMomentAction(@AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
+                                          @Valid @RequestBody MomentActionRequest request) {
+        service.requireOwned(me.id(), id);
+        return service.setMomentAction(id, request.action());
+    }
+
+    public record MomentActionRequest(@NotNull MomentAction action) {
     }
 
     /** DELETE /api/streams/{id} → 204. Also deletes its highlights. */

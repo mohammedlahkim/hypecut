@@ -56,7 +56,7 @@ class StreamControllerTests {
     @Test
     void createReturns201WithLocationHeader() {
         when(service.create(any(), any())).thenReturn(new StreamResponse(ID, Platform.TWITCH, SourceType.LIVE,
-                "some_channel", "Title", Instant.parse("2026-12-15T10:00:00Z"), Instant.parse("2026-12-15T10:00:00Z"), null, null, false));
+                "some_channel", "Title", Instant.parse("2026-12-15T10:00:00Z"), Instant.parse("2026-12-15T10:00:00Z"), null, null, false, com.hypecut.stream.MomentAction.VIDEO));
 
         assertThat(post("""
                 {"platform":"TWITCH","sourceType":"LIVE","externalId":"some_channel","title":"Title"}
@@ -104,7 +104,7 @@ class StreamControllerTests {
     @Test
     void createFromUrlReturns201WithLocationOfTheStream() {
         when(service.createFromUrl(any(), any())).thenReturn(new StreamResponse(ID, Platform.TWITCH, SourceType.LIVE,
-                "kamet0", null, Instant.parse("2026-12-16T10:00:00Z"), Instant.parse("2026-12-16T10:00:00Z"), null, null, false));
+                "kamet0", null, Instant.parse("2026-12-16T10:00:00Z"), Instant.parse("2026-12-16T10:00:00Z"), null, null, false, com.hypecut.stream.MomentAction.VIDEO));
 
         assertThat(mvc.post().uri("/api/streams/from-url").contentType(MediaType.APPLICATION_JSON)
                 .content("""

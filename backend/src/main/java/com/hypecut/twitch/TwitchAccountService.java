@@ -136,6 +136,12 @@ public class TwitchAccountService {
         return properties.configured() && ownerId != null && repository.findById(ownerId).map(TwitchAccount::isAutoClip).orElse(false);
     }
 
+    /** True when a Twitch account is connected: it can clip on demand, even with the automatic clips off. */
+    @Transactional(readOnly = true)
+    public boolean canClip(UUID ownerId) {
+        return properties.configured() && ownerId != null && repository.existsById(ownerId);
+    }
+
     /** A valid access token, refreshed when it is (almost) expired. {@code force} = refresh even if it looks valid. */
     @Transactional(noRollbackFor = BadRequestException.class) // the delete below must stay deleted
     public synchronized String accessToken(UUID ownerId, boolean force) {
