@@ -8,13 +8,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ClipsApi } from '../../core/api/clips-api';
 import { HypeLive } from '../../core/api/hype-live';
-import { Stream } from '../../core/api/models';
+import { MomentAction, Stream } from '../../core/api/models';
 import { StreamsApi } from '../../core/api/streams-api';
 import { ClipRecorder } from '../../core/recorder/clip-recorder';
+import { clipsMoment } from '../../core/recorder/moment-action';
 import { HypeChart } from '../../shared/hype-chart/hype-chart';
 import { StreamDashboard } from './stream-dashboard';
 
-const stream = (obsAutoClip: boolean): Stream => ({
+const stream = (obsAutoClip: boolean, momentAction: MomentAction = 'VIDEO'): Stream => ({
   id: 's1',
   platform: 'KICK',
   sourceType: 'LIVE',
@@ -25,6 +26,7 @@ const stream = (obsAutoClip: boolean): Stream => ({
   recordingVideo: null,
   recordingStartedAt: null,
   obsAutoClip,
+  momentAction,
 });
 
 async function setup(obsAutoClip: boolean, startMonitoring: () => Observable<{ active: boolean }> = () => of({ active: true })) {
@@ -98,7 +100,7 @@ describe('StreamDashboard: clip recorder', () => {
   const moment = { video: new Blob(['x']), startSeconds: 3, durationSeconds: 30 };
   const readyClip = { id: 'c1', highlightId: 'h2', status: 'READY', fileUrl: '/api/clips/c1/file', durationSeconds: 30 };
 
-  async function recorderSetup(options: { supported?: boolean; refuse?: boolean } = {}) {
+  async function recorderSetup(options: { supported?: boolean; refuse?: boolean; action?: MomentAction } = {}) {
     const live = new Subject<unknown>();
     const stop = vi.fn();
     let endedByBrowser = () => {};
@@ -111,17 +113,21 @@ describe('StreamDashboard: clip recorder', () => {
     });
     const clipRecording = vi.fn(() => of(readyClip));
     const startMonitoring = vi.fn(() => of({ active: true }));
+    const clipNow = vi.fn((): Observable<unknown> => of({ id: 'mine', detectedAt: '2026-12-20T10:01:00Z', hypeScore: 0, manual: true }));
+    const setMomentAction = vi.fn((_id: string, action: MomentAction): Observable<Stream> => of(stream(false, action)));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         {
           provide: StreamsApi,
           useValue: {
-            get: () => of(stream(false)),
+            get: () => of(stream(false, options.action)),
             monitoringStatus: () => of({ active: false }),
             highlights: () =>
               of(['h1', 'h2'].map((id) => ({ id, detectedAt: '2026-12-20T10:00:00Z', hypeScore: 80, messages: 50, avgMessages: 10, uniqueChatters: 30 }))),
             startMonitoring,
+            clipNow,
+            setMomentAction,
           },
         },
         { provide: AuthService, useValue: { refresh: () => of(null) } },
@@ -143,7 +149,7 @@ describe('StreamDashboard: clip recorder', () => {
     const el = fixture.nativeElement as HTMLElement;
     const button = () => el.querySelector<HTMLButtonElement>('[data-action="record"]')!;
     const highlight = () => live.next({ type: 'hype', result: { score: 80, highlight: true, at: '2026-12-20T10:00:00Z' } });
-    return { fixture, el, button, settle, highlight, start, stop, save, clipRecording, startMonitoring, browserStop: () => endedByBrowser() };
+    return { fixture, el, button, settle, highlight, start, stop, save, clipRecording, startMonitoring, clipNow, setMomentAction, browserStop: () => endedByBrowser() };
   }
 
   it('films the player and starts watching the chat', async () => {
@@ -182,6 +188,64 @@ describe('StreamDashboard: clip recorder', () => {
     t.highlight();
     await t.settle();
     expect(t.clipRecording).not.toHaveBeenCalled();
+  });
+
+  it('follows the choice: a moment under 75 is not big, and Don\'t clip saves nothing', async () => {
+    for (const [action, sent] of [['NONE', 0], ['BIG', 1], ['SAVE', 1]] as const) {
+      const t = await recorderSetup({ action }); // the highlight scores 80
+      t.button().click();
+      await t.settle();
+      t.highlight();
+      await t.settle();
+      expect(t.clipRecording, action).toHaveBeenCalledTimes(sent);
+      TestBed.resetTestingModule();
+    }
+    expect(clipsMoment('BIG', 74)).toBe(false);
+    expect(clipsMoment('BIG', 75)).toBe(true);
+  });
+
+  it('Clip now sends the 30 seconds before the click, whatever the choice', async () => {
+    const t = await recorderSetup({ action: 'NONE' });
+    t.button().click();
+    await t.settle();
+    const now = t.el.querySelector<HTMLButtonElement>('[data-action="clip-now"]')!;
+    now.click();
+    now.click(); // a double click is one moment
+    await t.settle();
+    await t.settle();
+    expect(t.save).toHaveBeenCalledExactlyOnceWith(expect.any(Number), 30, 0);
+    expect(t.clipNow).toHaveBeenCalledExactlyOnceWith('s1', true);
+    expect(t.clipRecording).toHaveBeenCalledWith('mine', moment);
+    expect(t.el.querySelector('[data-manual]')?.textContent).toContain('You');
+  });
+
+  it('Clip now says what to turn on when nothing is recording', async () => {
+    const t = await recorderSetup();
+    t.clipNow.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409, error: { detail: 'Press Record this stream first.' } })));
+    const now = t.el.querySelector<HTMLButtonElement>('[data-action="clip-now"]')!;
+    now.click();
+    await t.settle();
+    expect(t.clipNow).toHaveBeenCalledWith('s1', false);
+    expect(t.el.querySelector('p.error')?.textContent).toContain('Press Record this stream first.');
+    expect(now.disabled).toBe(false);
+  });
+
+  it('saves the choice, and goes back to the old one when that fails', async () => {
+    const t = await recorderSetup();
+    const radio = (v: string) => t.el.querySelector<HTMLInputElement>(`input[value="${v}"]`)!;
+    expect(radio('VIDEO').checked).toBe(true);
+    radio('SAVE').click();
+    await t.settle();
+    expect(t.setMomentAction).toHaveBeenCalledWith('s1', 'SAVE');
+    expect(radio('SAVE').checked).toBe(true);
+
+    const answer = new Subject<Stream>();
+    t.setMomentAction.mockReturnValue(answer);
+    radio('NONE').click();
+    await t.settle();
+    answer.error(new HttpErrorResponse({ status: 500 }));
+    await t.settle();
+    expect(radio('SAVE').checked).toBe(true);
   });
 
   it('says nothing and stays off when the user refuses to share', async () => {

@@ -16,7 +16,11 @@ export interface Stream {
   recordingStartedAt: string | null;
   /** Each highlight is cut automatically from the recording OBS is writing (the user's own stream). */
   obsAutoClip: boolean;
+  momentAction: MomentAction;
 }
+
+/** What to do by itself when the chat explodes: clip + vertical, only the big ones, clip only, nothing. */
+export type MomentAction = 'VIDEO' | 'BIG' | 'SAVE' | 'NONE';
 
 /** Spring's PagedModel JSON. */
 export interface Page<T> {
@@ -36,6 +40,8 @@ export interface Highlight {
   /** Official Twitch clip created automatically (Twitch account connected). */
   twitchClipUrl: string | null;
   twitchClipError: string | null;
+  /** Marked by the user with "Clip now": the score means nothing. */
+  manual: boolean;
 }
 
 /** One 5-second verdict, pushed live by the backend. */

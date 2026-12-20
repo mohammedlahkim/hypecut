@@ -100,6 +100,13 @@ describe('RollingRecorder', () => {
     expect(FakeMediaRecorder.all.every((r) => r.state === 'inactive')).toBe(true);
   });
 
+  it('gives the 30 s before a click, almost at once', async () => {
+    await seconds(60);
+    const saved = recorder.save(performance.now(), 30, 0);
+    await seconds(1.1);
+    expect((await saved)!.durationSeconds).toBeCloseTo(30, 1);
+  });
+
   it('gives nothing once stopped', async () => {
     await seconds(30);
     recorder.stop();

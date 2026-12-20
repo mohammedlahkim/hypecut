@@ -19,7 +19,7 @@ export function dailyActivity(highlights: Highlight[], days = 14, now: Date = ne
     const day = byKey.get(key(new Date(h.detectedAt)));
     if (day) {
       day.highlights++;
-      day.best = Math.max(day.best ?? 0, h.hypeScore);
+      if (!h.manual) day.best = Math.max(day.best ?? 0, h.hypeScore);
     }
   }
   return result.map(({ key: _, ...day }) => day);

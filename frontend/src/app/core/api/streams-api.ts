@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
-import { Highlight, MonitoringStatus, Page, ProblemDetail, Stream } from './models';
+import { Highlight, MomentAction, MonitoringStatus, Page, ProblemDetail, Stream } from './models';
 
 /** Every REST call of the dashboard, in one place. Paths start with /api: the dev proxy forwards them to :8080. */
 @Injectable({ providedIn: 'root' })
@@ -35,6 +35,15 @@ export class StreamsApi {
   /** Turns the automatic clips from the OBS recording on or off for this stream. */
   setObsAutoClip(id: string, enabled: boolean): Observable<Stream> {
     return this.http.put<Stream>(`/api/streams/${id}/obs-auto-clip`, { enabled });
+  }
+
+  setMomentAction(id: string, action: MomentAction): Observable<Stream> {
+    return this.http.put<Stream>(`/api/streams/${id}/moment-action`, { action });
+  }
+
+  /** Marks the last 30 seconds. recorder = the clip recorder is filming, its video will follow. */
+  clipNow(id: string, recorder: boolean): Observable<Highlight> {
+    return this.http.post<Highlight>(`/api/streams/${id}/clip-now`, null, { params: { recorder } });
   }
 
   detachRecording(id: string): Observable<Stream> {

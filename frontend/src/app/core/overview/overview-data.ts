@@ -55,7 +55,7 @@ export class OverviewDataService {
               stream,
               highlights,
               watching,
-              bestScore: highlights.length ? Math.max(...highlights.map((h) => h.hypeScore)) : null,
+              bestScore: highlights.reduce<number | null>((best, h) => (h.manual ? best : Math.max(best ?? 0, h.hypeScore)), null),
             })),
           ),
         );

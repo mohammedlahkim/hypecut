@@ -125,13 +125,21 @@
         @for (m of recentMoments(); track m.highlight.id) {
           <li class="moment" [attr.data-viral]="m.highlight.hypeScore >= 75 ? '' : null">
             <a [routerLink]="['/app/streams', m.stream.id]" class="moment-main">
-              <hc-hype-score [score]="m.highlight.hypeScore" />
+              @if (m.highlight.manual) {
+                <span class="chip">You</span>
+              } @else {
+                <hc-hype-score [score]="m.highlight.hypeScore" />
+              }
               <div class="moment-text">
                 <strong>{{ m.stream.title ?? m.stream.externalId }}</strong>
                 <span class="subtle tiny">
                   {{ timeAgo(m.highlight.detectedAt) }} ·
-                  x{{ ratio(m.highlight.messages, m.highlight.avgMessages) | number: '1.1-1' }} messages ·
-                  {{ m.highlight.uniqueChatters }} chatters
+                  @if (m.highlight.manual) {
+                    marked with Clip now
+                  } @else {
+                    x{{ ratio(m.highlight.messages, m.highlight.avgMessages) | number: '1.1-1' }} messages ·
+                    {{ m.highlight.uniqueChatters }} chatters
+                  }
                 </span>
               </div>
             </a>

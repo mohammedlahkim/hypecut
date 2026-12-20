@@ -3,7 +3,7 @@ import { platformUrl, playerUrl, thumbnailUrl } from './player-url';
 
 function stream(platform: Stream['platform'], sourceType: Stream['sourceType'], externalId: string): Stream {
   return { id: '1', platform, sourceType, externalId, title: null, recordingVideo: null, recordingStartedAt: null,
-  obsAutoClip: false, createdAt: '', updatedAt: '' };
+  obsAutoClip: false, momentAction: 'VIDEO', createdAt: '', updatedAt: '' };
 }
 
 describe('playerUrl', () => {

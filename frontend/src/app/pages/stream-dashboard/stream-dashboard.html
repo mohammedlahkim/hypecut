@@ -57,7 +57,9 @@
               <h3><span class="rec-dot" aria-hidden="true"></span> Clip recorder</h3>
               @if (recording(); as rec) {
                 <p class="small" role="status">
-                  Recording. Each highlight is saved by itself, from 25 seconds before to 5 seconds after.
+                  {{ s.momentAction === 'NONE' ? 'Recording. Nothing is saved by itself: press Clip now.'
+                    : s.momentAction === 'BIG' ? 'Recording. Each big highlight is saved by itself. For anything else, press Clip now.'
+                    : 'Recording. Each highlight is saved by itself. Missed one? Press Clip now.' }}
                   <strong>{{ recordedClips() }} {{ recordedClips() === 1 ? 'clip' : 'clips' }} so far.</strong>
                 </p>
               } @else {
@@ -195,6 +197,23 @@
         <hc-hype-waveform class="wave" [score]="now?.score ?? null" [highlightAt]="lastHighlightAt()" />
       </section>
 
+      <!-- ============ WHAT HAPPENS BY ITSELF ============ -->
+      @if (canMonitor()) {
+        <section class="card moment-choice appear">
+          <fieldset>
+            <legend><h3><lucide-icon [img]="icons.Zap" [size]="16" /> When chat explodes</h3></legend>
+            @for (a of momentActions; track a.value) {
+              <label [class.on]="s.momentAction === a.value">
+                <input type="radio" name="momentAction" [value]="a.value" [checked]="s.momentAction === a.value" (change)="setMomentAction(a.value)" />
+                <strong>{{ a.label }}</strong>
+                <span class="subtle small">{{ a.hint }}</span>
+              </label>
+            }
+          </fieldset>
+          <p class="subtle small">For every automatic clip: the clip recorder, OBS and Twitch.</p>
+        </section>
+      }
+
       <!-- ============ RECORDING ============ -->
       <section class="card recording appear">
         <div class="card-header">
@@ -276,18 +295,32 @@
         }
       </div>
 
+      @if (canMonitor()) {
+        <button class="clip-now" data-action="clip-now" (click)="clipNow()" [disabled]="clippingNow()">
+          <lucide-icon [img]="icons.Scissors" [size]="17" /> Clip now <span class="last">last 30 s</span>
+        </button>
+      }
+
       <ol class="timeline">
         @for (h of highlights(); track h.id) {
           @let clip = clips()[h.id];
-          <li class="moment appear" [attr.data-viral]="h.hypeScore >= 75 ? '' : null">
+          <li class="moment appear" [attr.data-viral]="h.hypeScore >= 75 ? '' : null" [attr.data-manual]="h.manual ? '' : null">
             <span class="node"></span>
             <div class="moment-head">
               <span class="time mono">{{ h.detectedAt | date: 'HH:mm:ss' }}</span>
               <span class="subtle tiny">{{ timeAgo(h.detectedAt) }}</span>
-              <hc-hype-score [score]="h.hypeScore" />
+              @if (h.manual) {
+                <span class="chip">You</span>
+              } @else {
+                <hc-hype-score [score]="h.hypeScore" />
+              }
             </div>
             <span class="subtle small">
-              x{{ ratio(h) | number: '1.1-1' }} messages · {{ h.uniqueChatters }} chatters
+              @if (h.manual) {
+                The 30 seconds before your click
+              } @else {
+                x{{ ratio(h) | number: '1.1-1' }} messages · {{ h.uniqueChatters }} chatters
+              }
             </span>
 
             <div class="moment-actions">
@@ -341,7 +374,7 @@
           </li>
         } @empty {
           <hc-empty-state compact [icon]="icons.Flame" title="No highlight yet"
-                          text="They appear here, live, when the chat gets much more active than usual." />
+                          text="They appear here, live, when the chat gets much more active than usual, or when you press Clip now." />
         }
       </ol>
     </aside>

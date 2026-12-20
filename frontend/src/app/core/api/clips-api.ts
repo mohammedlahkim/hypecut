@@ -40,6 +40,11 @@ export class ClipsApi {
     return this.http.get<Clip>(`/api/clips/${id}`);
   }
 
+  /** Ids of the clips that have a vertical version. */
+  verticals(): Observable<string[]> {
+    return this.http.get<string[]>('/api/verticals');
+  }
+
   vertical(id: string): Observable<VerticalClip> {
     return this.http.get<VerticalClip>(`/api/clips/${id}/vertical`);
   }

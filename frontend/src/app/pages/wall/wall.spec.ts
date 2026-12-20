@@ -20,6 +20,7 @@ const stream = (id: string, externalId: string, platform: Stream['platform'] = '
   recordingVideo: null,
   recordingStartedAt: null,
   obsAutoClip: false,
+  momentAction: 'VIDEO',
 });
 
 const highlight = (streamId: string, at: string): Highlight => ({
@@ -33,6 +34,7 @@ const highlight = (streamId: string, at: string): Highlight => ({
   avgChatters: 8,
   twitchClipUrl: null,
   twitchClipError: null,
+  manual: false,
 });
 
 const result = (streamId: string, score: number, highlight = false): HypeResult => ({

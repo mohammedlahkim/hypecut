@@ -17,7 +17,9 @@ recording, or created as **official Twitch clips** automatically while the strea
 | **Highlights** | Score ≥ 50 with enough activity, cooldown and warm-up to avoid false positives; saved in PostgreSQL |
 | **Live dashboard** | Overview with real stats and hype activity, stream page with player, live hype meter, chart (Server-Sent Events) and highlights timeline, clip library with filters and player |
 | **FFmpeg clips** | Cut any part of a local video, or **one click per highlight** from your linked recording (OBS file names give the start time) |
-| **Vertical clips** | Every clip also gets a 1080×1920 version for TikTok and Shorts: camera + game or one picture, **captions written on this computer** (Whisper), and a hook. All editable |
+| **Vertical clips** | A 1080×1920 version of your clips for TikTok and Shorts: camera + game or one picture, **captions written on this computer** (Whisper), and a hook. All editable |
+| **Clip now** | One button saves the last 30 seconds, from the clip recorder, OBS or Twitch |
+| **When chat explodes** | Your choice for each stream: make a video, only the big moments (score 75+), save the clip and pick later, or do not clip |
 | **Official Twitch clips** | Connect your Twitch account (OAuth 2): each highlight on a live Twitch channel creates a real Twitch clip |
 
 ## Architecture

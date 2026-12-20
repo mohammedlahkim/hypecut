@@ -41,12 +41,12 @@ export class RollingRecorder {
   }
 
   /**
-   * The moment around `at` (25 s before, 5 s after): answers once those 5 seconds are recorded.
+   * The moment around `at` (25 s before, 5 s after, unless told otherwise): answers once its end is recorded.
    * Shorter when the recording started or stopped in between; null when there is nothing to give.
    */
-  save(at = performance.now()): Promise<RecordedMoment | null> {
-    const from = at - SECONDS_BEFORE * 1000;
-    const until = at + SECONDS_AFTER * 1000;
+  save(at = performance.now(), before = SECONDS_BEFORE, after = SECONDS_AFTER): Promise<RecordedMoment | null> {
+    const from = at - before * 1000;
+    const until = at + after * 1000;
     // the newest recording that holds the whole moment (less to send), else the oldest one
     const segment = [...this.segments].reverse().find((s) => s.startedAt <= from) ?? this.segments[0];
     if (this.stopped || !segment) return Promise.resolve(null);

@@ -61,7 +61,7 @@ export class Overview {
   protected readonly highlightCount = computed(() => this.overview()?.moments.length ?? null);
   protected readonly readyClips = computed(() => this.overview()?.clips.filter((c) => c.status === 'READY').length ?? null);
   protected readonly bestScore = computed(() => {
-    const moments = this.overview()?.moments ?? [];
+    const moments = (this.overview()?.moments ?? []).filter((m) => !m.highlight.manual);
     return moments.length ? Math.max(...moments.map((m) => m.highlight.hypeScore)) : null;
   });
   protected readonly cuttingClips = computed(

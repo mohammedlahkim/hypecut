@@ -13,7 +13,7 @@ import { ToastService } from '../../shared/feedback/toast.service';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { Icons } from '../../shared/ui/icons';
 
-type ClipFilter = 'ALL' | 'HIGHLIGHT' | 'MANUAL' | 'FAILED';
+type ClipFilter = 'ALL' | 'TO_PICK' | 'HIGHLIGHT' | 'MANUAL' | 'FAILED';
 type ClipSort = 'NEWEST' | 'OLDEST' | 'LONGEST';
 
 /**
@@ -37,6 +37,8 @@ export class Clips {
 
   protected readonly videos = signal<VideoFile[] | undefined>(undefined); // undefined = loading
   protected readonly clips = signal<Clip[] | undefined>(undefined);
+  /** Clips with a vertical version; null until we know. */
+  private readonly verticals = signal<Set<string> | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly submitting = signal(false);
   protected readonly formOpen = signal(false);
@@ -47,6 +49,7 @@ export class Clips {
   protected readonly sort = signal<ClipSort>('NEWEST');
   protected readonly filters: { value: ClipFilter; label: string }[] = [
     { value: 'ALL', label: 'All' },
+    { value: 'TO_PICK', label: 'To pick' },
     { value: 'HIGHLIGHT', label: 'From highlights' },
     { value: 'MANUAL', label: 'Manual' },
     { value: 'FAILED', label: 'Failed' },
@@ -177,8 +180,16 @@ export class Clips {
     return video.sizeBytes / 1_000_000;
   }
 
+  /** Cut, but without a vertical version: waiting for the user's choice. */
+  protected toPick(clip: Clip): boolean {
+    const verticals = this.verticals();
+    return clip.status === 'READY' && verticals !== null && !verticals.has(clip.id);
+  }
+
   private matches(clip: Clip, filter: ClipFilter): boolean {
     switch (filter) {
+      case 'TO_PICK':
+        return this.toPick(clip);
       case 'HIGHLIGHT':
         return clip.highlightId !== null;
       case 'MANUAL':
@@ -204,6 +215,7 @@ export class Clips {
         }
         this.clips.set(clips);
         this.schedulePoll();
+        this.api.verticals().subscribe({ next: (ids) => this.verticals.set(new Set(ids)), error: () => undefined });
       },
       error: (err: unknown) => {
         this.clips.set([]);

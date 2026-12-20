@@ -647,3 +647,61 @@
     animation: none !important;
   }
 }
+
+/* ---------- clip now, and what happens by itself ---------- */
+.clip-now {
+  flex: none;
+  width: 100%;
+  margin-bottom: 1rem;
+
+  .last {
+    opacity: 0.7;
+  }
+}
+
+.moment-choice {
+  display: grid;
+  gap: 0.75rem;
+
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(210px, 40%), 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: 0.75rem;
+    padding: 0;
+  }
+
+  label {
+    position: relative;
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--hc-border-strong);
+    border-radius: var(--hc-radius);
+    cursor: pointer;
+
+    &.on {
+      border-color: var(--hc-lime);
+    }
+
+    &:focus-within {
+      outline: 2px solid var(--hc-lime);
+      outline-offset: 2px;
+    }
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+}

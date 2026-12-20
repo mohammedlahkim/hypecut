@@ -161,7 +161,7 @@
         <div class="actions">
           @if (clip.fileUrl; as url) {
             <a class="btn btn-secondary btn-sm" [routerLink]="['/app/clips', clip.id, 'vertical']">
-              <lucide-icon [img]="icons.Smartphone" [size]="14" /> Vertical
+              <lucide-icon [img]="icons.Smartphone" [size]="14" /> {{ toPick(clip) ? 'Make vertical' : 'Vertical' }}
             </a>
             <a class="btn btn-ghost btn-sm btn-icon" [href]="url + '?download=true'" data-tip="Download" aria-label="Download">
               <lucide-icon [img]="icons.Download" [size]="15" />

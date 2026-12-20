@@ -8,7 +8,7 @@ export interface Recording {
   readonly hasSound: boolean;
   /** True when only the player of this page is filmed (the user shared this very tab). */
   readonly playerOnly: boolean;
-  save(at: number): Promise<RecordedMoment | null>;
+  save(at: number, before?: number, after?: number): Promise<RecordedMoment | null>;
   stop(): void;
 }
 
@@ -58,7 +58,7 @@ export class ClipRecorder {
       stop();
       onEnd();
     });
-    return { hasSound: stream.getAudioTracks().length > 0, playerOnly, save: (at) => recorder.save(at), stop };
+    return { hasSound: stream.getAudioTracks().length > 0, playerOnly, save: (at, before, after) => recorder.save(at, before, after), stop };
   }
 }
 

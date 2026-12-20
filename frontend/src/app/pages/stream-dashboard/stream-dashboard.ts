@@ -5,7 +5,7 @@ import { DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-import { Clip, Highlight, HypeResult, Stream, VideoFile } from '../../core/api/models';
+import { Clip, Highlight, HypeResult, Stream, VideoFile, MomentAction } from '../../core/api/models';
 import { ClipsApi } from '../../core/api/clips-api';
 import { formatTime, fromLocalInput, toLocalInput } from '../../core/time/time';
 import { StreamsApi, errorMessage } from '../../core/api/streams-api';
@@ -13,6 +13,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { HypeLive } from '../../core/api/hype-live';
 import { ClipRecorder, Recording } from '../../core/recorder/clip-recorder';
+import { BIG_SCORE, clipsMoment } from '../../core/recorder/moment-action';
+import { RecordedMoment } from '../../core/recorder/rolling-recorder';
 import { platformUrl, playerUrl } from '../../core/player-url';
 import { HypeChart } from '../../shared/hype-chart/hype-chart';
 import { PageHeader } from '../../layout/page-header';
@@ -31,6 +33,9 @@ import { PlatformBadge } from '../../shared/ui/platform-badge';
 const MAX_POINTS = 120;
 
 type FeedState = 'connecting' | 'connected' | 'reconnecting';
+
+/** Same as the backend (ClipService). */
+const CLIP_NOW_SECONDS = 30;
 
 /**
  * One stream: player, start/stop monitoring, live hype chart, highlights,
@@ -79,6 +84,14 @@ export class StreamDashboard implements OnInit {
   /** Highlights whose last seconds are still being filmed or sent. */
   protected readonly saving = signal<string[]>([]);
 
+  protected readonly clippingNow = signal(false);
+  protected readonly momentActions: { value: MomentAction; label: string; hint: string }[] = [
+    { value: 'VIDEO', label: 'Make a video', hint: 'The clip and its vertical version' },
+    { value: 'BIG', label: 'Only big moments', hint: `The same, from a score of ${BIG_SCORE}` },
+    { value: 'SAVE', label: "Save it, I'll pick", hint: 'The clip only. Find it under To pick, in Clips' },
+    { value: 'NONE', label: "Don't clip", hint: 'The moment is only listed' },
+  ];
+
   // recording form
   protected readonly videos = signal<VideoFile[]>([]);
   protected readonly editingRecording = signal(false);
@@ -111,7 +124,7 @@ export class StreamDashboard implements OnInit {
     return level ? HYPE_LEVEL_LABEL[level] : 'Waiting';
   });
   protected readonly bestScore = computed(() => {
-    const list = this.highlights();
+    const list = this.highlights().filter((h) => !h.manual);
     return list.length ? Math.max(...list.map((h) => h.hypeScore)) : null;
   });
   /** Last scores, drawn as an equalizer behind the big number. */
@@ -170,18 +183,11 @@ export class StreamDashboard implements OnInit {
           this.feed.set('connected');
           this.points.update((points) => [...points, event.result].slice(-MAX_POINTS));
           if (event.result.highlight) {
-            this.saveMoment(); // first: nothing else may delay it
+            this.saveMoment(event.result.score); // first: nothing else may delay it
             this.toast.success(`New highlight: hype ${event.result.score}/100`);
             this.celebrate();
             this.loadHighlights(); // the backend saved it before pushing the event
-            setTimeout(() => this.loadHighlights(), 4000); // again a bit later: the Twitch clip link arrives after
-            if (this.stream()?.obsAutoClip) {
-              // the backend cuts it ~25 s later: then show the clip and the recording it linked by itself
-              setTimeout(() => {
-                this.api.get(id).subscribe((s) => this.stream.set(s));
-                this.loadClips();
-              }, 30_000);
-            }
+            this.expectClips();
           }
         } else {
           this.feed.set(event.type);
@@ -272,35 +278,87 @@ export class StreamDashboard implements OnInit {
     this.recording.set(null);
   }
 
-  /** A highlight was just detected: send what was filmed around it to be cut. */
-  private saveMoment(): void {
+  /** A highlight was just detected: send what was filmed around it, if the user wants a clip of it. */
+  private saveMoment(score: number): void {
     const recording = this.recording();
-    if (!recording) return;
+    if (!recording || !clipsMoment(this.stream()?.momentAction ?? 'VIDEO', score)) return;
     const filmed = recording.save(performance.now());
     this.api.highlights(this.id()).subscribe({
-      next: async (highlights) => {
-        const highlight = highlights.at(-1); // the newest: the backend saved it before telling us
-        if (!highlight) return;
-        this.saving.update((ids) => [...ids, highlight.id]);
-        const done = () => this.saving.update((ids) => ids.filter((id) => id !== highlight.id));
-        const moment = await filmed;
-        if (!moment) return done();
-        this.clipsApi.clipRecording(highlight.id, moment).subscribe({
-          next: (clip) => {
-            done();
-            this.recordedClips.update((n) => n + 1);
-            this.clips.update((clips) => ({ ...clips, [highlight.id]: clip }));
-            if (!this.destroyRef.destroyed) this.scheduleClipPoll();
-            this.toast.success('Moment recorded: the clip is being cut.');
-          },
-          error: (err: unknown) => {
-            done();
-            this.error.set(`This moment could not be saved. ${errorMessage(err)}`);
-          },
-        });
+      next: (highlights) => {
+        const highlight = highlights.filter((h) => !h.manual).at(-1); // the newest: the backend saved it before telling us
+        if (highlight) void this.sendMoment(highlight.id, filmed);
       },
       error: (err: unknown) => this.error.set(errorMessage(err)),
     });
+  }
+
+  private async sendMoment(highlightId: string, filmed: Promise<RecordedMoment | null>): Promise<void> {
+    this.saving.update((ids) => [...ids, highlightId]);
+    const done = () => this.saving.update((ids) => ids.filter((id) => id !== highlightId));
+    const moment = await filmed;
+    if (!moment) return done();
+    this.clipsApi.clipRecording(highlightId, moment).subscribe({
+      next: (clip) => {
+        done();
+        this.recordedClips.update((n) => n + 1);
+        this.clips.update((clips) => ({ ...clips, [highlightId]: clip }));
+        if (!this.destroyRef.destroyed) this.scheduleClipPoll();
+        this.toast.success('Moment recorded: the clip is being cut.');
+      },
+      error: (err: unknown) => {
+        done();
+        this.error.set(`This moment could not be saved. ${errorMessage(err)}`);
+      },
+    });
+  }
+
+  // ---------- clip now, and what happens by itself ----------
+
+  /** The last 30 seconds, because the user says so. */
+  protected clipNow(): void {
+    if (this.clippingNow()) return;
+    const filmed = this.recording()?.save(performance.now(), CLIP_NOW_SECONDS, 0); // first: the click is the end of the clip
+    this.clippingNow.set(true);
+    this.error.set(null);
+    this.api.clipNow(this.id(), !!filmed).subscribe({
+      next: (highlight) => {
+        setTimeout(() => this.clippingNow.set(false), 3000); // a double click is one moment
+        this.highlights.update((list) => [...list, highlight]);
+        if (filmed) {
+          void this.sendMoment(highlight.id, filmed);
+        } else {
+          this.toast.success('Got it. The clip arrives in about 30 seconds.');
+        }
+        this.expectClips();
+      },
+      error: (err: unknown) => {
+        this.clippingNow.set(false);
+        this.error.set(errorMessage(err));
+      },
+    });
+  }
+
+  protected setMomentAction(action: MomentAction): void {
+    const before = this.stream()?.momentAction;
+    const show = (momentAction = action) => this.stream.update((s) => (s ? { ...s, momentAction } : s));
+    show(); // at once: a highlight may arrive before the answer
+    this.api.setMomentAction(this.id(), action).subscribe({
+      error: (err: unknown) => {
+        this.error.set(errorMessage(err));
+        show(before); // back to the saved choice
+      },
+    });
+  }
+
+  /** Clips made by the backend alone: the Twitch link after a few seconds, the OBS cut after about 25. */
+  private expectClips(): void {
+    setTimeout(() => this.loadHighlights(), 4000);
+    if (this.stream()?.obsAutoClip) {
+      setTimeout(() => {
+        this.api.get(this.id()).subscribe((s) => this.stream.set(s)); // with the recording it linked by itself
+        this.loadClips();
+      }, 30_000);
+    }
   }
 
   // ---------- recording ----------
