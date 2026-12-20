@@ -44,7 +44,6 @@ describe('Home', () => {
     expect(section.querySelectorAll('.sample-tile').length).toBe(4);
     expect(section.querySelectorAll('.sample-tile.hit').length).toBe(1);
     expect(section.querySelector('a[href="/app/wall"]')).not.toBeNull();
-    expect(page.querySelector('nav[aria-label="Homepage"] a[href="#wall"]')).not.toBeNull();
   });
 
   it('puts the clip recorder right after the opening, with how to use it and what to know', () => {
@@ -67,7 +66,18 @@ describe('Home', () => {
     expect(section.querySelector('h2')?.textContent).toContain('OBS');
     expect(section.querySelectorAll('ol.ac-steps > li').length).toBe(3);
     expect(section.querySelector('.ac-window')?.textContent).toContain('30');
-    expect(page.querySelector('nav[aria-label="Homepage"] a[href="#auto-clip"]')).not.toBeNull();
+  });
+
+  it('lists every feature under the opening, each one leading to the part of the page that shows it', () => {
+    const page = render();
+    const links = [...page.querySelectorAll<HTMLAnchorElement>('#features a.feature')];
+    expect(links.length).toBe(12);
+    for (const link of links) {
+      expect(page.querySelector(link.getAttribute('href')!), link.textContent ?? '').not.toBeNull();
+    }
+    for (const id of ['features', 'vertical', 'hype-zone']) {
+      expect(page.querySelector(`nav[aria-label="Homepage"] a[href="#${id}"]`)).not.toBeNull();
+    }
   });
 
   it('shows the price list, the free tries, and a way to log in', () => {
