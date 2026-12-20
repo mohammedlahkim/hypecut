@@ -232,18 +232,18 @@ h3 {
     left: 0;
     right: 0;
     height: 430px;
-    opacity: 0.75;
+    opacity: 0.35; /* the text is on top of him here */
   }
 }
 
 /* the picture's own proportions, pinned bottom-right: the lock below stays on the face at any size */
 .hero-frame {
   position: absolute;
-  right: 0;
+  right: clamp(0px, 3vw, 4rem);
   top: 0;
   height: 100%;
   max-width: 100%;
-  aspect-ratio: 1536 / 1024;
+  aspect-ratio: 864 / 1152;
 
   @media (max-width: 899px) {
     left: 50%;
@@ -259,11 +259,9 @@ h3 {
   height: 100%;
   object-fit: contain;
   user-select: none;
-  /* graded into the arena: a touch darker, the green eyes and blades stay */
-  filter: contrast(1.05) brightness(0.9) saturate(0.9);
-  /* the picture fades out on the text side, so the words stay readable over him */
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0%, #000 48%);
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0%, #000 48%);
+  /* his legs are cut by the picture: they fade into the page instead of stopping on a line */
+  -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 22%);
+  mask-image: linear-gradient(0deg, transparent 0%, #000 22%);
 
   @media (max-width: 899px) {
     -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 45%);
@@ -274,9 +272,9 @@ h3 {
 /* target lock: four corner brackets that close in on the face, a tag under them */
 .lock {
   position: absolute;
-  left: 41%;
-  top: 19%;
-  width: 16%;
+  left: 40.5%;
+  top: 33.5%;
+  width: 18%;
   aspect-ratio: 1;
 
   @media (max-width: 899px) {
@@ -315,6 +313,8 @@ h3 {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
 
   &::before {
     content: '';
