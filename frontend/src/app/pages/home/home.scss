@@ -241,10 +241,10 @@ h3 {
   position: absolute;
   right: 0;
   top: 0;
-  translate: 12% 0; /* further right, away from the headline: its faded edge can leave the page */
+  translate: 2% 0; /* further right, away from the headline: its faded edge can leave the page */
   height: 100%;
   max-width: 100%;
-  aspect-ratio: 1008 / 756;
+  aspect-ratio: 1344 / 756;
 
   @media (max-width: 899px) {
     left: 50%;
@@ -261,11 +261,10 @@ h3 {
   object-fit: contain;
   user-select: none;
   /* the picture's edges fade into the page instead of stopping on a line */
-  -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 18%, #000 90%, transparent 100%),
-    linear-gradient(90deg, transparent 0%, #000 38%, #000 92%, transparent 100%);
+  /* the samurai is cut out: only the tip of his sword fades, under the headline */
+  -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 34%), linear-gradient(180deg, transparent 0%, #000 10%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(0deg, transparent 0%, #000 18%, #000 90%, transparent 100%),
-    linear-gradient(90deg, transparent 0%, #000 38%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 12%, #000 34%), linear-gradient(180deg, transparent 0%, #000 10%);
   mask-composite: intersect;
 
   @media (max-width: 899px) {
@@ -277,9 +276,9 @@ h3 {
 /* target lock: four corner brackets that close in on the face, a tag under them */
 .lock {
   position: absolute;
-  left: 29%;
-  top: 44%;
-  width: 14%;
+  left: 61%;
+  top: 38%;
+  width: 13%;
   aspect-ratio: 1;
 
   @media (max-width: 899px) {
