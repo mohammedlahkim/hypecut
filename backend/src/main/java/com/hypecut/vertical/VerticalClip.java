@@ -54,6 +54,12 @@ public class VerticalClip implements Persistable<UUID> {
     @Column(name = "caption_lines", columnDefinition = "text")
     private List<CaptionLine> lines;
 
+    @Column(name = "trim_start", nullable = false)
+    private double trimStart;
+
+    @Column(name = "trim_end")
+    private Double trimEnd;
+
     @Transient
     private boolean isNew = true;
 
@@ -66,10 +72,12 @@ public class VerticalClip implements Persistable<UUID> {
     }
 
     /** New choices of the user: the video must be made again. */
-    void edit(VerticalLayout layout, String hook, boolean captionsOn, List<CaptionLine> lines) {
+    void edit(VerticalLayout layout, String hook, boolean captionsOn, List<CaptionLine> lines, Trim trim) {
         this.layout = layout;
         this.hook = hook;
         this.captionsOn = captionsOn;
+        this.trimStart = trim.start();
+        this.trimEnd = trim.end();
         if (lines != null) {
             this.lines = lines;
         }
@@ -143,6 +151,10 @@ public class VerticalClip implements Persistable<UUID> {
 
     VerticalLayout getLayout() {
         return layout;
+    }
+
+    Trim getTrim() {
+        return new Trim(trimStart, trimEnd);
     }
 
     String getHook() {

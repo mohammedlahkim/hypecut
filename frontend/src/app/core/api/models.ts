@@ -133,6 +133,9 @@ export interface VerticalClip {
   fileUrl: string | null;
   /** The clip comes from a channel: its layout can be kept for the next ones. */
   channel: boolean;
+  /** The part of the clip that is kept, in seconds of the clip; trimEnd null = until its end. */
+  trimStart: number;
+  trimEnd: number | null;
 }
 
 export interface VerticalRequest {
@@ -141,6 +144,8 @@ export interface VerticalRequest {
   captionsOn: boolean;
   lines: CaptionLine[] | null;
   forChannel: boolean;
+  trimStart: number;
+  trimEnd: number | null;
 }
 
 export interface TwitchStatus {

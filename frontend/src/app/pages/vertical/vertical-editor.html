@@ -10,7 +10,7 @@
         <h3>What to keep</h3>
         <div class="picture" #picture [style.aspect-ratio]="aspect()">
           <video #source [src]="c.fileUrl" preload="auto" playsinline
-                 (loadedmetadata)="onSize(source)" (timeupdate)="time.set(source.currentTime)"
+                 (loadedmetadata)="onSize(source)" (timeupdate)="onTime(source)"
                  (play)="playing.set(true)" (pause)="playing.set(false)"></video>
           <div class="box game" [style.left.%]="game().x * 100" [style.top.%]="game().y * 100"
                [style.width.%]="game().width * 100" [style.height.%]="game().height * 100"
@@ -30,6 +30,28 @@
           <input type="range" min="0" [max]="c.durationSeconds" step="0.1" [value]="time()" (input)="seek(+$any($event.target).value)" aria-label="Position in the clip" />
           <span class="num small subtle">{{ formatTime(time()) }} / {{ formatTime(c.durationSeconds) }}</span>
         </div>
+
+        @if (duration() > 1) {
+          <fieldset class="trim" [disabled]="working()">
+            <legend>Start and end</legend>
+            <div class="trim-bar" [style.--from.%]="(trimStart() / duration()) * 100" [style.--to.%]="(end() / duration()) * 100">
+              <input #from type="range" name="trimStart" min="0" [max]="duration()" step="0.1" [value]="trimStart()"
+                     [class.above]="trimStart() > duration() / 2" (input)="setTrim('start', +from.value, from)"
+                     aria-label="Start of the video" [attr.aria-valuetext]="trimStart().toFixed(1) + ' seconds'" />
+              <input #to type="range" name="trimEnd" min="0" [max]="duration()" step="0.1" [value]="end()"
+                     (input)="setTrim('end', +to.value, to)"
+                     aria-label="End of the video" [attr.aria-valuetext]="end().toFixed(1) + ' seconds'" />
+            </div>
+            <div class="trim-actions">
+              <button type="button" class="btn-secondary btn-sm" (click)="setTrim('start', time())">Start here</button>
+              <button type="button" class="btn-secondary btn-sm" (click)="setTrim('end', time())">End here</button>
+              @if (trimmed()) {
+                <button type="button" class="btn-ghost btn-sm trim-reset" (click)="resetTrim()">Whole clip</button>
+              }
+              <span class="trim-length num small subtle">{{ trimStart().toFixed(1) }} → {{ end().toFixed(1) }} · {{ (end() - trimStart()).toFixed(1) }} s kept</span>
+            </div>
+          </fieldset>
+        }
 
         <fieldset [disabled]="working()">
           <legend>Layout</legend>
@@ -127,10 +149,10 @@
           }
           @if (lines(); as list) {
             @if (list.length) {
-              <p class="subtle small">Written from the sound. Correct what was misheard, or empty a line to remove it.</p>
+              <p class="subtle small">Written from the sound. Correct what was misheard, or empty a line to remove it.@if (trimmed()) { The dimmed lines are outside the part you keep.}</p>
               <ol class="lines">
                 @for (line of list; track $index) {
-                  <li [class.now]="time() >= line.start && time() < line.end">
+                  <li [class.now]="time() >= line.start && time() < line.end" [class.cut]="isCut(line)">
                     <button type="button" class="btn-ghost btn-sm num" (click)="seek(line.start)" [attr.aria-label]="'Go to ' + formatTime(line.start)">{{ formatTime(line.start) }}</button>
                     <input [name]="'line' + $index" maxlength="200" autocomplete="off" [value]="line.text"
                            (input)="setLine($index, $any($event.target).value)" [attr.aria-label]="'Caption at ' + formatTime(line.start)" />

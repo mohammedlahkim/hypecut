@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -21,12 +22,20 @@ public class VerticalRenderer {
         this.ffmpeg = properties.ffmpeg();
     }
 
-    public void render(Path input, VerticalLayout layout, String ass, Path output) {
+    /** @param ass the texts, with their times counted from the start of the trim */
+    public void render(Path input, VerticalLayout layout, String ass, Path output, Trim trim) {
         Path folder = null;
         try {
             folder = Files.createTempDirectory("hypeclutch-vertical-");
             Files.writeString(folder.resolve("texts.ass"), ass);
-            Ffmpeg.run(ffmpeg, folder, List.of(
+            List<String> command = new ArrayList<>();
+            if (trim.start() > 0) {
+                command.addAll(List.of("-ss", seconds(trim.start()))); // before -i: the times start again from 0
+            }
+            if (trim.end() != null) {
+                command.addAll(List.of("-t", seconds(trim.end() - trim.start())));
+            }
+            command.addAll(List.of(
                     "-i", input.toString(),
                     "-filter_complex", picture(layout) + ",setsar=1,ass=texts.ass,format=yuv420p[v]",
                     "-map", "[v]", "-map", "0:a:0?", // "?": a clip can have no sound
@@ -34,6 +43,7 @@ public class VerticalRenderer {
                     "-c:a", "aac", "-b:a", "160k",
                     "-movflags", "+faststart",
                     output.toString()));
+            Ffmpeg.run(ffmpeg, folder, command);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         } finally {
@@ -59,6 +69,10 @@ public class VerticalRenderer {
     private static String window(int width, int height, double x) {
         return String.format(Locale.ROOT,
                 "crop=w='min(iw,ih*%1$d/%2$d)':h='min(ih,iw*%2$d/%1$d)':x='(iw-ow)*%3$.4f':y='(ih-oh)/2'", width, height, x);
+    }
+
+    private static String seconds(double value) {
+        return String.format(Locale.ROOT, "%.3f", value);
     }
 
     private static void delete(Path folder) {

@@ -69,7 +69,7 @@ class VerticalRendererTests {
 
     private static BufferedImage render(Path input, VerticalLayout layout, String ass) throws Exception {
         Path out = Files.createTempFile(dir, "out", ".mp4");
-        new VerticalRenderer(new ClipProperties(FFMPEG, "", "", 120)).render(input, layout, ass, out);
+        new VerticalRenderer(new ClipProperties(FFMPEG, "", "", 120)).render(input, layout, ass, out, new Trim(0, null));
         BufferedImage image = frame(out);
         assertThat(image.getWidth()).isEqualTo(1080);
         assertThat(image.getHeight()).isEqualTo(1920);
@@ -107,6 +107,24 @@ class VerticalRendererTests {
         assertThat(whitePixels(image, 180, 420)).isGreaterThan(5000);
         assertThat(whitePixels(image, 1300, 1500)).isGreaterThan(5000);
         assertThat(whitePixels(image, 500, 1200)).isZero();
+    }
+
+    @Test
+    void cutsTheStartAndTheEnd() throws Exception {
+        Path source = dir.resolve("changes.mp4"); // red for 2 s, then blue for 2 s
+        Ffmpeg.run(FFMPEG, null, List.of("-f", "lavfi", "-i", "color=red:size=640x360:rate=25:duration=4",
+                "-f", "lavfi", "-i", "sine=duration=4", "-vf", "drawbox=w=iw:h=ih:color=blue:t=fill:enable='gte(t,2)'",
+                "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac", source.toString()));
+        Path out = dir.resolve("trimmed.mp4");
+        String ass = AssWriter.write(List.of(), "MMMM", Mode.CROP, 1.5);
+        new VerticalRenderer(new ClipProperties(FFMPEG, "", "", 120))
+                .render(source, VerticalLayout.DEFAULT, ass, out, new Trim(1.5, 3.0));
+
+        BufferedImage image = frame(out); // 1 s after the new start = 2.5 s in the source
+        assertThat(colour(image, 540, 1000)).isEqualTo("blue");
+        assertThat(whitePixels(image, 180, 420)).isGreaterThan(5000); // the hook starts with the new start
+        String packets = Ffmpeg.run(FFMPEG, null, List.of("-i", out.toString(), "-map", "0:v", "-f", "framecrc", "-"));
+        assertThat(packets.lines().filter(l -> !l.startsWith("#")).count()).isBetween(37L, 39L); // 1.5 s at 25 fps
     }
 
     private static int whitePixels(BufferedImage image, int from, int to) {

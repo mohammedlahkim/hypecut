@@ -89,7 +89,7 @@ class VerticalApiIntegrationTests {
                 List.of(new CaptionLine(1, 2.5, "No way"), new CaptionLine(2.5, 4, "that worked!")), null));
         // the fake video contains the texts that were to be drawn
         doAnswer(call -> Files.writeString(call.getArgument(3, Path.class), call.getArgument(2, String.class)))
-                .when(renderer).render(any(), any(), any(), any());
+                .when(renderer).render(any(), any(), any(), any(), any());
     }
 
     @Test
@@ -136,6 +136,25 @@ class VerticalApiIntegrationTests {
     }
 
     @Test
+    void theUserCutsTheStartAndTheEnd() throws Exception {
+        UUID clip = clip(stream()); // 30 s, "No way" from 1 to 2.5 s, "that worked!" from 2.5 to 4 s
+        assertThat(waitUntilDone(clip)).contains("\"trimStart\":0.0", "\"trimEnd\":null");
+
+        assertThat(trim(clip, "2.5", "10")).hasStatus(202);
+        assertThat(waitUntilDone(clip)).contains("\"trimStart\":2.5", "\"trimEnd\":10.0", "No way"); // the lines are all kept
+        assertThat(file(clip)).contains("0:00:00.00,0:00:01.50,Caption,that worked!").doesNotContain("Caption,No way");
+
+        assertThat(trim(clip, "0", "null")).hasStatus(202); // the original is untouched: everything can come back
+        waitUntilDone(clip);
+        assertThat(file(clip)).contains("0:00:01.00,0:00:02.50,Caption,No way");
+
+        assertThat(trim(clip, "-1", "10")).hasStatus(400);
+        assertThat(trim(clip, "5", "5.5")).hasStatus(400); // too short
+        assertThat(trim(clip, "29.5", "null")).hasStatus(400);
+        assertThat(trim(clip, "0", "31")).hasStatus(400); // after the end
+    }
+
+    @Test
     void theLayoutOfAChannelIsUsedForItsNextClips() throws Exception {
         UUID stream = stream();
         UUID first = clip(stream);
@@ -164,7 +183,7 @@ class VerticalApiIntegrationTests {
         doAnswer(call -> {
             finish.await();
             return Files.writeString(call.getArgument(3, Path.class), "video");
-        }).when(renderer).render(any(), any(), any(), any());
+        }).when(renderer).render(any(), any(), any(), any(), any());
         UUID clip = clip(stream());
         try {
             for (int i = 0; i < 100 && !vertical(clip).contains("PROCESSING"); i++) Thread.sleep(50);
@@ -184,7 +203,7 @@ class VerticalApiIntegrationTests {
     void aFailureIsReportedAndCanBeRetried() throws Exception {
         doAnswer(call -> {
             throw new FfmpegClipper.ClipFailedException("broken picture");
-        }).when(renderer).render(any(), any(), any(), any());
+        }).when(renderer).render(any(), any(), any(), any(), any());
         UUID clip = clip(stream());
         assertThat(waitUntilDone(clip)).contains("\"FAILED\"", "broken picture");
         setUp();
@@ -251,6 +270,12 @@ class VerticalApiIntegrationTests {
         return mvc.put().uri("/api/clips/{id}/vertical", clip).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"layout\":%s,\"hook\":%s,\"captionsOn\":%s,\"lines\":%s,\"forChannel\":%s}"
                         .formatted(layout, hook, captions, lines, forChannel)).exchange();
+    }
+
+    private MvcTestResult trim(UUID clip, String start, String end) {
+        return mvc.put().uri("/api/clips/{id}/vertical", clip).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"layout\":%s,\"hook\":\"\",\"captionsOn\":true,\"forChannel\":false,\"trimStart\":%s,\"trimEnd\":%s}"
+                        .formatted(CROP, start, end)).exchange();
     }
 
     private String vertical(UUID clip) throws Exception {

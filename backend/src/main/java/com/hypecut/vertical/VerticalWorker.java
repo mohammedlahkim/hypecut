@@ -54,7 +54,8 @@ class VerticalWorker {
             if (vertical.getLines() == null && vertical.isCaptionsOn()) {
                 vertical.transcribed(speech.transcribe(source));
             }
-            List<CaptionLine> lines = vertical.getLines() == null ? List.of() : vertical.getLines();
+            Trim trim = vertical.getTrim();
+            List<CaptionLine> lines = vertical.getLines() == null ? List.of() : trim.apply(vertical.getLines());
             if (vertical.getHook() == null) {
                 vertical.suggestHook(HookSuggester.suggest(lines, fromChat(clip)));
             }
@@ -62,8 +63,8 @@ class VerticalWorker {
             String name = "vertical-%s-%d.mp4".formatted(clipId, System.currentTimeMillis());
             renderer.render(source, vertical.getLayout(),
                     AssWriter.write(vertical.isCaptionsOn() ? lines : List.of(), vertical.getHook(),
-                            vertical.getLayout().mode(), clip.durationSeconds()),
-                    outputDir.resolve(name));
+                            vertical.getLayout().mode(), trim.length(clip.durationSeconds())),
+                    outputDir.resolve(name), trim);
             vertical.markReady(name);
             deleteFiles(clipId, name);
         } catch (RuntimeException e) {

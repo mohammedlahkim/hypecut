@@ -16,6 +16,8 @@ import { Box, CAMERA_HEIGHT, cameraBox, gameBox, moved } from './vertical-geomet
 const POLL_MS = 1500;
 /** The hook is only shown at the start (AssWriter on the backend). */
 const HOOK_SECONDS = 5;
+/** Shortest video (Trim on the backend). */
+const MIN_SECONDS = 1;
 
 /**
  * Editor of the vertical version of a clip. On the left the original picture with the parts that are kept, on the
@@ -48,14 +50,20 @@ export class VerticalEditor implements OnInit {
   protected readonly captionsOn = signal(true);
   protected readonly lines = signal<CaptionLine[] | null>(null);
   protected readonly forChannel = signal(false);
+  protected readonly trimStart = signal(0);
+  /** null = until the end of the clip. */
+  protected readonly trimEnd = signal<number | null>(null);
+  protected readonly duration = computed(() => this.clip()?.durationSeconds ?? 0);
+  protected readonly end = computed(() => this.trimEnd() ?? this.duration());
+  protected readonly trimmed = computed(() => this.trimStart() > 0 || this.trimEnd() !== null);
 
   protected readonly working = computed(() => ['PENDING', 'PROCESSING'].includes(this.saved()?.status ?? ''));
   protected readonly changed = computed(() => {
     const saved = this.saved();
     return (
       !!saved &&
-      choices(saved.layout, saved.hook, saved.captionsOn, saved.lines) !==
-        choices(this.layout(), this.hook(), this.captionsOn(), this.lines())
+      choices(saved.layout, saved.hook, saved.captionsOn, saved.lines, saved.trimStart, saved.trimEnd) !==
+        choices(this.layout(), this.hook(), this.captionsOn(), this.lines(), this.trimStart(), this.trimEnd())
     );
   });
   /** A note or a failure can be solved by trying again without changing anything. */
@@ -73,7 +81,10 @@ export class VerticalEditor implements OnInit {
   protected readonly playing = signal(false);
   protected readonly game = computed(() => gameBox(this.layout(), this.aspect()));
   protected readonly camera = computed(() => cameraBox(this.layout(), this.aspect()));
-  protected readonly shownHook = computed(() => (this.time() < HOOK_SECONDS ? (this.hook() ?? '').trim() : ''));
+  protected readonly shownHook = computed(() => {
+    const since = this.time() - this.trimStart();
+    return since >= 0 && since < HOOK_SECONDS ? (this.hook() ?? '').trim() : '';
+  });
   protected readonly shownCaption = computed(() =>
     this.captionsOn() ? (this.lines() ?? []).find((l) => this.time() >= l.start && this.time() < l.end)?.text.trim() : '',
   );
@@ -107,6 +118,29 @@ export class VerticalEditor implements OnInit {
     this.lines.update((lines) => (lines ?? []).map((line, i) => (i === index ? { ...line, text } : line)));
   }
 
+  /** Moves the start or the end, and shows the picture there. */
+  protected setTrim(what: 'start' | 'end', seconds: number, input?: HTMLInputElement): void {
+    if (what === 'start') {
+      this.trimStart.set(tenths(Math.max(0, Math.min(seconds, this.end() - MIN_SECONDS))));
+    } else {
+      const end = tenths(Math.max(seconds, this.trimStart() + MIN_SECONDS));
+      this.trimEnd.set(end > this.duration() - 0.1 ? null : end); // the slider moves by 0.1 and may not reach the very end
+    }
+    const value = what === 'start' ? this.trimStart() : this.end();
+    if (input) input.value = String(value); // the handle may have been stopped before where it was dragged
+    this.video()?.nativeElement.pause();
+    this.seek(value);
+  }
+
+  protected resetTrim(): void {
+    this.trimStart.set(0);
+    this.trimEnd.set(null);
+  }
+
+  protected isCut(line: CaptionLine): boolean {
+    return line.end <= this.trimStart() || line.start >= this.end();
+  }
+
   protected save(): void {
     if (!this.canSave()) return;
     const forChannel = this.forChannel();
@@ -119,6 +153,8 @@ export class VerticalEditor implements OnInit {
         captionsOn: this.captionsOn(),
         lines: this.lines(),
         forChannel,
+        trimStart: this.trimStart(),
+        trimEnd: this.trimEnd(),
       })
       .subscribe({
         next: (vertical) => {
@@ -142,6 +178,8 @@ export class VerticalEditor implements OnInit {
     this.hook.set(vertical.hook);
     this.captionsOn.set(vertical.captionsOn);
     this.lines.set(vertical.lines);
+    this.trimStart.set(vertical.trimStart);
+    this.trimEnd.set(vertical.trimEnd);
     if (wasWorking && vertical.status === 'READY') this.toast.success('Your vertical video is ready.');
     clearTimeout(this.poll);
     if (this.working() && !this.destroyRef.destroyed) this.poll = setTimeout(() => this.refresh(), POLL_MS);
@@ -166,8 +204,21 @@ export class VerticalEditor implements OnInit {
   protected togglePlay(): void {
     const video = this.video()?.nativeElement;
     if (!video) return;
-    if (video.paused) void video.play();
-    else video.pause();
+    if (!video.paused) {
+      video.pause();
+      return;
+    }
+    if (video.currentTime < this.trimStart() || video.currentTime >= this.end() - 0.1) this.seek(this.trimStart());
+    void video.play();
+  }
+
+  /** Plays only the part that is kept. */
+  protected onTime(video: HTMLVideoElement): void {
+    this.time.set(video.currentTime);
+    if (!video.paused && this.trimEnd() !== null && video.currentTime >= this.end()) {
+      video.pause();
+      this.seek(this.trimStart());
+    }
   }
 
   protected seek(seconds: number): void {
@@ -229,7 +280,11 @@ export class VerticalEditor implements OnInit {
 }
 
 /** Everything the user can change, as one comparable text. */
-function choices(layout: VerticalLayout, hook: string | null, captionsOn: boolean, lines: CaptionLine[] | null): string {
+function choices(layout: VerticalLayout, hook: string | null, captionsOn: boolean, lines: CaptionLine[] | null, trimStart: number, trimEnd: number | null): string {
   const { mode, cropX, camX, camY, camWidth } = layout;
-  return JSON.stringify([mode, cropX, camX, camY, camWidth, hook, captionsOn, (lines ?? []).map((l) => l.text)]);
+  return JSON.stringify([mode, cropX, camX, camY, camWidth, hook, captionsOn, (lines ?? []).map((l) => l.text), trimStart, trimEnd]);
+}
+
+function tenths(seconds: number): number {
+  return Math.round(seconds * 10) / 10;
 }

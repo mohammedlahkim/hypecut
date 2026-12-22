@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-trim-vertical-clips
+      author: hypecut
+      comment: The part of the clip kept in its vertical version
+      changes:
+        - addColumn:
+            tableName: vertical_clips
+            columns:
+              - column:
+                  name: trim_start
+                  type: DOUBLE PRECISION
+                  remarks: Seconds in the clip
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: trim_end
+                  type: DOUBLE PRECISION
+                  remarks: Seconds in the clip, null = its end

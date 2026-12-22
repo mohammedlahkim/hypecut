@@ -21,6 +21,8 @@ const ready: VerticalClip = {
   ],
   fileUrl: '/api/clips/c1/vertical/file?v=1',
   channel: true,
+  trimStart: 0,
+  trimEnd: null,
 };
 
 describe('VerticalEditor', () => {
@@ -83,6 +85,29 @@ describe('VerticalEditor', () => {
       }),
     );
     expect(t.el.querySelector('[role="status"]')?.textContent).toContain('Making the video');
+  });
+
+  it('cuts the start and the end, and moves the texts with them', () => {
+    const t = setup(ready);
+    t.type('trimEnd', '12');
+    t.type('trimStart', '2');
+    expect(t.el.querySelector('.trim-length')?.textContent).toContain('10.0 s');
+    expect(t.el.querySelector('.hook')?.textContent).toBe('No way!'); // shown from the new start
+    expect(t.el.querySelectorAll('.lines .cut').length).toBe(1); // "Watch this" is before it
+    t.click('.save');
+    expect(t.saveVertical.mock.calls[0][1]).toMatchObject({ trimStart: 2, trimEnd: 12, lines: ready.lines });
+  });
+
+  it('keeps at least one second, and can go back to the whole clip', () => {
+    const t = setup({ ...ready, trimStart: 5, trimEnd: 10 });
+    const value = (name: string) => t.el.querySelector<HTMLInputElement>(`input[name="${name}"]`)!.value;
+    t.type('trimStart', '20');
+    expect(value('trimStart')).toBe('9');
+    t.type('trimEnd', '3');
+    expect(value('trimEnd')).toBe('10');
+    t.click('.trim-reset');
+    t.click('.save');
+    expect(t.saveVertical.mock.calls[0][1]).toMatchObject({ trimStart: 0, trimEnd: null });
   });
 
   it('offers the camera layout and keeps it for the channel', () => {

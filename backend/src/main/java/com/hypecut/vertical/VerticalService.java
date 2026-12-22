@@ -84,7 +84,7 @@ public class VerticalService {
         UUID stream = streamOf(clipId);
         return repository.findById(clipId)
                 .map(vertical -> VerticalResponse.from(vertical, stream != null))
-                .orElseGet(() -> new VerticalResponse(clipId, null, null, null, layoutFor(stream), null, true, null, null, stream != null));
+                .orElseGet(() -> new VerticalResponse(clipId, null, null, null, layoutFor(stream), null, true, null, null, stream != null, 0, null));
     }
 
     public VerticalResponse save(UUID clipId, VerticalRequest request) {
@@ -92,6 +92,8 @@ public class VerticalService {
         if (request.lines() != null && request.lines().stream().anyMatch(line -> line.end() < line.start())) {
             throw new BadRequestException("A caption must end after it starts");
         }
+        Trim trim = new Trim(request.trimStart() == null ? 0 : request.trimStart(), request.trimEnd());
+        requireInside(trim, clips.get(clipId).durationSeconds());
         VerticalClip vertical = repository.findById(clipId).orElseGet(() -> new VerticalClip(clipId, request.layout()));
         if (!vertical.isNew()) {
             requireDone(vertical);
@@ -100,7 +102,7 @@ public class VerticalService {
         if (request.forChannel() && stream != null) {
             layouts.save(new StreamLayout(stream, request.layout()));
         }
-        vertical.edit(request.layout(), request.hook() == null ? null : request.hook().strip(), request.captionsOn(), request.lines());
+        vertical.edit(request.layout(), request.hook() == null ? null : request.hook().strip(), request.captionsOn(), request.lines(), trim);
         return VerticalResponse.from(start(vertical), stream != null);
     }
 
@@ -126,6 +128,18 @@ public class VerticalService {
             return repository.save(saved);
         }
         return saved;
+    }
+
+    private static void requireInside(Trim trim, double clipSeconds) {
+        if (trim.wholeClip()) {
+            return; // even a clip shorter than the minimum
+        }
+        if (trim.end() != null && trim.end() > clipSeconds) {
+            throw new BadRequestException("The video cannot stop after the end of the clip");
+        }
+        if (trim.length(clipSeconds) < Trim.MIN_SECONDS - 0.001) { // 6.1 - 5.1 is a bit less than 1 for a computer
+            throw new BadRequestException("Keep at least %.0f second of the clip".formatted(Trim.MIN_SECONDS));
+        }
     }
 
     private static void requireDone(VerticalClip vertical) {

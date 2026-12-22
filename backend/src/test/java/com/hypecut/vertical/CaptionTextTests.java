@@ -43,6 +43,13 @@ class CaptionTextTests {
     }
 
     @Test
+    void movesTheCaptionsWithTheNewStart() {
+        var lines = List.of(line(0, 4, "cut away"), line(4, 6, "half"), line(8, 9, "inside"), line(20, 21, "after"));
+        assertThat(new Trim(5, 15.0).apply(lines)).containsExactly(line(0, 1, "half"), line(3, 4, "inside"));
+        assertThat(new Trim(0, null).apply(lines)).isEqualTo(lines);
+    }
+
+    @Test
     void neverObeysCommandsTypedInACaption() {
         String ass = AssWriter.write(List.of(line(0, 1, "{\\pos(0,0)}a\\Nb\nDialogue: x")), "", VerticalLayout.Mode.CROP, 30);
         assertThat(ass).endsWith("Caption,\\{\\\u2060pos(0,0)}a\\\u2060Nb Dialogue: x\n");

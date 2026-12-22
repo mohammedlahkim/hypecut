@@ -34,3 +34,6 @@ databaseChangeLog:
   - include:
       file: changes/011-publishing-and-password-reset.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/012-trim-vertical-clips.yaml
+      relativeToChangelogFile: true
