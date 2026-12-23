@@ -126,7 +126,7 @@ class VerticalApiIntegrationTests {
         String after = waitUntilDone(clip);
         assertThat(after).contains("My hook", "Corrected words").doesNotContain("No way");
         assertThat(url(after)).isNotEqualTo(url(before)); // otherwise the browser would show the old one
-        assertThat(file(clip)).contains("My hook", "Corrected words");
+        assertThat(file(clip)).contains("My hook", "CORRECTED", "WORDS");
         assertThat(filesOf(clip)).isEqualTo(1); // the old video is gone
 
         // no captions, no hook; the lines are kept for the day captions are turned on again
@@ -136,17 +136,32 @@ class VerticalApiIntegrationTests {
     }
 
     @Test
+    void theUserChoosesTheLookOfTheCaptions() throws Exception {
+        UUID stream = stream();
+        UUID clip = clip(stream);
+        assertThat(waitUntilDone(clip)).contains("\"style\":\"POP\"");
+        assertThat(look(clip, "BOX", "[{\"start\":1,\"end\":2,\"text\":\"Mine\",\"words\":[1.0]}]", false)).hasStatus(202);
+        assertThat(waitUntilDone(clip)).contains("\"style\":\"BOX\"", "\"color\":\"RED\"", "Mine");
+        assertThat(file(clip)).contains(",Box,");
+        assertThat(waitUntilDone(clip(stream))).contains("\"style\":\"BOX\""); // kept for the channel
+
+        assertThat(look(clip, "CLASSIC", "null", true)).hasStatus(202); // listens again
+        assertThat(waitUntilDone(clip)).contains("No way").doesNotContain("Mine");
+        assertThat(look(clip, "HUGE", "null", false)).hasStatus(400);
+    }
+
+    @Test
     void theUserCutsTheStartAndTheEnd() throws Exception {
         UUID clip = clip(stream()); // 30 s, "No way" from 1 to 2.5 s, "that worked!" from 2.5 to 4 s
         assertThat(waitUntilDone(clip)).contains("\"trimStart\":0.0", "\"trimEnd\":null");
 
         assertThat(trim(clip, "2.5", "10")).hasStatus(202);
         assertThat(waitUntilDone(clip)).contains("\"trimStart\":2.5", "\"trimEnd\":10.0", "No way"); // the lines are all kept
-        assertThat(file(clip)).contains("0:00:00.00,0:00:01.50,Caption,that worked!").doesNotContain("Caption,No way");
+        assertThat(file(clip)).contains("0:00:00.00,0:00:00.", "THAT", "WORKED!").doesNotContain("WAY");
 
         assertThat(trim(clip, "0", "null")).hasStatus(202); // the original is untouched: everything can come back
         waitUntilDone(clip);
-        assertThat(file(clip)).contains("0:00:01.00,0:00:02.50,Caption,No way");
+        assertThat(file(clip)).contains("0:00:01.00,", "NO", "WAY");
 
         assertThat(trim(clip, "-1", "10")).hasStatus(400);
         assertThat(trim(clip, "5", "5.5")).hasStatus(400); // too short
@@ -214,7 +229,7 @@ class VerticalApiIntegrationTests {
     @Test
     void aVideoInterruptedByARestartCanBeMadeAgain() {
         UUID clip = oldClip(SignedInTestAccount.findOrCreate(accounts).id());
-        verticals.save(new VerticalClip(clip, VerticalLayout.DEFAULT));
+        verticals.save(new VerticalClip(clip, VerticalLayout.DEFAULT, CaptionLook.DEFAULT));
         service.onStart();
         assertThat(mvc.get().uri("/api/clips/{id}/vertical", clip)).hasStatusOk().bodyJson().extractingPath("$.status").isEqualTo("FAILED");
     }
@@ -270,6 +285,12 @@ class VerticalApiIntegrationTests {
         return mvc.put().uri("/api/clips/{id}/vertical", clip).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"layout\":%s,\"hook\":%s,\"captionsOn\":%s,\"lines\":%s,\"forChannel\":%s}"
                         .formatted(layout, hook, captions, lines, forChannel)).exchange();
+    }
+
+    private MvcTestResult look(UUID clip, String style, String lines, boolean listenAgain) {
+        return mvc.put().uri("/api/clips/{id}/vertical", clip).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"layout\":%s,\"hook\":\"\",\"captionsOn\":true,\"forChannel\":true,\"lines\":%s,\"listenAgain\":%s,\"look\":{\"style\":\"%s\",\"color\":\"RED\",\"position\":\"TOP\"}}"
+                        .formatted(CROP, lines, listenAgain, style)).exchange();
     }
 
     private MvcTestResult trim(UUID clip, String start, String end) {

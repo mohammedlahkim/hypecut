@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /** The vertical version of the clips: made by itself after each cut, and made again when the user edits it. */
@@ -56,7 +57,7 @@ public class VerticalService {
     void onClipReady(ClipEvents.Ready event) {
         try {
             if (!keptForLater(event.clipId())) {
-                start(new VerticalClip(event.clipId(), layoutFor(streamOf(event.clipId()))));
+                start(newVertical(event.clipId(), streamOf(event.clipId())));
             }
         } catch (RuntimeException e) { // the normal clip is fine: the user can still ask for this one
             log.warn("No vertical version for clip {}: {}", event.clipId(), e.getMessage());
@@ -84,7 +85,10 @@ public class VerticalService {
         UUID stream = streamOf(clipId);
         return repository.findById(clipId)
                 .map(vertical -> VerticalResponse.from(vertical, stream != null))
-                .orElseGet(() -> new VerticalResponse(clipId, null, null, null, layoutFor(stream), null, true, null, null, stream != null, 0, null));
+                .orElseGet(() -> {
+                    VerticalClip next = newVertical(clipId, stream);
+                    return new VerticalResponse(clipId, null, null, null, next.getLayout(), null, true, null, null, stream != null, 0, null, next.getLook());
+                });
     }
 
     public VerticalResponse save(UUID clipId, VerticalRequest request) {
@@ -94,15 +98,19 @@ public class VerticalService {
         }
         Trim trim = new Trim(request.trimStart() == null ? 0 : request.trimStart(), request.trimEnd());
         requireInside(trim, clips.get(clipId).durationSeconds());
-        VerticalClip vertical = repository.findById(clipId).orElseGet(() -> new VerticalClip(clipId, request.layout()));
+        VerticalClip vertical = repository.findById(clipId).orElseGet(() -> newVertical(clipId, streamOf(clipId)));
         if (!vertical.isNew()) {
             requireDone(vertical);
         }
+        CaptionLook look = request.look() == null ? vertical.getLook() : request.look();
         UUID stream = streamOf(clipId);
         if (request.forChannel() && stream != null) {
-            layouts.save(new StreamLayout(stream, request.layout()));
+            layouts.save(new StreamLayout(stream, request.layout(), look));
         }
-        vertical.edit(request.layout(), request.hook() == null ? null : request.hook().strip(), request.captionsOn(), request.lines(), trim);
+        vertical.edit(request.layout(), look, request.hook() == null ? null : request.hook().strip(), request.captionsOn(), request.lines(), trim);
+        if (Boolean.TRUE.equals(request.listenAgain())) {
+            vertical.forgetLines();
+        }
         return VerticalResponse.from(start(vertical), stream != null);
     }
 
@@ -148,9 +156,11 @@ public class VerticalService {
         }
     }
 
-    private VerticalLayout layoutFor(UUID streamId) {
-        return streamId == null ? VerticalLayout.DEFAULT
-                : layouts.findById(streamId).map(StreamLayout::getLayout).orElse(VerticalLayout.DEFAULT);
+    /** With what was kept for the channel, if anything. */
+    private VerticalClip newVertical(UUID clipId, UUID streamId) {
+        return (streamId == null ? Optional.<StreamLayout>empty() : layouts.findById(streamId))
+                .map(kept -> new VerticalClip(clipId, kept.getLayout(), kept.getLook()))
+                .orElseGet(() -> new VerticalClip(clipId, VerticalLayout.DEFAULT, CaptionLook.DEFAULT));
     }
 
     /** "Save it, I'll pick": the user decides which clips become a vertical video. A "Clip now" is already picked. */

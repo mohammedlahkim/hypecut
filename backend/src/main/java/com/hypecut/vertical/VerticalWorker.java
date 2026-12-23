@@ -63,7 +63,7 @@ class VerticalWorker {
             String name = "vertical-%s-%d.mp4".formatted(clipId, System.currentTimeMillis());
             renderer.render(source, vertical.getLayout(),
                     AssWriter.write(vertical.isCaptionsOn() ? lines : List.of(), vertical.getHook(),
-                            vertical.getLayout().mode(), trim.length(clip.durationSeconds())),
+                            vertical.getLayout().mode(), trim.length(clip.durationSeconds()), vertical.getLook()),
                     outputDir.resolve(name), trim);
             vertical.markReady(name);
             deleteFiles(clipId, name);

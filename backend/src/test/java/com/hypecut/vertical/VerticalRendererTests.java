@@ -25,7 +25,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class VerticalRendererTests {
 
     private static final String FFMPEG = System.getenv().getOrDefault("FFMPEG_PATH", "ffmpeg");
-    private static final String NOTHING = AssWriter.write(List.of(), "", Mode.CROP, 2);
+    private static final CaptionLook CLASSIC = new CaptionLook(CaptionLook.Style.CLASSIC, CaptionLook.Color.GREEN, CaptionLook.Position.BOTTOM);
+    private static final String NOTHING = AssWriter.write(List.of(), "", Mode.CROP, 2, CLASSIC);
 
     @TempDir
     static Path dir;
@@ -102,11 +103,35 @@ class VerticalRendererTests {
 
     @Test
     void drawsTheHookAndTheCaptions() throws Exception {
-        String ass = AssWriter.write(List.of(new CaptionLine(0, 2, "MMMMMMMM")), "MMMM", Mode.CROP, 2);
+        String ass = AssWriter.write(List.of(new CaptionLine(0, 2, "MMMMMMMM")), "MMMM", Mode.CROP, 2, CLASSIC);
         BufferedImage image = render(dir.resolve("wide.mp4"), new VerticalLayout(Mode.CROP, 0, 0, 0, 0.25), ass);
         assertThat(whitePixels(image, 180, 420)).isGreaterThan(5000);
         assertThat(whitePixels(image, 1300, 1500)).isGreaterThan(5000);
         assertThat(whitePixels(image, 500, 1200)).isZero();
+    }
+
+    /** At 1 s the second word is said: yellow (a colour of no other part of the picture), the first one is white. */
+    @ParameterizedTest
+    @CsvSource({"POP,BOTTOM,1250,1500", "BOX,BOTTOM,1250,1500", "POP,TOP,200,480", "BOX,MIDDLE,860,1140"})
+    void lightsTheSpokenWord(CaptionLook.Style style, CaptionLook.Position position, int from, int to) throws Exception {
+        String ass = AssWriter.write(List.of(new CaptionLine(0, 2, "MMM MMM", List.of(0.0, 0.8))), "", Mode.CROP, 2,
+                new CaptionLook(style, CaptionLook.Color.YELLOW, position));
+        BufferedImage image = render(dir.resolve("wide.mp4"), new VerticalLayout(Mode.CROP, 1, 0, 0, 0.25), ass);
+        int left = 0, right = 0, elsewhere = 0;
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                Color c = new Color(image.getRGB(x, y));
+                if (c.getRed() > 200 && c.getGreen() > 170 && c.getBlue() < 90) {
+                    if (y < from || y > to) elsewhere++;
+                    else if (x < 500) left++;
+                    else right++;
+                }
+            }
+        }
+        assertThat(right).isGreaterThan(3000);
+        assertThat(left).isLessThan(200);
+        assertThat(elsewhere).isZero();
+        assertThat(whitePixels(image, from, to)).isGreaterThan(3000);
     }
 
     @Test
@@ -116,7 +141,7 @@ class VerticalRendererTests {
                 "-f", "lavfi", "-i", "sine=duration=4", "-vf", "drawbox=w=iw:h=ih:color=blue:t=fill:enable='gte(t,2)'",
                 "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac", source.toString()));
         Path out = dir.resolve("trimmed.mp4");
-        String ass = AssWriter.write(List.of(), "MMMM", Mode.CROP, 1.5);
+        String ass = AssWriter.write(List.of(), "MMMM", Mode.CROP, 1.5, CLASSIC);
         new VerticalRenderer(new ClipProperties(FFMPEG, "", "", 120))
                 .render(source, VerticalLayout.DEFAULT, ass, out, new Trim(1.5, 3.0));
 

@@ -115,6 +115,15 @@ export interface CaptionLine {
   start: number;
   end: number;
   text: string;
+  /** When each word starts to be said; missing when it was not measured. */
+  words?: number[];
+}
+
+/** How the captions look (CaptionLook on the backend). */
+export interface CaptionLook {
+  style: 'POP' | 'BOX' | 'CLASSIC';
+  color: 'GREEN' | 'YELLOW' | 'RED' | 'BLUE' | 'VIOLET';
+  position: 'TOP' | 'MIDDLE' | 'BOTTOM';
 }
 
 /** The 9:16 version of a clip (GET /api/clips/{id}/vertical). */
@@ -136,6 +145,7 @@ export interface VerticalClip {
   /** The part of the clip that is kept, in seconds of the clip; trimEnd null = until its end. */
   trimStart: number;
   trimEnd: number | null;
+  look: CaptionLook;
 }
 
 export interface VerticalRequest {
@@ -146,6 +156,9 @@ export interface VerticalRequest {
   forChannel: boolean;
   trimStart: number;
   trimEnd: number | null;
+  look: CaptionLook;
+  /** Write the captions again from the speech: the corrections are lost. */
+  listenAgain: boolean;
 }
 
 export interface TwitchStatus {

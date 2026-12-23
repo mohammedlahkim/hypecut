@@ -20,7 +20,7 @@ recording, or created as **official Twitch clips** automatically while the strea
 | **Hype Zone** | One player that switches by itself to the watched stream whose chat is the hottest |
 | **Live dashboard** | Overview with real stats and hype activity, stream page with player, live hype meter, chart (Server-Sent Events) and highlights timeline, clip library with filters and player |
 | **FFmpeg clips** | Cut any part of a local video, or **one click per highlight** from your linked recording (OBS file names give the start time) |
-| **Vertical clips** | A 1080×1920 version of your clips for TikTok and Shorts: camera + game or one picture, **captions written on this computer** (Whisper), and a hook. Choose where it starts and ends. All editable |
+| **Vertical clips** | A 1080×1920 version of your clips for TikTok and Shorts: camera + game or one picture, **captions written on this computer** (Whisper) that light up word by word, and a hook. Choose where it starts and ends. All editable |
 | **Clip now** | One button saves the last 30 seconds, from the clip recorder, OBS or Twitch |
 | **When chat explodes** | Your choice for each stream: make a video, only the big moments (score 75+), save the clip and pick later, or do not clip |
 | **Posting** | Send a vertical clip to **YouTube Shorts** (private, unlisted or public) or as a **TikTok draft**, only when you click |

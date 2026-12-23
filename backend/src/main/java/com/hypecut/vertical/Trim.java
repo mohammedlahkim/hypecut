@@ -28,7 +28,8 @@ record Trim(double start, Double end) {
         return lines.stream()
                 .filter(line -> line.end() > start && (end == null || line.start() < end))
                 .map(line -> new CaptionLine(Math.max(0, line.start() - start),
-                        (end == null ? line.end() : Math.min(line.end(), end)) - start, line.text()))
+                        (end == null ? line.end() : Math.min(line.end(), end)) - start, line.text(),
+                        line.wordStarts().stream().map(word -> Math.max(0, word - start)).toList()))
                 .toList();
     }
 }

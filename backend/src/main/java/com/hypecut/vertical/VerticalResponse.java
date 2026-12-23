@@ -23,13 +23,14 @@ public record VerticalResponse(
         String fileUrl,
         boolean channel,
         double trimStart,
-        Double trimEnd
+        Double trimEnd,
+        CaptionLook look
 ) {
 
     static VerticalResponse from(VerticalClip v, boolean channel) {
         String url = v.getStatus() == ClipStatus.READY
                 ? "/api/clips/%s/vertical/file?v=%s".formatted(v.getId(), Integer.toHexString(v.getOutputFile().hashCode())) : null;
         return new VerticalResponse(v.getId(), v.getStatus(), v.getError(), v.getNote(), v.getLayout(), v.getHook(),
-                v.isCaptionsOn(), v.getLines(), url, channel, v.getTrim().start(), v.getTrim().end());
+                v.isCaptionsOn(), v.getLines(), url, channel, v.getTrim().start(), v.getTrim().end(), v.getLook());
     }
 }

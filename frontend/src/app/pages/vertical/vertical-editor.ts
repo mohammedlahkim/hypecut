@@ -5,11 +5,13 @@ import { LucideAngularModule } from 'lucide-angular';
 import { forkJoin } from 'rxjs';
 
 import { ClipsApi } from '../../core/api/clips-api';
-import { CaptionLine, Clip, VerticalClip, VerticalLayout } from '../../core/api/models';
+import { CaptionLine, CaptionLook, Clip, VerticalClip, VerticalLayout } from '../../core/api/models';
 import { errorMessage } from '../../core/api/streams-api';
 import { formatTime } from '../../core/time/time';
+import { ConfirmService } from '../../shared/feedback/confirm.service';
 import { ToastService } from '../../shared/feedback/toast.service';
 import { Icons } from '../../shared/ui/icons';
+import { COLORS, POSITIONS, STYLES, captionTop, spokenWord, words } from './caption-look';
 import { PublishPanel } from './publish-panel';
 import { Box, CAMERA_HEIGHT, cameraBox, gameBox, moved } from './vertical-geometry';
 
@@ -35,9 +37,13 @@ export class VerticalEditor implements OnInit {
 
   private readonly api = inject(ClipsApi);
   private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly icons = Icons;
   protected readonly formatTime = formatTime;
+  protected readonly styles = STYLES;
+  protected readonly colors = COLORS;
+  protected readonly positions = POSITIONS;
 
   protected readonly clip = signal<Clip | null>(null);
   protected readonly saved = signal<VerticalClip | null>(null);
@@ -49,6 +55,7 @@ export class VerticalEditor implements OnInit {
   protected readonly hook = signal<string | null>(null);
   protected readonly captionsOn = signal(true);
   protected readonly lines = signal<CaptionLine[] | null>(null);
+  protected readonly look = signal<CaptionLook>({ style: 'POP', color: 'GREEN', position: 'BOTTOM' });
   protected readonly forChannel = signal(false);
   protected readonly trimStart = signal(0);
   /** null = until the end of the clip. */
@@ -62,8 +69,8 @@ export class VerticalEditor implements OnInit {
     const saved = this.saved();
     return (
       !!saved &&
-      choices(saved.layout, saved.hook, saved.captionsOn, saved.lines, saved.trimStart, saved.trimEnd) !==
-        choices(this.layout(), this.hook(), this.captionsOn(), this.lines(), this.trimStart(), this.trimEnd())
+      choices(saved.layout, saved.hook, saved.captionsOn, saved.lines, saved.trimStart, saved.trimEnd, saved.look) !==
+        choices(this.layout(), this.hook(), this.captionsOn(), this.lines(), this.trimStart(), this.trimEnd(), this.look())
     );
   });
   /** A note or a failure can be solved by trying again without changing anything. */
@@ -85,8 +92,22 @@ export class VerticalEditor implements OnInit {
     const since = this.time() - this.trimStart();
     return since >= 0 && since < HOOK_SECONDS ? (this.hook() ?? '').trim() : '';
   });
-  protected readonly shownCaption = computed(() =>
-    this.captionsOn() ? (this.lines() ?? []).find((l) => this.time() >= l.start && this.time() < l.end)?.text.trim() : '',
+  private readonly shownLine = computed(() =>
+    this.captionsOn() ? (this.lines() ?? []).find((l) => this.time() >= l.start && this.time() < l.end && l.text.trim()) : undefined,
+  );
+  protected readonly shownWords = computed(() => {
+    const line = this.shownLine();
+    return line ? words(line) : [];
+  });
+  protected readonly spoken = computed(() => {
+    const line = this.shownLine();
+    return line && this.look().style !== 'CLASSIC' ? spokenWord(line, this.time()) : -1;
+  });
+  protected readonly captionTop = computed(() => captionTop(this.look(), this.hook() ?? '', this.layout().mode));
+  protected readonly color = computed(() => COLORS.find((c) => c.value === this.look().color)!);
+  /** Captions made before the words were timed: the animation is only a guess. */
+  protected readonly guessed = computed(
+    () => this.look().style !== 'CLASSIC' && this.captionsOn() && (this.lines() ?? []).some((line) => !line.words),
   );
 
   private poll: ReturnType<typeof setTimeout> | undefined;
@@ -112,6 +133,10 @@ export class VerticalEditor implements OnInit {
 
   protected set(change: Partial<VerticalLayout>): void {
     this.layout.update((layout) => ({ ...layout, ...change }));
+  }
+
+  protected setLook(change: Partial<CaptionLook>): void {
+    this.look.update((look) => ({ ...look, ...change }));
   }
 
   protected setLine(index: number, text: string): void {
@@ -141,8 +166,20 @@ export class VerticalEditor implements OnInit {
     return line.end <= this.trimStart() || line.start >= this.end();
   }
 
+  protected async listenAgain(): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: 'Write the captions again?',
+      message: 'The time of each word will be exact. The corrections you made to the captions will be lost.',
+      confirmLabel: 'Listen again',
+    });
+    if (ok && !this.working() && !this.sending()) this.send(true);
+  }
+
   protected save(): void {
-    if (!this.canSave()) return;
+    if (this.canSave()) this.send(false);
+  }
+
+  private send(listenAgain: boolean): void {
     const forChannel = this.forChannel();
     this.error.set(null);
     this.sending.set(true);
@@ -155,12 +192,14 @@ export class VerticalEditor implements OnInit {
         forChannel,
         trimStart: this.trimStart(),
         trimEnd: this.trimEnd(),
+        look: this.look(),
+        listenAgain,
       })
       .subscribe({
         next: (vertical) => {
           this.sending.set(false);
           this.forChannel.set(false);
-          if (forChannel) this.toast.success('Layout kept for the next clips of this channel.');
+          if (forChannel) this.toast.success('Layout and caption style kept for the next clips of this channel.');
           this.show(vertical);
         },
         error: (err: unknown) => {
@@ -180,6 +219,7 @@ export class VerticalEditor implements OnInit {
     this.lines.set(vertical.lines);
     this.trimStart.set(vertical.trimStart);
     this.trimEnd.set(vertical.trimEnd);
+    this.look.set(vertical.look);
     if (wasWorking && vertical.status === 'READY') this.toast.success('Your vertical video is ready.');
     clearTimeout(this.poll);
     if (this.working() && !this.destroyRef.destroyed) this.poll = setTimeout(() => this.refresh(), POLL_MS);
@@ -254,6 +294,7 @@ export class VerticalEditor implements OnInit {
     this.frame = requestAnimationFrame(() => this.draw());
     const canvas = this.canvas()?.nativeElement;
     const video = this.video()?.nativeElement;
+    if (video && !video.paused) this.onTime(video); // timeupdate comes 4 times a second: too slow for the words
     if (!canvas || !video || video.readyState < 2) return;
     const context = canvas.getContext('2d');
     if (!context) return;
@@ -280,9 +321,9 @@ export class VerticalEditor implements OnInit {
 }
 
 /** Everything the user can change, as one comparable text. */
-function choices(layout: VerticalLayout, hook: string | null, captionsOn: boolean, lines: CaptionLine[] | null, trimStart: number, trimEnd: number | null): string {
+function choices(layout: VerticalLayout, hook: string | null, captionsOn: boolean, lines: CaptionLine[] | null, trimStart: number, trimEnd: number | null, look: CaptionLook): string {
   const { mode, cropX, camX, camY, camWidth } = layout;
-  return JSON.stringify([mode, cropX, camX, camY, camWidth, hook, captionsOn, (lines ?? []).map((l) => l.text), trimStart, trimEnd]);
+  return JSON.stringify([mode, cropX, camX, camY, camWidth, hook, captionsOn, (lines ?? []).map((l) => l.text), trimStart, trimEnd, look.style, look.color, look.position]);
 }
 
 function tenths(seconds: number): number {

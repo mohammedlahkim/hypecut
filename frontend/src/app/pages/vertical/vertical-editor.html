@@ -85,7 +85,7 @@
           @if (v.channel) {
             <label class="switch">
               <input type="checkbox" name="forChannel" [checked]="forChannel()" (change)="forChannel.set($any($event.target).checked)" />
-              <span></span> Use this layout for the next clips of this channel
+              <span></span> Use this layout and caption style for the next clips of this channel
             </label>
           }
         </fieldset>
@@ -102,8 +102,11 @@
             @if (shownHook(); as text) {
               <p class="hook"><span>{{ text }}</span></p>
             }
-            @if (shownCaption(); as text) {
-              <p class="caption">{{ text }}</p>
+            @if (shownWords().length) {
+              <p class="caption" [attr.data-style]="look().style" [class.from-top]="captionTop() !== null" [style.top.%]="captionTop()"
+                 [style.--word]="color().hex" [style.--on-word]="color().light ? '#101010' : '#fff'">
+                @for (word of shownWords(); track $index) {<span [class.on]="$index === spoken()">{{ word }}</span>{{ $last ? '' : ' ' }}}
+              </p>
             }
           </div>
         }
@@ -144,6 +147,40 @@
               <span></span> Show on the video
             </label>
           </div>
+          @if (captionsOn()) {
+            <div class="modes styles" role="radiogroup" aria-label="Caption style">
+              @for (style of styles; track style.value) {
+                <label [class.on]="look().style === style.value">
+                  <input type="radio" name="captionStyle" [value]="style.value" [checked]="look().style === style.value" (change)="setLook({ style: style.value })" />
+                  <strong>{{ style.label }}</strong><span class="small subtle">{{ style.text }}</span>
+                </label>
+              }
+            </div>
+            <div class="look">
+              @if (look().style !== 'CLASSIC') {
+                <div class="swatches" role="radiogroup" aria-label="Colour of the spoken word">
+                  @for (c of colors; track c.value) {
+                    <label [class.on]="look().color === c.value" [style.--swatch]="c.hex" [title]="c.label">
+                      <input type="radio" name="captionColor" [value]="c.value" [checked]="look().color === c.value" (change)="setLook({ color: c.value })" [attr.aria-label]="c.label" />
+                    </label>
+                  }
+                </div>
+              }
+              <label class="position">Position
+                <select name="captionPosition" (change)="setLook({ position: $any($event.target).value })">
+                  @for (p of positions; track p.value) {
+                    <option [value]="p.value" [selected]="look().position === p.value">{{ p.label }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            @if (guessed()) {
+              <div class="note small guessed">
+                The time of each word is a guess in these captions.
+                <button type="button" class="btn-secondary btn-sm listen" (click)="listenAgain()">Listen again</button>
+              </div>
+            }
+          }
           @if (v.note) {
             <p class="small note">{{ v.note }}</p>
           }

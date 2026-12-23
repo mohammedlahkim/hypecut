@@ -1,0 +1,54 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-animated-captions
+      author: hypecut
+      comment: How the captions look; the videos already made keep the plain style
+      changes:
+        - addColumn:
+            tableName: vertical_clips
+            columns:
+              - column:
+                  name: caption_style
+                  type: VARCHAR(10)
+                  remarks: POP, BOX or CLASSIC
+                  defaultValue: CLASSIC
+                  constraints:
+                    nullable: false
+              - column:
+                  name: caption_color
+                  type: VARCHAR(10)
+                  remarks: GREEN, YELLOW, RED, BLUE or VIOLET
+                  defaultValue: GREEN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: caption_position
+                  type: VARCHAR(10)
+                  remarks: TOP, MIDDLE or BOTTOM
+                  defaultValue: BOTTOM
+                  constraints:
+                    nullable: false
+        - addColumn:
+            tableName: stream_layouts
+            columns:
+              - column:
+                  name: caption_style
+                  type: VARCHAR(10)
+                  remarks: POP, BOX or CLASSIC
+                  defaultValue: POP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: caption_color
+                  type: VARCHAR(10)
+                  remarks: GREEN, YELLOW, RED, BLUE or VIOLET
+                  defaultValue: GREEN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: caption_position
+                  type: VARCHAR(10)
+                  remarks: TOP, MIDDLE or BOTTOM
+                  defaultValue: BOTTOM
+                  constraints:
+                    nullable: false

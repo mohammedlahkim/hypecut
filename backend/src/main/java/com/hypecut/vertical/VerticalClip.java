@@ -44,6 +44,9 @@ public class VerticalClip implements Persistable<UUID> {
     @Embedded
     private VerticalLayout layout;
 
+    @Embedded
+    private CaptionLook look;
+
     @Column(length = MAX_HOOK)
     private String hook;
 
@@ -66,14 +69,16 @@ public class VerticalClip implements Persistable<UUID> {
     protected VerticalClip() {
     }
 
-    VerticalClip(UUID clipId, VerticalLayout layout) {
+    VerticalClip(UUID clipId, VerticalLayout layout, CaptionLook look) {
         this.clipId = clipId;
+        this.look = look;
         this.layout = layout;
     }
 
     /** New choices of the user: the video must be made again. */
-    void edit(VerticalLayout layout, String hook, boolean captionsOn, List<CaptionLine> lines, Trim trim) {
+    void edit(VerticalLayout layout, CaptionLook look, String hook, boolean captionsOn, List<CaptionLine> lines, Trim trim) {
         this.layout = layout;
+        this.look = look;
         this.hook = hook;
         this.captionsOn = captionsOn;
         this.trimStart = trim.start();
@@ -83,6 +88,11 @@ public class VerticalClip implements Persistable<UUID> {
         }
         this.status = ClipStatus.PENDING;
         this.error = null;
+    }
+
+    /** The speech will be written down again. */
+    void forgetLines() {
+        lines = null;
     }
 
     void markProcessing() {
@@ -151,6 +161,10 @@ public class VerticalClip implements Persistable<UUID> {
 
     VerticalLayout getLayout() {
         return layout;
+    }
+
+    CaptionLook getLook() {
+        return look;
     }
 
     Trim getTrim() {

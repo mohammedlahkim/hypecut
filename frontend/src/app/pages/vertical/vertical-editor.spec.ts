@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ClipsApi } from '../../core/api/clips-api';
 import { VerticalClip, VerticalRequest } from '../../core/api/models';
+import { ConfirmService } from '../../shared/feedback/confirm.service';
 import { VerticalEditor } from './vertical-editor';
 
 const ready: VerticalClip = {
@@ -23,6 +24,7 @@ const ready: VerticalClip = {
   channel: true,
   trimStart: 0,
   trimEnd: null,
+  look: { style: 'CLASSIC', color: 'GREEN', position: 'BOTTOM' },
 };
 
 describe('VerticalEditor', () => {
@@ -72,7 +74,7 @@ describe('VerticalEditor', () => {
     t.type('line0', 'Watch that');
     expect(t.el.querySelector('canvas')).not.toBeNull();
     expect(t.el.querySelector('.hook')?.textContent).toBe('My title');
-    expect(t.el.querySelector('.caption')?.textContent).toBe('Watch that');
+    expect(t.el.querySelector('.caption')?.textContent?.trim()).toBe('Watch that');
     expect(t.el.querySelector('a[href*="download"]')).toBeNull(); // the file does not have the change yet
 
     t.click('.save');
@@ -108,6 +110,32 @@ describe('VerticalEditor', () => {
     t.click('.trim-reset');
     t.click('.save');
     expect(t.saveVertical.mock.calls[0][1]).toMatchObject({ trimStart: 0, trimEnd: null });
+  });
+
+  it('lights the spoken word, in the chosen style', () => {
+    const t = setup({ ...ready, lines: [{ start: 0, end: 2, text: 'Watch this', words: [0, 1] }] });
+    t.click('input[value="POP"]');
+    t.click('input[value="RED"]');
+    expect(t.el.querySelector('.caption .on')?.textContent).toBe('Watch');
+    expect(t.el.querySelector('.caption')?.textContent?.trim()).toBe('Watch this');
+    expect(t.el.querySelector('.guessed')).toBeNull();
+    t.click('.save');
+    expect(t.saveVertical.mock.calls[0][1]).toMatchObject({ look: { style: 'POP', color: 'RED', position: 'BOTTOM' }, listenAgain: false });
+  });
+
+  it('listens again to old captions, only after a yes', async () => {
+    const t = setup(ready);
+    expect(t.el.querySelector('.listen')).toBeNull();
+    t.click('input[value="BOX"]');
+    const confirm = TestBed.inject(ConfirmService);
+    t.click('.listen');
+    confirm.answer(false);
+    await Promise.resolve();
+    expect(t.saveVertical).not.toHaveBeenCalled();
+    t.click('.listen');
+    confirm.answer(true);
+    await vi.waitFor(() => expect(t.saveVertical).toHaveBeenCalled());
+    expect(t.saveVertical.mock.calls[0][1]).toMatchObject({ listenAgain: true, look: { style: 'BOX' } });
   });
 
   it('offers the camera layout and keeps it for the channel', () => {

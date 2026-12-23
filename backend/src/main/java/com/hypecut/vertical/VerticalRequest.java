@@ -15,6 +15,8 @@ import java.util.List;
  * @param forChannel also use this layout for the next clips of the same channel
  * @param trimStart  seconds removed from the start, null = none
  * @param trimEnd    where the video stops (seconds in the clip), null = at the end of the clip
+ * @param look       null = keep the one it has
+ * @param listenAgain true = write the captions again from the speech: the corrections are lost
  */
 public record VerticalRequest(
         @NotNull @Valid VerticalLayout layout,
@@ -23,6 +25,8 @@ public record VerticalRequest(
         @Size(max = 300) List<@NotNull @Valid CaptionLine> lines,
         boolean forChannel,
         @DecimalMin("0") Double trimStart,
-        @DecimalMin("0") Double trimEnd
+        @DecimalMin("0") Double trimEnd,
+        @Valid CaptionLook look,
+        Boolean listenAgain
 ) {
 }
