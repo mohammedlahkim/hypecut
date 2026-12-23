@@ -396,16 +396,16 @@
 
   <hc-home-vertical />
 
-  <!-- Pricing: 3 free tries, then a plan -->
+  <!-- Pricing: 15 free tries, then a plan -->
   <section id="pricing" class="price-feature">
     <div class="wrap">
       <div class="section-head">
         <h2>Start free, then pick a plan</h2>
         <p class="lead">
-          Your account comes with <strong>3 free tries</strong>: watch the chat of 3 streams, with their live hype,
+          Your account comes with <strong>15 free tries</strong>: watch the chat of 15 streams, with their live hype,
           highlights and clips. No card needed. After that, one plan unlocks everything, on every platform.
         </p>
-        <a class="btn btn-primary" routerLink="/signup" [queryParams]="{ next: '/app' }">Start free · 3 tries</a>
+        <a class="btn btn-primary" routerLink="/signup" [queryParams]="{ next: '/app' }">Start free · 15 tries</a>
       </div>
       <hc-plan-cards [plans]="plans" cta="See this plan" (choose)="openPricing()" />
     </div>
@@ -446,7 +446,7 @@
       <h2>See what your chat already knows.</h2>
       <div class="close-action">
         <a class="btn btn-primary btn-lg" routerLink="/app">Open the dashboard</a>
-        <p class="small subtle">3 free tries. No card needed.</p>
+        <p class="small subtle">15 free tries. No card needed.</p>
       </div>
     </div>
   </section>

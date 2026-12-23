@@ -41,7 +41,7 @@ describe('Pricing', () => {
     expect(text).toContain('$89.99');
     expect(page.querySelector('[data-plan="YEARLY"] .offer')?.textContent).toContain('Limited offer');
     expect(page.querySelector('[data-plan="QUARTERLY"]')?.textContent).toContain('$10.00 a month · save 33%');
-    expect(text).toContain('3 free tries');
+    expect(text).toContain('15 free tries');
   });
 
   it('asks a visitor to create an account before paying', () => {

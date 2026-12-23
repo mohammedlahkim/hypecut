@@ -56,11 +56,9 @@ class BillingIntegrationTests {
     }
 
     @Test
-    void threeFreeTriesThenAPlanIsNeeded() {
+    void fifteenFreeTriesThenAPlanIsNeeded() {
         UUID id = newAccount().id();
-        accounts.useTry(id);
-        accounts.useTry(id);
-        accounts.useTry(id);
+        for (int i = 0; i < 15; i++) accounts.useTry(id);
 
         assertThat(accounts.me(id).freeTriesLeft()).isZero();
         assertThatThrownBy(() -> accounts.useTry(id)).isInstanceOf(PaymentRequiredException.class);
@@ -83,7 +81,7 @@ class BillingIntegrationTests {
         accounts.useTry(id);
         accounts.useTry(id);
         accounts.useTry(id);
-        assertThat(accounts.me(id).freeTriesLeft()).isEqualTo(3);
+        assertThat(accounts.me(id).freeTriesLeft()).isEqualTo(15);
 
         assertThat(webhook(event("subscription_expired", id, "expired", "101", null, Instant.now()))).hasStatusOk();
         assertThat(accounts.me(id).pro()).isFalse();

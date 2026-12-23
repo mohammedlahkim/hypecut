@@ -219,7 +219,7 @@ export class StreamDashboard implements OnInit {
       error: (err: unknown) => {
         this.busy.set(false);
         if (err instanceof HttpErrorResponse && err.status === 402) {
-          // the 3 free tries are used and there is no plan
+          // the free tries are used and there is no plan
           void this.router.navigate(['/pricing'], { queryParams: { reason: 'tries' } });
           return;
         }

@@ -65,7 +65,7 @@ async function setup(obsAutoClip: boolean, startMonitoring: () => Observable<{ a
 
 describe('StreamDashboard: free tries', () => {
   it('sends the user to the plans when the free tries are used', async () => {
-    const noTries = () => throwError(() => new HttpErrorResponse({ status: 402, error: { detail: 'Your 3 free tries are used.' } }));
+    const noTries = () => throwError(() => new HttpErrorResponse({ status: 402, error: { detail: 'Your 15 free tries are used.' } }));
     const { el, fixture } = await setup(false, noTries);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 

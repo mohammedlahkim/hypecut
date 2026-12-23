@@ -28,7 +28,7 @@ class AuthApiIntegrationTests {
     private MockMvcTester mvc;
 
     @Test
-    void signingUpLogsTheNewAccountInWithThreeFreeTries() throws Exception {
+    void signingUpLogsTheNewAccountInWithFifteenFreeTries() throws Exception {
         String email = uniqueEmail();
         MvcTestResult signup = signup(email, PASSWORD);
 
@@ -36,7 +36,7 @@ class AuthApiIntegrationTests {
         assertThat(signup.getResponse().getContentAsString()).doesNotContain(PASSWORD).doesNotContainIgnoringCase("hash");
 
         MvcTestResult me = mvc.get().uri("/api/auth/me").session(session(signup)).exchange();
-        assertThat(me).hasStatusOk().bodyJson().extractingPath("$.freeTriesLeft").isEqualTo(3);
+        assertThat(me).hasStatusOk().bodyJson().extractingPath("$.freeTriesLeft").isEqualTo(15);
         assertThat(me).bodyJson().extractingPath("$.pro").isEqualTo(false);
     }
 

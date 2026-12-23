@@ -88,7 +88,7 @@ describe('Home', () => {
 
     expect(section.querySelectorAll('.plan').length).toBe(3);
     expect(section.textContent).toContain('$89.99');
-    expect(section.textContent).toContain('3 free tries');
+    expect(section.textContent).toContain('15 free tries');
     expect(section.querySelector('a[href="/signup?next=%2Fapp"]')).not.toBeNull();
     expect(page.querySelector('nav[aria-label="Homepage"] a[href="#pricing"]')).not.toBeNull();
     expect(page.querySelector('nav[aria-label="Homepage"] a[href="/login"]')).not.toBeNull();

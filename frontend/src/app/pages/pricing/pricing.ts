@@ -10,7 +10,7 @@ import { PlanCards } from '../../shared/plans/plan-cards';
 /** Where the browser goes to pay. A function so tests can replace it. */
 export const goTo = { url: (url: string) => window.location.assign(url) };
 
-/** /pricing: the 3 free tries, the 3 plans, and the way to buy one. */
+/** /pricing: the 15 free tries, the 3 plans, and the way to buy one. */
 @Component({
   selector: 'hc-pricing',
   imports: [RouterLink, PlanCards],

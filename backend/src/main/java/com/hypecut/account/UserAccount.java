@@ -22,7 +22,7 @@ import java.util.UUID;
 public class UserAccount {
 
     /** Everyone can watch this many streams' chats before needing a plan. */
-    public static final int FREE_TRIES = 3;
+    public static final int FREE_TRIES = 15;
 
     /** Subscription states (as the payment provider names them) that give Pro. */
     private static final Set<String> PAID_STATUSES = Set.of("active", "on_trial", "past_due");
