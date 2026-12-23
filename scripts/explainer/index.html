@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<!-- The homepage video, drawn as a page: window.seek(seconds) shows any instant. render.mjs films it frame by frame.
+     Open it through "node render.mjs --serve" to watch it live. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>HYPECLUTCH explainer</title>
+<style>
+@font-face { font-family: Oswald; src: url(/frontend/node_modules/@fontsource-variable/oswald/files/oswald-latin-wght-normal.woff2); font-weight: 200 700; }
+@font-face { font-family: Figtree; src: url(/frontend/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2); font-weight: 300 900; }
+:root { --bg:#0b0c0b; --card:#151816; --up:#1d211e; --hover:#262b27; --acid:#b4ff1f; --orange:#ff7a1a; --red:#ff3d33; --steel:#9aa39a; --text:#eef2ea; --text2:#b8beb3; --line:rgba(214,224,208,.2); }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text); font: 500 40px/1.35 Figtree; }
+.scene { position: absolute; inset: 0; background: var(--bg); overflow: hidden; visibility: hidden; }
+.a { position: absolute; }
+h1, h2, h3, .d { font-family: Oswald; font-weight: 600; text-transform: uppercase; line-height: 1; letter-spacing: 0; }
+h1 { font-size: 190px; } h2 { font-size: 118px; } h3 { font-size: 60px; }
+p { color: var(--text2); }
+b { color: var(--text); font-weight: 700; }
+.acid { color: var(--acid); }
+svg { overflow: visible; display: block; }
+#blade { position: absolute; inset: 0; pointer-events: none; }
+.btn { display: inline-flex; align-items: center; gap: 18px; height: 84px; padding: 0 34px; border-radius: 4px; background: var(--acid); color: var(--bg); font-weight: 700; font-size: 36px; white-space: nowrap; }
+.btn.dark { background: var(--hover); color: var(--text); }
+.panel { background: var(--card); border: 2px solid var(--line); border-radius: 6px; }
+.dot { width: 22px; height: 22px; border-radius: 50%; background: var(--red); }
+
+/* chat */
+#chat { left: 120px; top: 330px; width: 700px; height: 620px; overflow: hidden; }
+#chat div { position: absolute; left: 0; white-space: nowrap; font-size: 38px; }
+#chat b { margin-right: 14px; }
+#bars { left: 900px; top: 700px; width: 900px; height: 250px; border-bottom: 3px solid var(--line); }
+#bars i { position: absolute; bottom: 0; width: 28px; }
+
+/* two ways */
+.half { inset: 0; }
+.half h2 { font-size: 146px; }
+.half p { font-size: 50px; line-height: 1.25; }
+
+/* steps on the left, a window on the right */
+.step { left: 120px; width: 640px; padding-left: 36px; }
+.step::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 6px; background: var(--acid); transform: scaleY(var(--on, 0)); transform-origin: top; }
+.step h3 { font-size: 58px; margin-bottom: 14px; }
+.step p { font-size: 38px; }
+.win { left: 840px; top: 150px; width: 960px; height: 700px; overflow: hidden; }
+.bar { height: 70px; background: var(--up); display: flex; align-items: center; gap: 14px; padding: 0 26px; font-size: 28px; color: var(--text2); }
+.bar i { width: 16px; height: 16px; border-radius: 50%; background: var(--hover); }
+.field { height: 96px; border: 2px solid var(--line); border-radius: 4px; background: var(--bg); padding: 0 28px; display: flex; align-items: center; font-size: 38px; color: var(--text); white-space: nowrap; }
+.game { overflow: hidden; background: linear-gradient(200deg, #27331f, #111410 60%); }
+.game img { position: absolute; }
+.game::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: #1b2118; transform: skewY(-3deg) scale(1.2); }
+.clip { width: 270px; height: 190px; overflow: hidden; background: var(--up); border: 2px solid var(--line); border-radius: 4px; }
+.clip .d { position: absolute; left: 18px; bottom: 12px; font-size: 34px; }
+.note { left: 120px; right: 120px; bottom: 60px; height: 112px; background: var(--acid); color: var(--bg); display: flex; align-items: center; padding: 0 40px; font-size: 46px; font-weight: 700; }
+
+/* three lanes */
+.lane { left: 120px; width: 1680px; height: 214px; border-top: 2px solid var(--line); }
+.lane h3 { font-size: 54px; } .lane p { font-size: 36px; margin-top: 12px; width: 700px; }
+.out { right: 0; top: 52px; width: 330px; height: 110px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 38px; border-radius: 4px; }
+
+/* phone */
+#phone { left: 760px; top: 70px; width: 529px; height: 940px; border-radius: 26px; border: 6px solid var(--hover); overflow: hidden; background: #000; }
+.cap { left: 20px; right: 20px; top: 640px; text-align: center; font: 800 56px/1.1 Figtree; text-transform: uppercase; color: #fff; -webkit-text-stroke: 12px #000; paint-order: stroke fill; }
+.cap span { display: inline-block; margin: 0 8px; }
+.word { left: 120px; width: 580px; } .word h3 { font-size: 76px; margin-bottom: 16px; }
+
+/* tools */
+.tool { width: 810px; height: 440px; overflow: hidden; }
+.tool h3 { position: absolute; left: 40px; top: 34px; } .tool p { position: absolute; left: 40px; top: 108px; font-size: 36px; }
+.mini { background: var(--up); border: 2px solid var(--line); border-radius: 3px; }
+
+/* limits */
+.lim { left: 700px; width: 1100px; height: 146px; border-top: 2px solid var(--line); padding-top: 22px; }
+.lim b { display: block; font-size: 46px; line-height: 1.15; } .lim span { font-size: 36px; color: var(--text2); }
+</style>
+<body>
+<section class="scene" id="open">
+  <h2 class="a" id="o1" style="left:120px;top:150px">Three hours of stream.</h2>
+  <h2 class="a acid" id="o2" style="left:120px;top:290px">Four moments worth posting.</h2>
+  <svg class="a" id="oline" style="left:0;top:420px" width="1920" height="520"><path id="opath" fill="none" stroke="#eef2ea" stroke-width="5" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/><g id="opeaks"></g></svg>
+  <div class="a" id="ologo" style="inset:0;background:var(--bg)">
+    <img class="a" id="osam" src="/frontend/public/art/hero-samurai-1344.webp" style="width:1500px;right:-110px;top:110px">
+    <h1 class="a" id="oname" style="left:112px;top:640px;font-size:250px">Hype<span class="acid">clutch</span></h1>
+    <p class="a" id="otag" style="left:120px;top:912px;font-size:56px;color:var(--text)">Your chat knows when it's a clip.</p>
+  </div>
+</section>
+
+<section class="scene" id="score">
+  <h2 class="a wipe" data-in=".3" style="left:120px;top:120px">It reads the live chat</h2>
+  <div class="a" id="chat"></div>
+  <div class="a d" id="num" style="left:900px;top:300px;font-size:330px;line-height:.9">12</div>
+  <div class="a" id="numtext" style="left:1290px;top:330px;width:520px;font-size:44px">
+    <p id="nt1">and scores the hype from 0 to 100, <b>every 5 seconds</b>.</p>
+    <p id="nt2" class="a" style="top:0">Chat explodes: <b>that's a highlight</b>.</p>
+  </div>
+  <div class="a" id="bars"></div>
+  <div class="a" id="keep" style="top:660px;height:330px;border:5px solid var(--acid);border-radius:4px"></div>
+  <p class="a wipe" data-in="7" style="left:900px;top:1000px;font-size:40px;color:var(--acid);font-weight:700;width:900px;text-align:right">Kept: 25 seconds before, 5 after</p>
+</section>
+
+<section class="scene" id="fork">
+  <div class="a half" id="fl" style="background:var(--acid);color:var(--bg)"><h2 class="a" style="left:120px;top:400px">Clippers</h2><p class="a" style="left:124px;top:590px;color:var(--bg);width:640px">You make clips of someone else's stream.</p></div>
+  <div class="a half" id="fr" style="background:var(--card)"><h2 class="a" style="left:1130px;top:410px">Streamers</h2><p class="a" style="left:1134px;top:590px;width:600px">You make clips of your own channel.</p></div>
+</section>
+
+<section class="scene" id="clipper">
+  <h2 class="a wipe" data-in=".2" style="left:120px;top:110px;font-size:96px">For clippers</h2>
+  <div class="a step" id="s1" style="top:285px"><h3>Paste the link</h3><p>Any live stream on Twitch, Kick or YouTube.</p></div>
+  <div class="a step" id="s2" style="top:496px"><h3>Press Record</h3><p>Share this tab, with its audio on.</p></div>
+  <div class="a step" id="s3" style="top:695px"><h3>Just watch</h3><p>Each highlight saves itself, about 30 seconds long.</p></div>
+  <div class="a win panel">
+    <div class="bar"><i></i><i></i><i></i><span style="margin-left:14px">HYPECLUTCH</span></div>
+    <div class="a" id="w1" style="inset:70px 0 0">
+      <h3 class="a" style="left:80px;top:110px">Analyze a stream</h3>
+      <div class="a field" style="left:80px;top:230px;width:800px"><span id="typed"></span><i id="caret" style="width:4px;height:46px;background:var(--acid);margin-left:4px"></i></div>
+      <div class="a btn" id="b1" style="left:80px;top:370px">Analyze</div>
+    </div>
+    <div class="a" id="w2" style="inset:70px 0 0;background:var(--card)">
+      <div class="a game" style="left:40px;top:36px;width:880px;height:360px"><img src="/frontend/public/art/hero-samurai-768.webp" id="g1" style="width:660px;left:120px;top:-4px">
+        <div class="a" id="rec" style="left:24px;top:22px;display:flex;align-items:center;gap:14px;font-weight:700;font-size:32px"><span class="dot"></span>Recording</div></div>
+      <div class="a btn" id="b2" style="left:40px;top:424px"><span class="dot"></span>Record this stream</div>
+      <div class="a panel" id="share" style="left:170px;top:110px;width:620px;height:330px;background:var(--hover);padding:36px 40px">
+        <b style="font-size:40px">Choose what to share</b>
+        <p style="font-size:36px;margin-top:22px;display:flex;align-items:center;gap:18px"><i style="width:34px;height:34px;border-radius:50%;border:10px solid var(--acid)"></i>This tab</p>
+        <p style="font-size:36px;margin-top:14px;display:flex;align-items:center;gap:18px"><i style="width:34px;height:34px;background:var(--acid);border-radius:3px"></i>Share tab audio</p>
+        <div class="a btn" id="b3" style="right:36px;bottom:32px;height:70px">Share</div>
+      </div>
+      <div id="clips"></div>
+    </div>
+  </div>
+  <svg class="a" id="cur" width="54" height="66" viewBox="0 0 27 33"><path d="M2 2v24l6.500-6 4.500 10.500 4.500-2-4.500-10.200H22z" fill="#fff" stroke="#0b0c0b" stroke-width="2"/></svg>
+  <div class="a note" id="cnote">Ask the streamer before you post their clips.</div>
+</section>
+
+<section class="scene" id="streamer">
+  <h2 class="a wipe" data-in=".2" style="left:120px;top:110px;font-size:96px">For streamers</h2>
+  <p class="a wipe" data-in=".7" style="left:124px;top:232px;font-size:44px">Add your own channel, go live, and pick how you get your clips.</p>
+  <div id="lanes"></div>
+</section>
+
+<section class="scene" id="edit">
+  <div class="a word" id="e1" style="top:380px"><h3>Cut it</h3><p>Choose where the video starts and ends.</p></div>
+  <div class="a word" id="e2" style="top:380px"><h3>Frame it</h3><p>Your camera on top and the game below, or one picture.</p></div>
+  <div class="a word" id="e3" style="top:380px"><h3>Caption it</h3><p>Written from the sound. Each word lights up as it's said, and you can fix any of them.</p></div>
+  <div class="a word" id="e4" style="top:380px"><h3>Post it</h3><p>Only when you click. Or download the video.</p></div>
+  <div class="a" id="phone">
+    <div class="a game" id="pg" style="left:0;right:0;bottom:0"><img id="pgi" src="/frontend/public/art/hero-samurai-1344.webp"></div>
+    <div class="a" id="pc" style="left:0;right:0;top:0;height:313px;background:#39423a;overflow:hidden">
+      <div class="a" style="left:190px;top:60px;width:140px;height:160px;border-radius:70px;background:#0f120f"></div><div class="a" style="left:110px;top:210px;width:300px;height:200px;border-radius:120px;background:#0f120f"></div>
+      <div class="a" style="left:176px;top:110px;width:26px;height:62px;border-radius:10px;background:var(--acid)"></div><div class="a" style="left:318px;top:110px;width:26px;height:62px;border-radius:10px;background:var(--acid)"></div></div>
+    <div class="a" id="hook" style="left:44px;right:44px;top:330px;background:#fff;color:#101010;text-align:center;font-weight:800;font-size:44px;padding:10px 0">No way he hit that</div>
+    <div class="a cap" id="cap"></div>
+  </div>
+  <div class="a" id="trim" style="left:1370px;top:430px;width:430px">
+    <div style="height:14px;background:var(--hover);border-radius:7px;margin-top:40px"></div>
+    <div class="a" id="tr" style="top:40px;height:14px;background:var(--acid)"></div>
+    <div class="a" id="th1" style="top:4px;width:30px;height:86px;background:var(--acid);border-radius:8px"></div>
+    <div class="a" id="th2" style="top:4px;width:30px;height:86px;background:var(--acid);border-radius:8px"></div>
+    <div class="a d" id="tl" style="top:130px;font-size:80px"></div>
+  </div>
+  <div class="a" id="looks" style="left:1370px;top:350px"></div>
+  <div class="a" id="post" style="left:1370px;top:380px;width:440px">
+    <div class="a panel" id="p1" style="width:440px;height:150px;padding:26px 30px"><b style="font-size:42px;display:block">YouTube Shorts</b><span style="font-size:34px;color:var(--text2)">Posted</span></div>
+    <div class="a panel" id="p2" style="top:176px;width:440px;height:150px;padding:26px 30px"><b style="font-size:42px;display:block">TikTok</b><span style="font-size:34px;color:var(--text2)">A draft in your app</span></div>
+  </div>
+</section>
+
+<section class="scene" id="tools">
+  <div class="a tool panel" id="t1" style="left:120px;top:80px"><h3>The wall</h3><p>Every chat you watch, on one screen.</p><div id="wall"></div></div>
+  <div class="a tool panel" id="t2" style="left:990px;top:80px"><h3>Hype Zone</h3><p>One player that jumps to the hottest stream.</p><div id="zone"></div></div>
+  <div class="a tool panel" id="t3" style="left:120px;top:560px"><h3>Clip now</h3><p>One button keeps the last 30 seconds.</p><div class="a btn" id="cn" style="left:40px;top:230px;height:110px;font-size:48px">Clip now</div><div class="a" style="left:400px;top:278px;width:370px;height:14px;background:var(--hover)"><i class="a" id="cnbar" style="right:0;height:14px;background:var(--acid)"></i></div></div>
+  <div class="a tool panel" id="t4" style="left:990px;top:560px"><h3>It learns your taste</h3><p>After 5 ratings, each stream sets its own bar.</p>
+    <svg class="a" id="up" style="left:40px;top:220px" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#9aa39a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10v12M15 5.900 14 10h5.800a2 2 0 0 1 2 2.600l-2.400 8a2 2 0 0 1-1.900 1.400H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.800a2 2 0 0 0 1.800-1.100L12 2a3.100 3.100 0 0 1 3 3.900Z"/></svg>
+    <svg class="a" id="down" style="left:200px;top:226px;transform:rotate(180deg)" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#9aa39a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10v12M15 5.900 14 10h5.800a2 2 0 0 1 2 2.600l-2.400 8a2 2 0 0 1-1.900 1.400H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.800a2 2 0 0 0 1.800-1.100L12 2a3.100 3.100 0 0 1 3 3.900Z"/></svg>
+    <div class="a d" id="lnum" style="right:50px;top:205px;font-size:150px"></div></div>
+</section>
+
+<section class="scene" id="limits">
+  <h2 class="a wipe" data-in=".2" style="left:120px;top:90px;width:520px">Good to know</h2>
+  <p class="a wipe" data-in=".8" style="left:124px;top:360px;width:470px;font-size:42px">What it can't do, and what to do about it.</p>
+  <div id="lims"></div>
+</section>
+
+<section class="scene" id="end">
+  <img class="a" id="esam" src="/frontend/public/art/hero-samurai-1344.webp" style="width:1500px;right:-110px;top:40px">
+  <h1 class="a" id="ename" style="left:112px;top:560px;font-size:250px">Hype<span class="acid">clutch</span></h1>
+  <p class="a wipe" data-in="1.7" style="left:120px;top:836px;font-size:60px;color:var(--text)">Paste a stream link and start.</p>
+  <p class="a wipe" data-in="3.5" style="left:120px;top:920px;font-size:48px">15 free tries. No card needed.</p>
+</section>
+<svg id="blade" width="1920" height="1080"></svg>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const out = (x) => 1 - (1 - x) ** 4;
+const mech = (x) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
+/** 0 to 1 from the instant a, during d seconds. */
+const go = (t, a, d = 0.5, ease = out) => ease(clamp((t - a) / d));
+/** 1 between a and b, with short ends. */
+const during = (t, a, b, d = 0.3) => Math.min(go(t, a, d), 1 - go(t, b - d, d));
+const mix = (a, b, x) => a + (b - a) * x;
+const css = (el, s) => Object.assign(el.style, s);
+const ACID = '#b4ff1f', ORANGE = '#ff7a1a', RED = '#ff3d33', STEEL = '#9aa39a';
+const heat = (s) => (s >= 75 ? RED : s >= 50 ? ORANGE : s >= 25 ? ACID : STEEL);
+/** Text appears behind a slanted edge, like a cut. */
+const wipe = (el, p) => { el.style.clipPath = `polygon(-5% -20%, ${-15 + 135 * p}% -20%, ${-25 + 135 * p}% 120%, -5% 120%)`; };
+const press = (el, t, at) => { el.style.scale = 1 - 0.07 * Math.max(0, 1 - Math.abs(t - at) / 0.14); };
+
+/* ---------- scenes: [id, seconds] ---------- */
+const PLAN = [['open', 9], ['score', 10], ['fork', 4.8], ['clipper', 17], ['streamer', 12.5], ['edit', 16], ['tools', 11], ['limits', 14.5], ['end', 8.5]];
+let at = 0;
+const SCENES = PLAN.map(([id, len]) => { const s = { id, el: $(id), from: at, len }; at += len; return s; });
+window.DURATION = at;
+window.CHAPTERS = SCENES.map((s) => [s.id, s.from]);
+/** The voice, cut at its own pauses: [scene, second in the scene, file in voice/, from, to]. render.mjs mixes it. */
+window.VOICE = [
+  ['open', 0.3, 1, 0, 9],
+  ['score', 0.6, 2, 0, 4.1], ['score', 6.4, 2, 4.2, 9], // between the two, the song hits
+  ['fork', 0.6, 3, 0, 9],
+  ['clipper', 0.6, 4, 0, 3.3], ['clipper', 4.6, 4, 3.45, 7.1], ['clipper', 9.3, 4, 7.2, 10.85], ['clipper', 13.1, 4, 10.95, 15],
+  ['streamer', 0.6, 5, 0, 2.4], ['streamer', 3, 5, 2.47, 6.75], ['streamer', 7.5, 5, 6.8, 12],
+  ['edit', 0.6, 6, 0, 2.05], ['edit', 4.1, 6, 2.12, 4.25], ['edit', 7.5, 6, 4.35, 8.15], ['edit', 12, 6, 8.25, 14],
+  ['tools', 0.6, 7, 0, 2], ['tools', 2.7, 7, 2.1, 4.6], ['tools', 5.1, 7, 4.67, 7.5], ['tools', 7.8, 7, 7.55, 12],
+  ['limits', 0.6, 8, 0, 3.55], ['limits', 4.2, 8, 3.6, 5.7], ['limits', 6.2, 8, 5.78, 8.65], ['limits', 10, 8, 8.72, 14],
+  ['end', 0.6, 9, 0, 9],
+].map(([scene, at, file, from, to]) => ({ at: SCENES.find((s) => s.id === scene).from + at, file: `${file}.mp3`, from, to }));
+/** The effects, on the movements of DRAW below: sound.mjs plays them. A blade cuts at every new scene. */
+window.EFFECTS = [
+  ...SCENES.slice(1).map((s) => [s.id, 0.12, 'cut']),
+  ['open', 0.3, 'boom'], ...[0, 1, 2, 3].map((i) => ['open', 2.55 + i * 0.16, 'pop']), ['open', 4.97, 'cut'], ['open', 5.3, 'boom'],
+  ['score', 1.6, 'rise'], ['score', 5.6, 'boom'], ['score', 6.6, 'slide'],
+  ['fork', 2.3, 'cut'],
+  ...Array.from({ length: 12 }, (_, i) => ['clipper', 1.55 + i * 0.125, 'key']), ['clipper', 4.2, 'click'], ['clipper', 6.1, 'click'], ['clipper', 8.7, 'click'],
+  ...[0, 1, 2].map((i) => ['clipper', 10.4 + i * 0.95, 'pop']), ['clipper', 13.2, 'slide'],
+  ...[2.8, 4.8, 7.6].flatMap((a) => [['streamer', a, 'slide'], ['streamer', a + 1.7, 'pop']]),
+  ['edit', 1.2, 'slide'], ['edit', 2.3, 'slide'], ['edit', 4.6, 'slide'], ['edit', 5.7, 'pop'], ['edit', 9.2, 'click'], ['edit', 10.6, 'click'], ['edit', 12.7, 'pop'], ['edit', 13.4, 'pop'],
+  ...[2.5, 4.9, 7.2].map((a) => ['tools', a, 'slide']), ['tools', 5.9, 'click'], ['tools', 8.3, 'click'], ['tools', 3.75, 'pop'], ['tools', 8.9, 'pop'],
+  ...[1.6, 4.2, 6.2, 7.9, 8.9, 10].map((a) => ['limits', a, 'slide']),
+  ['end', 0.5, 'boom'], ['end', 1.7, 'slide'], ['end', 3.5, 'slide'],
+].map(([scene, at, kind]) => ({ at: SCENES.find((s) => s.id === scene).from + at, kind }));
+
+/* open */
+const PEAKS = [330, 800, 1240, 1690];
+const signal = (x) => 470 - 26 * Math.sin(x / 31) - 16 * Math.sin(x / 11.3) - 12 * Math.sin(x / 5.1)
+  - PEAKS.reduce((s, p, i) => s + [230, 300, 210, 380][i] * Math.exp(-(((x - p) / 24) ** 2)), 0);
+$('opath').setAttribute('d', 'M' + Array.from({ length: 481 }, (_, i) => `${i * 4} ${signal(i * 4).toFixed(1)}`).join('L'));
+$('opeaks').innerHTML = PEAKS.map((p) => { const y = signal(p) - 26; return `<g><path d="M${p - 60} ${y + 34}V${y}h34M${p + 60} ${y + 34}V${y}h-34M${p - 60} 466v34h34M${p + 60} 466v34h-34" fill="none" stroke="${ACID}" stroke-width="7"/></g>`; }).join('');
+
+/* score */
+const SAY = ['nice', 'where are you from?', 'gg', 'that skin tho', 'hello chat', 'what rank is this', 'he is so low', 'careful', 'wait', 'WAIT', 'NO WAY', 'KEKW', 'CLIP IT', 'LMAOOO', 'W', 'WHAT', 'OMG', 'clip that!!', 'HOW', 'KEKW KEKW', 'INSANE'];
+const WHO = ['mira', 'tok_o', 'jaybird', 'nilo', 'pix', 'sam9', 'rueda', 'kobi', 'lune', 'dex'];
+const HUE = ['#9146ff', '#53fc18', '#ff7a1a', '#5ab8ff', '#ff6fae', '#ffc229'];
+const MSG = Array.from({ length: 64 }, (_, i) => ({ at: i < 10 ? 0.5 + i * 0.44 : 4.9 + (i - 10) * 0.075, text: i < 10 ? SAY[i] : SAY[10 + ((i * 7) % 11)] }));
+$('chat').innerHTML = MSG.map((m, i) => `<div><b style="color:${HUE[(i * 5) % 6]}">${WHO[(i * 3) % 10]}</b>${m.text}</div>`).join('');
+const WIN = [14, 9, 17, 12, 20, 11, 15, 22, 13, 18, 10, 16, 21, 14, 19, 12, 24, 17, 26, 91, 54];
+$('bars').innerHTML = WIN.map((h, i) => `<i style="left:${i * 43}px;background:${heat(h)}"></i>`).join('');
+
+/* clipper */
+$('clips').innerHTML = [62, 91, 78].map((s, i) => `<div class="a clip" style="left:${40 + i * 305}px;top:416px"><span class="a" style="left:18px;top:14px;font-size:30px;color:var(--text2)">0:30</span><span class="d" style="color:${heat(s)}">Score ${s}</span></div>`).join('');
+
+/* streamer */
+const LANES = [
+  ['Clip recorder', 'Any platform. Keep your stream’s page open: it films the player.', 'Video file', ACID],
+  ['Twitch clips', 'Connect Twitch in Settings. Works with the page closed.', 'Twitch link', '#a970ff'],
+  ['OBS recording', 'HYPECLUTCH on your own computer cuts your OBS file.', 'Video file', ACID],
+];
+$('lanes').innerHTML = LANES.map(([h, p, o, c], i) => `<div class="a lane" style="top:${330 + i * 236}px"><h3 class="a" style="top:34px">${h}</h3><p class="a" style="top:92px">${p}</p>
+  <svg class="a" style="left:800px;top:30px" width="480" height="150"><path pathLength="1" stroke-dasharray="1 1" fill="none" stroke="${c}" stroke-width="5" d="M${Array.from({ length: 97 }, (_, k) => `${k * 5} ${(118 - 7 * Math.sin(k / 2.1 + i) - 5 * Math.sin(k / 0.9) - 90 * Math.exp(-(((k - 66) / 5) ** 2))).toFixed(1)}`).join('L')}"/></svg>
+  <div class="a out" style="background:${c};color:#0b0c0b">${o}</div></div>`).join('');
+
+/* edit */
+const WORDS = ['that', 'was', 'the', 'craziest', 'clutch'];
+$('cap').innerHTML = WORDS.map((w) => `<span>${w}</span>`).join(' ');
+const LOOKS = [['Pop', ACID], ['Box', '#a259ff'], ['Classic', '#fff']];
+$('looks').innerHTML = LOOKS.map(([n], i) => `<div class="a panel" style="top:${i * 126}px;width:430px;height:106px;padding:0 30px;display:flex;align-items:center;font-weight:700;font-size:46px">${n}</div>`).join('');
+
+/* tools */
+const TILES = [['Twitch', 18], ['Kick', 86], ['YouTube', 34], ['Twitch', 57]];
+$('wall').innerHTML = TILES.map(([p, s], i) => `<div class="a mini" style="left:${40 + (i % 4) * 184}px;top:200px;width:168px;height:196px"><span class="a" style="left:16px;top:12px;font-size:28px;color:var(--text2)">${p}</span><span class="a d" style="left:16px;bottom:16px;font-size:84px;color:${heat(s)}">${s}</span></div>`).join('');
+$('zone').innerHTML = `<div class="a mini" id="zbox" style="top:200px;height:196px;border:6px solid ${ACID};background:none;z-index:1"></div>` + [0, 1, 2].map((i) => `<div class="a mini" style="left:${40 + i * 246}px;top:200px;width:230px;height:196px"><span class="a d zs" style="left:20px;bottom:18px;font-size:84px"></span></div>`).join('');
+
+/* limits */
+const LIMITS = [
+  ['Keep the page open while it records.', 'Chrome or Edge, on a computer.'],
+  ['It only watches live streams.', 'It can’t search a stream that is already over.'],
+  ['A quiet chat makes no automatic clip.', 'Press Clip now when you see a good moment.'],
+  ['Automatic Twitch clips are links.', 'The video stays on Twitch.'],
+  ['TikTok gets a draft.', 'You finish the post in the TikTok app.'],
+  ['Someone else’s stream?', 'Get their permission, and check the platform’s rules.'],
+];
+$('lims').innerHTML = LIMITS.map(([a, b], i) => `<div class="a lim" style="top:${92 + i * 152}px"><b>${a}</b><span>${b}</span></div>`).join('');
+
+const kids = (id) => [...$(id).children];
+const samurai = (el, t, a) => { const p = go(t, a, 0.7); css(el, { translate: `${(1 - p) * 700 - (t - a) * 7}px 0`, opacity: clamp((t - a) * 8) }); };
+
+const DRAW = {
+  open(t) {
+    wipe($('o1'), go(t, 0.25, 0.6)); wipe($('o2'), go(t, 2.4, 0.6));
+    $('opath').style.strokeDashoffset = 1 - go(t, 0.3, 2.1, (x) => x);
+    [...$('opeaks').children].forEach((g, i) => { const p = go(t, 2.5 + i * 0.16, 0.35); css(g, { opacity: clamp(p * 3), transform: `translate(${PEAKS[i]}px,300px) scale(${mix(1.5, 1, p)}) translate(${-PEAKS[i]}px,-300px)` }); });
+    const cut = opening(go(t, 4.85, 0.55, mech)); $('ologo').style.clipPath = cut;
+    samurai($('osam'), t, 5); wipe($('oname'), go(t, 5.25, 0.55)); wipe($('otag'), go(t, 6.3, 0.55));
+  },
+  score(t) {
+    const shown = MSG.reduce((n, m) => n + go(t, m.at, 0.18), 0);
+    kids('chat').forEach((d, i) => { const y = 560 - (shown - 1 - i) * 62; css(d, { top: y + 'px', display: i < shown && y > -70 ? '' : 'none' }); });
+    const n = clamp((t - 0.7) / 0.235, 0, WIN.length); // one bar is one window of 5 seconds
+    kids('bars').forEach((b, i) => { b.style.height = WIN[i] * 2.6 * go(n, i, 1) + 'px'; });
+    const i = Math.min(WIN.length - 2, Math.floor(n)), s = Math.round(i ? mix(WIN[i - 1], WIN[i], go(n - i, 0, 0.7)) : WIN[0]);
+    css($('num'), { color: heat(s) }); $('num').textContent = s;
+    wipe($('nt1'), Math.min(go(t, 0.9, 0.5), t < 5.4 ? 1 : 0)); wipe($('nt2'), go(t, 5.45, 0.45));
+    const k = go(t, 6.5, 0.6, mech); css($('keep'), { left: 900 + 14 * 43 - 12 + 'px', width: k * (7 * 43 - 15 + 20) + 'px', opacity: k ? 1 : 0 });
+    kids('bars').forEach((b, i) => { b.style.opacity = i < 14 ? 1 - 0.7 * k : 1; });
+  },
+  fork(t) {
+    const r = 1130 + 900 * (1 - go(t, 2.1, 0.6, mech));
+    $('fl').style.clipPath = 'none'; $('fr').style.clipPath = `polygon(${r}px 0, 100% 0, 100% 100%, ${r - 340}px 100%)`;
+    wipe($('fl').children[0], go(t, 0.25)); wipe($('fl').children[1], go(t, 0.5));
+    wipe($('fr').children[0], go(t, 2.55)); wipe($('fr').children[1], go(t, 2.8));
+  },
+  clipper(t) {
+    [[0.7, 4.6], [4.6, 9.6], [9.6, 99]].forEach(([a, b], i) => { const el = $('s' + (i + 1)), on = during(t, a, b); el.style.setProperty('--on', on); el.style.opacity = 0.38 + 0.62 * on; });
+    const url = 'twitch.tv/nightshift'; $('typed').textContent = url.slice(0, Math.round(clamp((t - 1.5) / 1.5) * url.length));
+    $('caret').style.opacity = t % 0.8 < 0.45 ? 1 : 0;
+    $('w2').style.clipPath = `inset(0 0 0 ${100 * (1 - go(t, 4.6, 0.5, mech))}%)`;
+    const share = during(t, 6.3, 8.9, 0.22); css($('share'), { opacity: share, scale: mix(0.94, 1, share) });
+    $('rec').style.opacity = go(t, 9, 0.2) * (t % 1.1 < 0.75 ? 1 : 0.45);
+    css($('b2'), { opacity: 1 - go(t, 9, 0.3) });
+    kids('clips').forEach((c, i) => { const p = go(t, 10.3 + i * 0.95, 0.45); css(c, { opacity: clamp(p * 3), translate: `0 ${(1 - p) * -190}px`, clipPath: `inset(${(1 - p) * 100}% 0 0 0)` }); });
+    $('g1').style.translate = `${Math.sin(t * 1.3) * 14}px ${Math.sin(t * 2.1) * 6}px`;
+    press($('b1'), t, 4.2); press($('b2'), t, 6.1); press($('b3'), t, 8.7);
+    const path = [[3.1, 1500, 900], [4, 1050, 650], [4.9, 1050, 650], [5.9, 1120, 690], [6.7, 1120, 690], [8.4, 1540, 590], [9.2, 1540, 590], [10.2, 1900, 1120]];
+    let k = path.findIndex((q) => q[0] > t); if (k < 0) k = path.length - 1; const a = path[Math.max(0, k - 1)], b = path[k], m = k ? go(t, a[0], b[0] - a[0], mech) : 0;
+    css($('cur'), { left: mix(a[1], b[1], m) + 'px', top: mix(a[2], b[2], m) + 'px', opacity: during(t, 3.1, 10.2, 0.2) });
+    wipe($('cnote'), go(t, 13.2, 0.6));
+  },
+  streamer(t) {
+    kids('lanes').forEach((l, i) => {
+      const a = [2.8, 4.8, 7.6][i]; wipe(l, go(t, a, 0.6));
+      l.querySelector('path').style.strokeDashoffset = 1 - go(t, a + 0.4, 1.3, (x) => x);
+      const p = go(t, a + 1.6, 0.35); css(l.lastElementChild, { opacity: clamp(p * 3), translate: `${(1 - p) * -90}px 0` });
+    });
+  },
+  edit(t) {
+    const T = [0.4, 4, 7.4, 12]; T.forEach((a, i) => { const el = $('e' + (i + 1)); wipe(el, go(t, a, 0.5)); el.style.visibility = t >= a && t < (T[i + 1] ?? 99) ? 'visible' : 'hidden'; });
+    const tr = during(t, 0.5, 4, 0.25), l = 60 * go(t, 1.2, 0.9, mech), r = 90 * go(t, 2.3, 0.9, mech);
+    css($('trim'), { opacity: tr }); css($('tr'), { left: l + 'px', width: 430 - l - r + 'px' }); $('th1').style.left = l - 15 + 'px'; $('th2').style.left = 415 - r + 'px';
+    $('tl').textContent = Math.round(((430 - l - r) / 430) * 30) + ' seconds';
+    const c = go(t, 4.5, 0.7, mech); $('pc').style.translate = `0 ${-(1 - c) * 320}px`; css($('pg'), { top: 313 * c + 'px' });
+    css($('pgi'), { width: '1250px', left: mix(-560, -520, c) + Math.sin(t) * 10 + 'px', top: mix(180, 20, c) + 'px' });
+    wipe($('hook'), go(t, 5.6, 0.5));
+    const look = t < 9.2 ? 0 : t < 10.6 ? 1 : t < 11.6 ? 2 : 0, w = Math.floor(((t - 7.6) / 0.33) % 6);
+    $('cap').style.opacity = t > 7.6 ? 1 : 0;
+    $('cap').style.textTransform = look ? 'none' : 'uppercase';
+    kids('cap').forEach((s, i) => { const on = i === w && look < 2; css(s, { color: on && look === 0 ? ACID : '#fff', scale: on && look === 0 ? 1.1 : 1, background: on && look === 1 ? '#a259ff' : 'none', webkitTextStroke: on && look === 1 ? '0' : '' }); });
+    css($('looks'), { opacity: during(t, 7.6, 12, 0.25) }); kids('looks').forEach((d, i) => css(d, { borderColor: i === look ? ACID : '', color: i === look ? ACID : '' }));
+    [['p1', 12.6], ['p2', 13.3]].forEach(([id, a]) => { const p = go(t, a, 0.45); css($(id), { opacity: clamp(p * 3), translate: `${(1 - p) * -160}px 0` }); });
+  },
+  tools(t) {
+    [0.2, 2.5, 4.9, 7.2].forEach((a, i) => { $('t' + (i + 1)).style.clipPath = `polygon(0 0, ${130 * go(t, a, 0.6, mech)}% 0, ${130 * go(t, a, 0.6, mech) - 25}% 100%, 0 100%)`; });
+    kids('wall').forEach((d, i) => { const hit = i === 1 && t > 1.2; css(d, { borderColor: hit ? RED : '', background: hit && t < 1.9 && t % 0.24 < 0.12 ? '#4a1a17' : '' }); });
+    const Z = [[72, 30, 21], [35, 88, 40], [24, 41, 93]], z = t < 3.7 ? 0 : t < 4.9 ? 1 : 2, f = z ? go(t, [0, 3.7, 4.9][z], 0.35, mech) : 0;
+    document.querySelectorAll('.zs').forEach((s, i) => { const v = Math.round(mix(Z[Math.max(0, z - 1)][i], Z[z][i], z ? f : 1)); s.textContent = v; s.style.color = heat(v); });
+    css($('zbox'), { left: 40 + 246 * (z ? z - 1 + f : 0) + 'px', width: '230px' });
+    press($('cn'), t, 5.9); $('cnbar').style.width = 370 * go(t, 6, 0.6, mech) + 'px';
+    const u = go(t, 8.3, 0.3); $('down').setAttribute('stroke', u > 0.3 ? ACID : STEEL); press($('down'), t, 8.3); $('lnum').textContent = 50 + 5 * Math.floor(2 * go(t, 8.6, 0.8));
+  },
+  limits(t) { kids('lims').forEach((l, i) => wipe(l, go(t, [1.6, 4.2, 6.2, 7.9, 8.9, 10][i], 0.55))); },
+  end(t) { samurai($('esam'), t, 0.1); wipe($('ename'), go(t, 0.5, 0.55)); },
+};
+
+/* ---------- the cut between two scenes ---------- */
+// The blade runs along this line, from bottom left to top right; the next scene opens on both sides of it.
+const A = [380, 1200], B = [1540, -120], LEN = Math.hypot(B[0] - A[0], B[1] - A[1]);
+const N = [-(B[1] - A[1]) / LEN, (B[0] - A[0]) / LEN];
+const side = (d) => { const e = [(B[0] - A[0]) / LEN, (B[1] - A[1]) / LEN]; return [[A[0] + N[0] * d - e[0] * 2000, A[1] + N[1] * d - e[1] * 2000], [B[0] + N[0] * d + e[0] * 2000, B[1] + N[1] * d + e[1] * 2000]]; };
+function opening(p) { const d = p * 1500, [a, b] = side(d), [c, e] = side(-d); return `polygon(${[a, b, e, c].map((q) => q.map((v) => v.toFixed(1) + 'px').join(' ')).join(',')})`; }
+function blade(t) { // t = 0 when the scene starts to open
+  const p = clamp((t + 0.16) / 0.18), o = go(t, 0, 0.55, mech); if (p <= 0 || o >= 1) return '';
+  const tip = [mix(A[0], B[0], p), mix(A[1], B[1], p)];
+  const line = (d, w) => { const [a, b] = side(d); return `<path d="M${a}L${b}" stroke="${ACID}" stroke-width="${w}"/>`; };
+  if (o <= 0) return `<path d="M${A[0] - 14} ${A[1]}L${tip}L${A[0] + 14} ${A[1]}z" fill="${ACID}"/>`;
+  return line(o * 1500, 14 * (1 - o) + 2) + line(-o * 1500, 14 * (1 - o) + 2);
+}
+
+window.seek = (T) => {
+  T = clamp(T, 0, DURATION - 0.001);
+  let cut = '';
+  SCENES.forEach((s, i) => {
+    const t = T - s.from, live = t >= 0 && t < s.len + 0.6; // the previous scene stays under the opening
+    s.el.style.visibility = live ? 'visible' : 'hidden';
+    cut += i ? blade(t) : blade(t - 4.85);
+    if (!live) return;
+    s.el.style.clipPath = i ? opening(go(t, 0, 0.55, mech)) : '';
+    s.el.querySelectorAll('.wipe').forEach((el) => wipe(el, go(t, +el.dataset.in, 0.6)));
+    DRAW[s.id](t);
+  });
+  $('blade').innerHTML = cut;
+};
+window.ready = Promise.all([document.fonts.load('600 40px Oswald'), document.fonts.load('500 40px Figtree'), ...[...document.images].map((i) => i.decode())]).then(() => seek(0));
+if (location.hash === '#play') ready.then(() => { const s = performance.now(); (function f() { seek(((performance.now() - s) / 1000) % DURATION); requestAnimationFrame(f); })(); });
+</script>
+</body>
+</html>

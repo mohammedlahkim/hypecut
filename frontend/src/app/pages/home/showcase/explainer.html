@@ -1,0 +1,22 @@
+<section id="video">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>See how it works</h2>
+      <p class="lead">For clippers and for streamers, with what it can't do. 1 minute 43, and it also works without sound.</p>
+    </div>
+    <div class="stage">
+      <video #video controls playsinline preload="none" width="1920" height="1080" poster="video/explainer-poster.webp"
+             src="video/explainer.mp4" aria-label="How HYPECLUTCH works. What the voice says is also written on the picture and on this page."
+             (timeupdate)="onTime(video.currentTime)"></video>
+      <ol class="chapters" aria-label="Parts of the video">
+        @for (chapter of chapters; track chapter.from; let i = $index) {
+          <li>
+            <button type="button" (click)="goTo(chapter.from)" [class.on]="current() === i" [attr.aria-current]="current() === i ? 'true' : null">
+              {{ chapter.title }} <span class="time">{{ clock(chapter.from) }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>

@@ -156,7 +156,7 @@ created through Twitch's own clip feature, which streamers can disable.
 ```
 backend/   Spring Boot app — packages by feature: stream, chat (twitch, kick, youtube), hype, monitoring, clip, twitch
 frontend/  Angular app — pages: overview, streams, stream dashboard, clips, settings (+ hidden /design-system style guide)
-scripts/   start-dev.ps1, get-caption-model.ps1
+scripts/   start-dev.ps1, get-caption-model.ps1, explainer/ (makes the homepage video: node scripts/explainer/render.mjs)
 deploy/    the server: compose.yml, Caddyfile, .env.example, backup.sh, update.sh
 videos/    your recordings (git-ignored)        clips/  generated clips (git-ignored)
 ```
